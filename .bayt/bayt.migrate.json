@@ -92,6 +92,26 @@
         "link": true,
         "parents": false,
         "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "services/database/pgroll/023_day_clock.json"
+        ],
+        "dst": "/pgroll/023_day_clock.json",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "services/database/pgroll/024_conversation.json"
+        ],
+        "dst": "/pgroll/024_conversation.json",
+        "link": true,
+        "parents": false,
+        "exclude": []
       }
     ],
     "entrypoint": [
@@ -139,7 +159,9 @@
       "services/database/pgroll/019_mecha_engines.json",
       "services/database/pgroll/020_rule_argument_engines.json",
       "services/database/pgroll/021_transition_engines.json",
-      "services/database/pgroll/022_after_timers.json"
+      "services/database/pgroll/022_after_timers.json",
+      "services/database/pgroll/023_day_clock.json",
+      "services/database/pgroll/024_conversation.json"
     ],
     "exclude": []
   },
@@ -232,7 +254,9 @@
           "services/database/pgroll/019_mecha_engines.json",
           "services/database/pgroll/020_rule_argument_engines.json",
           "services/database/pgroll/021_transition_engines.json",
-          "services/database/pgroll/022_after_timers.json"
+          "services/database/pgroll/022_after_timers.json",
+          "services/database/pgroll/023_day_clock.json",
+          "services/database/pgroll/024_conversation.json"
         ],
         "exclude": []
       },

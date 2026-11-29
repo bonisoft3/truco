@@ -3,6 +3,8 @@ services:
   truco-launch:
     build:
       additional_contexts:
+        truco-raster: service:truco-raster
+        truco-conversation: service:truco-conversation
         truco-caddy: service:truco-caddy
         truco-database: service:truco-database
         truco-crud: service:truco-crud
@@ -20,6 +22,12 @@ services:
         BUILDKIT_SYNTAX: >-
           docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
     depends_on:
+      truco-raster:
+        condition: service_healthy
+        restart: true
+      truco-conversation:
+        condition: service_healthy
+        restart: true
       truco-caddy:
         condition: service_healthy
         restart: true
@@ -53,6 +61,8 @@ services:
     build:
       additional_contexts:
         truco-build_bayt: service:truco-build_bayt
+        truco-raster_bayt: service:truco-raster_bayt
+        truco-conversation_bayt: service:truco-conversation_bayt
         truco-caddy_bayt: service:truco-caddy_bayt
         truco-database_bayt: service:truco-database_bayt
         truco-crud_bayt: service:truco-crud_bayt

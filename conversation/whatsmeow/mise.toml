@@ -1,0 +1,12 @@
+[settings]
+lockfile = false
+locked = false
+
+[env]
+# Without this, Go downloads and re-execs the toolchain go.mod names, ignoring
+# the pin below.
+GOTOOLCHAIN = "local"
+
+[tools]
+# Must match the `go` directive in go.mod.
+go = "1.27.1"

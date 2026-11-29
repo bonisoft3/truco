@@ -488,6 +488,7 @@
         "./.bayt/compose.caddy.yaml",
         "./.bayt/compose.served.yaml",
         "./.bayt/compose.served-release.yaml",
+        "./.bayt/compose.conversation.yaml",
         "./.bayt/compose.database.yaml",
         "./.bayt/compose.migrate.yaml",
         "./.bayt/compose.auth.yaml",
@@ -497,6 +498,7 @@
         "./.bayt/compose.electric.yaml",
         "./.bayt/compose.generate.yaml",
         "./.bayt/compose.launch.yaml",
+        "./.bayt/compose.raster.yaml",
         "./.bayt/compose.setup.yaml",
         "./.bayt/compose.ticker.yaml",
         "./.bayt/compose.timer-check.yaml"
@@ -532,6 +534,7 @@
         "./.bayt/compose.caddy.yaml",
         "./.bayt/compose.served.yaml",
         "./.bayt/compose.served-release.yaml",
+        "./.bayt/compose.conversation.yaml",
         "./.bayt/compose.database.yaml",
         "./.bayt/compose.migrate.yaml",
         "./.bayt/compose.auth.yaml",
@@ -541,6 +544,7 @@
         "./.bayt/compose.electric.yaml",
         "./.bayt/compose.generate.yaml",
         "./.bayt/compose.launch.yaml",
+        "./.bayt/compose.raster.yaml",
         "./.bayt/compose.setup.yaml",
         "./.bayt/compose.ticker.yaml",
         "./.bayt/compose.timer-check.yaml"
@@ -560,6 +564,7 @@
     "caddy_srcs",
     "served_srcs",
     "served-release_srcs",
+    "conversation_srcs",
     "database_srcs",
     "migrate_srcs"
   ],
@@ -569,6 +574,7 @@
     "caddy_srcs",
     "served_srcs",
     "served-release_srcs",
+    "conversation_srcs",
     "database_srcs",
     "migrate_srcs"
   ],
@@ -578,6 +584,7 @@
     "caddy_srcs",
     "served_srcs",
     "served-release_srcs",
+    "conversation_srcs",
     "database_srcs",
     "migrate_srcs"
   ],
@@ -588,6 +595,7 @@
     "./.bayt/compose.caddy.yaml",
     "./.bayt/compose.served.yaml",
     "./.bayt/compose.served-release.yaml",
+    "./.bayt/compose.conversation.yaml",
     "./.bayt/compose.database.yaml",
     "./.bayt/compose.migrate.yaml",
     "./.bayt/compose.auth.yaml",
@@ -597,6 +605,7 @@
     "./.bayt/compose.electric.yaml",
     "./.bayt/compose.generate.yaml",
     "./.bayt/compose.launch.yaml",
+    "./.bayt/compose.raster.yaml",
     "./.bayt/compose.setup.yaml",
     "./.bayt/compose.ticker.yaml",
     "./.bayt/compose.timer-check.yaml"
@@ -698,6 +707,11 @@
           "shell/assets/tiao.png",
           "shell/assets/tiao_queijo.png",
           "shell/assets/xiru.png",
+          "conversation/dist/converse/converse.min.js",
+          "conversation/dist/converse/converse.min.css",
+          "conversation/dist/converse/emoji.json",
+          "conversation/dist/converse/webfonts/baumans.ttf",
+          "conversation/dist/converse/webfonts/muli.ttf",
           "brief.md",
           "brief.html",
           "journal.html",
@@ -767,6 +781,11 @@
           "shell/assets/tiao.png",
           "shell/assets/tiao_queijo.png",
           "shell/assets/xiru.png",
+          "conversation/dist/converse/converse.min.js",
+          "conversation/dist/converse/converse.min.css",
+          "conversation/dist/converse/emoji.json",
+          "conversation/dist/converse/webfonts/baumans.ttf",
+          "conversation/dist/converse/webfonts/muli.ttf",
           "brief.md",
           "brief.html",
           "journal.html",
@@ -785,6 +804,38 @@
           "journal/2026-10-19-shout-expiry-before.png",
           "robots.txt",
           "sitemap.xml"
+        ],
+        "exclude": []
+      }
+    },
+    {
+      "name": "conversation_srcs",
+      "project": "truco",
+      "dir": ".",
+      "outs": {
+        "globs": [
+          "conversation/deno.json",
+          "conversation/deno.lock",
+          "conversation/build.ts",
+          "conversation/host.html",
+          "conversation/host.css",
+          "conversation/host.js",
+          "conversation/oracle.svg",
+          "conversation/xmpp.html",
+          "conversation/xmpp-client.js",
+          "conversation/db.ts",
+          "conversation/durable.ts",
+          "conversation/game.ts",
+          "conversation/http.ts",
+          "conversation/postgres-db.ts",
+          "conversation/render.ts",
+          "conversation/resolve.ts",
+          "conversation/screen.ts",
+          "conversation/server.ts",
+          "conversation/xmpp.ts",
+          "conversation/xmpp-xml.ts",
+          "shell/shared/table.css",
+          "machines/match.js"
         ],
         "exclude": []
       }
@@ -823,7 +874,9 @@
           "services/database/pgroll/019_mecha_engines.json",
           "services/database/pgroll/020_rule_argument_engines.json",
           "services/database/pgroll/021_transition_engines.json",
-          "services/database/pgroll/022_after_timers.json"
+          "services/database/pgroll/022_after_timers.json",
+          "services/database/pgroll/023_day_clock.json",
+          "services/database/pgroll/024_conversation.json"
         ],
         "exclude": []
       }

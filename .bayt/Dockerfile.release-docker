@@ -58,6 +58,12 @@ processes:
       exit_on_end: true
   timer-check:
     command: '''psql'' ''-X'' ''--set=ON_ERROR_STOP=1'' ''--single-transaction'' ''--file=/timer-check.sql'''
+  raster:
+    availability:
+      exit_on_end: true
+  conversation:
+    availability:
+      exit_on_end: true
 APPLIANCE
 RUN printf '%s\n' '#!/bin/sh' 'set -e' 'while sleep "${POKE_INTERVAL_SECONDS:-60}"; do' '  curl -fsS -X POST -H "Authorization: Bearer ${SERVICE_JWT}" "http://ticker:9998/poke?caller=appliance" >/dev/null || { echo "clock: the ticker refused its poke" >&2; exit 1; }' 'done' > /usr/local/bin/appliance-clock.sh && chmod 755 /usr/local/bin/appliance-clock.sh
 ENV PATH=/usr/lib/postgresql/18/bin:/usr/local/bin:$PATH

@@ -41,6 +41,10 @@ processes:
     - POSTGRES_USER=${POSTGRES_USER:-postgres}
   launch:
     depends_on:
+      raster:
+        condition: process_healthy
+      conversation:
+        condition: process_healthy
       caddy:
         condition: process_healthy
       database:
@@ -339,6 +343,7 @@ processes:
     - ORIGIN=${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT:-10374}}
     - PORT=${CADDY_HTTP_PORT:-21704}
     - PRONTO_UPSTREAM_AUTH=127.0.0.1:${AUTH_HTTP_PORT:-19816}
+    - PRONTO_UPSTREAM_CONVERSATION=127.0.0.1:8767
     - PRONTO_UPSTREAM_CRUD=127.0.0.1:${CRUD_HTTP_PORT:-10726}
     - PRONTO_UPSTREAM_ELECTRIC=127.0.0.1:${ELECTRIC_HTTP_PORT:-30934}
     - PRONTO_UPSTREAM_TICKER=127.0.0.1:${TICKER_HTTP_PORT:-13965}
@@ -352,6 +357,82 @@ processes:
       period_seconds: 5
       timeout_seconds: 5
       failure_threshold: 32
+    shutdown:
+      timeout_seconds: 10
+  raster:
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      let omni = (if (($$env.OMNISHELL_DIR? | default '') != '') {
+      $$env.OMNISHELL_DIR } else { (^mise where github:bonisoft3/omnishell | str trim) }); ^deno run
+      --frozen --cached-only --config ($$omni | path join 'server/deno.json') --lock
+      ($$omni | path join 'server/deno.lock') --allow-net --allow-env --allow-read
+      --allow-write=/tmp --allow-run --allow-sys ($$omni | path join 'server/raster.ts')
+    availability:
+      exit_on_skipped: true
+      restart: on_failure
+      backoff_seconds: 1
+      max_restarts: 15
+    environment:
+    - PORT=${RASTER_HTTP_PORT:-11822}
+    readiness_probe:
+      http_get:
+        scheme: http
+        host: 127.0.0.1
+        port: ${RASTER_HTTP_PORT:-11822}
+        path: /health
+        status_code: 200
+      period_seconds: 1
+      timeout_seconds: 5
+      failure_threshold: 60
+    shutdown:
+      timeout_seconds: 10
+  conversation:
+    depends_on:
+      database:
+        condition: process_healthy
+      migrate:
+        condition: process_completed_successfully
+      raster:
+        condition: process_healthy
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      ^deno run --frozen --cached-only --config conversation/deno.json --lock
+      conversation/deno.lock --allow-net --allow-env --allow-read=conversation/dist/converse
+      conversation/server.ts
+    availability:
+      exit_on_skipped: true
+      restart: on_failure
+      backoff_seconds: 1
+      max_restarts: 15
+    environment:
+    - CONVERSATION_CHANNEL_TOKEN=${CONVERSATION_CHANNEL_TOKEN:-}
+    - >-
+      DATABASE_URL=postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@127.0.0.1:${DATABASE_PG_PORT:-29225}/${POSTGRES_DB:-truco}?sslmode=disable
+    - DISCORD_CLIENT_ID=${DISCORD_CLIENT_ID:-}
+    - PORT=8767
+    - PRONTO_RASTER_URL=http://127.0.0.1:${RASTER_HTTP_PORT:-11822}
+    - TELEGRAM_BOT_USERNAME=${TELEGRAM_BOT_USERNAME:-}
+    - WHATSAPP_BRIDGE_ENABLED=${WHATSAPP_BRIDGE_ENABLED:-}
+    readiness_probe:
+      http_get:
+        scheme: http
+        host: 127.0.0.1
+        port: "8767"
+        path: /conversation/health
+        status_code: 200
+      period_seconds: 1
+      timeout_seconds: 5
+      failure_threshold: 45
     shutdown:
       timeout_seconds: 10
   crud:

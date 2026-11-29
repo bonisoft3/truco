@@ -1,0 +1,105 @@
+# generated from bayt.cue — do not edit
+services:
+  truco-conversation:
+    build:
+      additional_contexts:
+        truco-database: service:truco-database
+        truco-migrate: service:truco-migrate
+        truco-raster: service:truco-raster
+      context: ..
+      dockerfile: .bayt/Dockerfile.conversation
+      target: conversation
+      tags:
+      - bayt-truco-conversation:${BAYT_IMAGE_TAG:-${COMPOSE_PROJECT_NAME}}
+      - bayt-truco-conversation:latest
+      args:
+        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/truco}
+        BUILDKIT_SYNTAX: >-
+          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+    depends_on:
+      truco-database:
+        condition: service_healthy
+        restart: true
+      truco-migrate:
+        condition: service_completed_successfully
+      truco-raster:
+        condition: service_healthy
+        restart: true
+    environment:
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      WHATSAPP_BRIDGE_ENABLED: ${WHATSAPP_BRIDGE_ENABLED:-}
+      PORT: "8767"
+      DATABASE_URL: >-
+        postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-truco}
+      PRONTO_RASTER_URL: http://raster:8091
+      CONVERSATION_CHANNEL_TOKEN: ${CONVERSATION_CHANNEL_TOKEN:-}
+    healthcheck:
+      test:
+      - CMD
+      - /usr/local/lib/bayt/http200/busybox
+      - sh
+      - -ec
+      - >-
+        export CURL_CA_BUNDLE="$${SSL_CERT_FILE:-/usr/local/lib/bayt/http200/ca.pem}";
+        status=$$("$$@"); [ "$$status" = 200 ] || { printf 'HTTP status %s, expected
+        200\n' "$$status" >&2; exit 1; }
+      - http200
+      - /usr/local/lib/bayt/http200/curl
+      - --disable
+      - --silent
+      - --show-error
+      - --head
+      - --request
+      - GET
+      - --location
+      - --max-redirs
+      - "9"
+      - --max-time
+      - "5"
+      - --proto
+      - =http,https
+      - --proto-redir
+      - =http,https
+      - --output
+      - /dev/null
+      - --write-out
+      - "%{http_code}"
+      - http://127.0.0.1:8767/conversation/health
+      interval: 1s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+      start_interval: 200ms
+    image: bayt-truco-conversation:${BAYT_IMAGE_TAG:-${COMPOSE_PROJECT_NAME}}
+    networks:
+      default:
+        aliases:
+        - conversation
+    restart: on-failure
+  truco-conversation_bayt:
+    build:
+      additional_contexts:
+        truco-database_bayt: service:truco-database_bayt
+        truco-migrate_bayt: service:truco-migrate_bayt
+        truco-raster_bayt: service:truco-raster_bayt
+      context: ..
+      dockerfile: .bayt/Dockerfile.conversation
+      target: conversation_bayt
+      args:
+        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/truco}
+        BUILDKIT_SYNTAX: >-
+          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+    image: bayt-truco-conversation_bayt:latest
+    scale: 0
+  truco-conversation_srcs:
+    build:
+      context: ..
+      dockerfile: .bayt/Dockerfile.conversation
+      target: conversation_srcs
+      args:
+        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/truco}
+        BUILDKIT_SYNTAX: >-
+          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+    image: bayt-truco-conversation_srcs:latest
+    scale: 0

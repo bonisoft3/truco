@@ -186,6 +186,7 @@ services:
       PRONTO_UPSTREAM_ELECTRIC: electric:3000
       PRONTO_UPSTREAM_AUTH: auth:9999
       PRONTO_UPSTREAM_TICKER: ticker:9998
+      PRONTO_UPSTREAM_CONVERSATION: conversation:8767
     healthcheck:
       test:
       - CMD

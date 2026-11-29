@@ -15,6 +15,8 @@ RUN if [ "${BAYT_CLAMP:-1}" != 0 ]; then { w=$(pwd); mkdir -p /.bayt-clamp && fi
 FROM scratch AS launch_bayt
 COPY --from=launch_bayt_ctxs /monorepo /monorepo
 COPY --from=truco-build_bayt /monorepo /monorepo
+COPY --from=truco-raster_bayt /monorepo /monorepo
+COPY --from=truco-conversation_bayt /monorepo /monorepo
 COPY --from=truco-caddy_bayt /monorepo /monorepo
 COPY --from=truco-database_bayt /monorepo /monorepo
 COPY --from=truco-crud_bayt /monorepo /monorepo

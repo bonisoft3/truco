@@ -173,6 +173,19 @@ Deno.test({name: "Truco rooms, presence and challenges complete through their su
       assertEquals((await challenge(40, 304))!.phase, "declined");
     });
 
+    await t.step("a reserved table takes the day clock while a listed table refuses it", async () => {
+      const listed = await insert(50, "truco_match_open", {id: uuid(500), instance_id: uuid(500), kind: "create", input: {variant: "mineiro", seating: "1v1", talk: talkOf(500), reserved: "false", clock: "day"}});
+      assertEquals(listed, {kind: "rejected", reason: "day_clock_unreserved"});
+      const reserved = await insert(50, "truco_match_open", {id: uuid(501), instance_id: uuid(501), kind: "create", input: {variant: "mineiro", seating: "1v1", talk: talkOf(501), reserved: "true", clock: "day"}});
+      assertEquals(reserved.kind, "accepted");
+      assertEquals((await join(51, 501)).kind, "accepted");
+      const v = await view(501, 50);
+      assertEquals(v?.value.turn_ms, 86400000);
+      const dueInMs = Number(await sql(`SELECT round(extract(epoch FROM (due_at - clock_timestamp())) * 1000)::bigint FROM schedule WHERE emits_entity = 'machine_timer_tick' AND emits_values @> jsonb_build_object('machine', 'truco_match', 'row', jsonb_build_object('id', '${uuid(501)}'));`));
+      assert(dueInMs >= 86395000 && dueInMs <= 86405000, `expected ~86400000ms delay, got ${dueInMs}`);
+      assertEquals((await command(501, 50, v!.revision, "resign")).kind, "accepted");
+    });
+
     await t.step("a failed child delivery rolls back the acceptance, and the same command retries", async () => {
       await show(60);
       await show(61);

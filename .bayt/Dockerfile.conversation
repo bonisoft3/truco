@@ -1,0 +1,42 @@
+# generated from bayt.cue — do not edit
+FROM denoland/deno:debian-2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432 AS conversation
+ARG BAYT_DIR
+WORKDIR /app
+ENV PORT=8767
+COPY --from=bonitao/lazybox:0.8.6@sha256:0f30c48513fac757f844f02c864802991dec045f9c4189e3db2ae4ac297544df /lazybox/share/ca-certificates/ca-certificates.crt /usr/local/lib/bayt/http200/ca.pem
+COPY --chmod=755 --from=bonitao/lazybox:0.8.6@sha256:0f30c48513fac757f844f02c864802991dec045f9c4189e3db2ae4ac297544df /lazybox/libexec/static-curl /usr/local/lib/bayt/http200/curl
+COPY --chmod=755 --from=busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 /bin/busybox /usr/local/lib/bayt/http200/busybox
+COPY conversation/deno.json conversation/deno.lock conversation/build.ts conversation/host.html conversation/host.css conversation/host.js conversation/oracle.svg conversation/xmpp.html conversation/xmpp-client.js conversation/db.ts conversation/durable.ts conversation/game.ts conversation/http.ts conversation/postgres-db.ts conversation/render.ts conversation/resolve.ts conversation/screen.ts conversation/server.ts conversation/xmpp.ts conversation/xmpp-xml.ts /app/conversation/
+COPY shell/shared/table.css /app/shell/shared/
+COPY machines/match.js /app/machines/
+COPY --parents conversation/deno.json conversation/deno.lock conversation/build.ts conversation/host.html conversation/host.css conversation/host.js conversation/oracle.svg conversation/xmpp.html conversation/xmpp-client.js conversation/db.ts conversation/durable.ts conversation/game.ts conversation/http.ts conversation/postgres-db.ts conversation/render.ts conversation/resolve.ts conversation/screen.ts conversation/server.ts conversation/xmpp.ts conversation/xmpp-xml.ts shell/shared/table.css machines/match.js ./
+COPY .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/bayt.conversation.json ./.bayt/
+EXPOSE 8767
+CMD ["run", "--frozen", "--cached-only", "--config", "conversation/deno.json", "--lock", "conversation/deno.lock", "--allow-net", "--allow-env", "--allow-read=conversation/dist/converse", "conversation/server.ts"]
+RUN deno install --frozen --config conversation/deno.json --lock conversation/deno.lock
+RUN deno run --frozen --config conversation/deno.json --lock conversation/deno.lock --allow-read --allow-write=conversation conversation/build.ts --assets-only --cached-only
+RUN deno cache --frozen --config conversation/deno.json --lock conversation/deno.lock conversation/server.ts
+HEALTHCHECK --interval=1s --timeout=5s --retries=30 --start-period=15s CMD ["/usr/local/lib/bayt/http200/busybox","sh","-ec","export CURL_CA_BUNDLE=\"${SSL_CERT_FILE:-/usr/local/lib/bayt/http200/ca.pem}\"; status=$(\"$@\"); [ \"$status\" = 200 ] || { printf 'HTTP status %s, expected 200\\n' \"$status\" >&2; exit 1; }","http200","/usr/local/lib/bayt/http200/curl","--disable","--silent","--show-error","--head","--request","GET","--location","--max-redirs","9","--max-time","5","--proto","=http,https","--proto-redir","=http,https","--output","/dev/null","--write-out","%{http_code}","http://127.0.0.1:8767/conversation/health"]
+
+FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS conversation_ctxs
+ARG BAYT_DIR
+WORKDIR /monorepo/${BAYT_DIR}
+COPY --parents conversation/deno.json conversation/deno.lock conversation/build.ts conversation/host.html conversation/host.css conversation/host.js conversation/oracle.svg conversation/xmpp.html conversation/xmpp-client.js conversation/db.ts conversation/durable.ts conversation/game.ts conversation/http.ts conversation/postgres-db.ts conversation/render.ts conversation/resolve.ts conversation/screen.ts conversation/server.ts conversation/xmpp.ts conversation/xmpp-xml.ts shell/shared/table.css machines/match.js ./
+ARG SOURCE_DATE_EPOCH
+ARG BAYT_CLAMP=1
+RUN if [ "${BAYT_CLAMP:-1}" != 0 ]; then { w=$(pwd); mkdir -p /.bayt-clamp && find "$w" -exec getfattr -dh {} + > /.bayt-clamp/x && if [ ! -s /.bayt-clamp/x ]; then cd / && cp -a "$w" /.bayt-clamp/w && rm -rf "$w" && mv /.bayt-clamp/w "$w"; fi && rm -rf /.bayt-clamp; } && find /monorepo/${BAYT_DIR} -exec touch -hd @${SOURCE_DATE_EPOCH:-0} {} + && { d=$(dirname /monorepo/${BAYT_DIR}); while [ "$d" != / ]; do touch -hd @${SOURCE_DATE_EPOCH:-0} "$d" || exit; d=$(dirname "$d"); done; }; fi
+FROM scratch AS conversation_srcs
+COPY --from=conversation_ctxs /monorepo /monorepo
+
+FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS conversation_bayt_ctxs
+ARG BAYT_DIR
+WORKDIR /monorepo/${BAYT_DIR}
+COPY --parents .bayt/compose.conversation.yaml .bayt/Dockerfile.conversation .bayt/bayt.conversation.json .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/process-compose.yaml ./
+ARG SOURCE_DATE_EPOCH
+ARG BAYT_CLAMP=1
+RUN if [ "${BAYT_CLAMP:-1}" != 0 ]; then { w=$(pwd); mkdir -p /.bayt-clamp && find "$w" -exec getfattr -dh {} + > /.bayt-clamp/x && if [ ! -s /.bayt-clamp/x ]; then cd / && cp -a "$w" /.bayt-clamp/w && rm -rf "$w" && mv /.bayt-clamp/w "$w"; fi && rm -rf /.bayt-clamp; } && find /monorepo/${BAYT_DIR} -exec touch -hd @${SOURCE_DATE_EPOCH:-0} {} + && { d=$(dirname /monorepo/${BAYT_DIR}); while [ "$d" != / ]; do touch -hd @${SOURCE_DATE_EPOCH:-0} "$d" || exit; d=$(dirname "$d"); done; }; fi
+FROM scratch AS conversation_bayt
+COPY --from=conversation_bayt_ctxs /monorepo /monorepo
+COPY --from=truco-database_bayt /monorepo /monorepo
+COPY --from=truco-migrate_bayt /monorepo /monorepo
+COPY --from=truco-raster_bayt /monorepo /monorepo

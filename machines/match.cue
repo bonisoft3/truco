@@ -17,8 +17,8 @@ import (
 #Score:   {type: "integer", min: 0, max: 30}
 #Games:   {type: "integer", min: 0, max: 2}
 
-// Milliseconds a seat has to act; 0 plays without a clock.
-#TurnMs: {type: "integer", min: 0, max: 600000}
+// Milliseconds a seat has to act; 0 plays without a clock. Up to one day for a conversation table.
+#TurnMs: {type: "integer", min: 0, max: 86400000}
 #Phase:  {type: "string", maxLength: 12, values: ["waiting", "dealing", "brink", "playing", "wager", "envido", "resolving", "hand_over", "finished"]}
 #Play:   {type: "object", fields: {seat: #Seat, card: #Card, covered: {type: "boolean"}, trick: {type: "integer", min: 0, max: 2}, slot: {type: "integer", min: 0, max: 2}}}
 #Plays:  {type: "array", maxItems: 18, items: #Play}

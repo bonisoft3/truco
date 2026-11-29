@@ -407,3 +407,19 @@ Deno.test({ name: "at a table of pairs the felt names an opponent, never your pa
   assert(sitting.rows("truco_match_command").some((c) => c.id === `${room}/1/b/stand`), `the match commands are ${JSON.stringify(sitting.rows("truco_match_command"))}`);
   await sitting.stop();
 } });
+
+Deno.test("online lobby exposes localized conversation links without breaking offline shell markup", async () => {
+  const html = await Deno.readTextFile(new URL("../shell/screens/arena.html", import.meta.url));
+  assert(html.includes('<section class="modal-sec play-in-chat">'), "missing .play-in-chat section in arena.html");
+  assert(html.includes('id="link-play-xmpp"') && html.includes('href="../conversation/xmpp/"'), "missing XMPP lobby link");
+  assert(html.includes('id="link-play-channels"') && html.includes('href="../conversation/"'), "missing channels hub lobby link");
+  assertEquals(new URL("../conversation/xmpp/", "https://truco.example/shell/").pathname, "/conversation/xmpp/");
+  assertEquals(new URL("../conversation/", "https://truco.example/shell/").pathname, "/conversation/");
+
+  for (const locale of ["pt-BR", "es-AR", "es-PY", "es-UY", "ca-ES"]) {
+    const messages = JSON.parse(await Deno.readTextFile(new URL(`../messages/${locale}.json`, import.meta.url))) as Record<string, string>;
+    for (const key of ["play_in_chat", "play_in_chat_hint", "open_xmpp_chat", "chat_channels"]) {
+      assert(typeof messages[key] === "string" && messages[key].trim().length > 0, `missing ${key} in messages/${locale}.json`);
+    }
+  }
+});

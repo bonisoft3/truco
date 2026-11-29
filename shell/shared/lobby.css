@@ -551,7 +551,7 @@
   /* Your table takes the place of opening one, of a code and of the list. */
   & .your-table { display: none; }
   & .boteco-modal:has(.mesa-chairs .chair) .your-table { display: flex; }
-  & .boteco-modal:has(.mesa-chairs .chair) :is(.open-table, .have-code, .bar-tables) { display: none; }
+  & .boteco-modal:has(.mesa-chairs .chair) :is(.open-table, .have-code, .bar-tables, .play-in-chat) { display: none; }
   & .bar-tables:not(:has(.listed-table)) { display: none; }
   /* At a table of yours, the roda is called to its free chairs rather than
      challenged: you sit at one table at a time. */
@@ -640,6 +640,11 @@
   & .reserve-switch[aria-checked="true"] .toggle-thumb { translate: 18px 0; }
   & .incoming-call .call-rules { display: block; color: #E2D3B0; font-size: 0.75rem; }
   & .incoming-call .btn-ghost { border-color: #F0C46A; color: #FFE7B0; }
+  & .chat-channel-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  & .chat-channel-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    flex: 1 1 160px; min-block-size: 40px; text-decoration: none; text-align: center;
+  }
 }
 
 :is(.screen[data-screen="arena"], .online-table) {

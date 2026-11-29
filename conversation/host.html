@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Truco · Conversation surface</title><link rel="stylesheet" href="./host.css"></head>
+<body>
+  <main>
+    <aside class="intro">
+      <a class="back-link" href="/">← Voltar ao Truco</a>
+      <p class="eyebrow">TRUCO · CONVERSA</p>
+      <h1>Uma mesa.<br>Muitos jeitos<br>de jogar.</h1>
+      <p>A imagem mostra o jogo. Escolha um canal abaixo ou teste a mesa ao vivo ao lado.</p>
+      <section id="channels" class="channels" aria-label="Canais de conversa"></section>
+      <div class="scenarios"><button id="new-game">Nova mesa</button><button id="wager-game">Responder aposta</button></div>
+      <label class="toggle"><input id="keyboard-mode" type="checkbox"> Simular teclado do celular</label>
+      <p class="note">Na simulação, o teclado ocupa a área das ações. No celular, use o teclado de verdade.</p>
+      <details class="inspector"><summary>Inspecionar superfície</summary><p id="model"></p><p id="metrics"></p><pre id="trace"></pre><p>Alvos extraídos do HTML ∩ ações da máquina:</p><pre id="targets"></pre></details>
+      <a class="oracle" href="./oracle.svg" target="_blank" rel="noopener">Ver layout aprovado ↗</a>
+    </aside>
+    <section class="phone" aria-label="Mesa de Truco por conversa">
+      <header class="chat-header"><div class="avatar" aria-hidden="true">♣</div><div><strong>Boteco da Esquina</strong><small>Truco Mineiro · Você × Nezinho</small></div><span class="online" aria-label="Sessão ativa"></span></header>
+      <div class="visor"><img id="screen" alt="Carregando a mesa de Truco" width="390" height="330"><span id="busy" hidden>Preparando a mesa…</span></div>
+      <p id="notice" role="status" aria-live="polite">Escolha uma carta ou escreva uma jogada.</p>
+      <section class="lower" aria-label="Ações e conversa">
+        <div id="actions" class="actions" aria-label="Jogadas principais"></div>
+        <details id="more"><summary>Mais jogadas</summary><div id="other-actions" class="other-actions"></div></details>
+        <ol id="messages" aria-label="Histórico da conversa"></ol>
+        <details class="history"><summary>Imagens anteriores</summary><div id="frames"></div></details>
+      </section>
+      <form id="composer"><label for="prompt" class="sr-only">Escreva uma jogada</label><input id="prompt" autocomplete="off" maxlength="2000" placeholder="Escreva uma jogada…"><button id="send" type="submit" aria-label="Enviar jogada">↑</button></form>
+      <div class="keyboard" aria-label="Simulação do espaço ocupado pelo teclado"><small>TECLADO SIMULADO · USE O TECLADO DO LAPTOP</small><div>Q W E R T Y U I O P</div><div>A S D F G H J K L</div><div>Z X C V B N M</div><span>espaço</span></div>
+      <div class="home-indicator" aria-hidden="true"></div>
+    </section>
+  </main>
+  <script type="module" src="./host.js"></script>
+</body></html>

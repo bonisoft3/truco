@@ -1804,7 +1804,7 @@ schema:
             turn_ms:
               kind: integer
               intMin: 0
-              intMax: 600000
+              intMax: 86400000
             variant:
               kind: string
               enumValues:

@@ -1,0 +1,513 @@
+{
+  "_generated_from": "bayt.cue (do not edit)",
+  "compose": {
+    "up": false,
+    "manual": false,
+    "environment": {
+      "PORT": "8767",
+      "DATABASE_URL": "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-truco}",
+      "PRONTO_RASTER_URL": "http://raster:8091",
+      "CONVERSATION_CHANNEL_TOKEN": "${CONVERSATION_CHANNEL_TOKEN:-}"
+    },
+    "ports": [],
+    "volumes": [],
+    "depends_on": {
+      "truco-database": {
+        "condition": "service_healthy"
+      },
+      "truco-migrate": {
+        "condition": "service_completed_successfully"
+      },
+      "truco-raster": {
+        "condition": "service_healthy"
+      }
+    },
+    "networks": {
+      "default": {
+        "aliases": [
+          "conversation"
+        ]
+      }
+    },
+    "restart": "on-failure",
+    "healthcheck": {
+      "test": [
+        "CMD",
+        "/usr/local/lib/bayt/http200/busybox",
+        "sh",
+        "-ec",
+        "export CURL_CA_BUNDLE=\"$${SSL_CERT_FILE:-/usr/local/lib/bayt/http200/ca.pem}\"; status=$$(\"$$@\"); [ \"$$status\" = 200 ] || { printf 'HTTP status %s, expected 200\\n' \"$$status\" >&2; exit 1; }",
+        "http200",
+        "/usr/local/lib/bayt/http200/curl",
+        "--disable",
+        "--silent",
+        "--show-error",
+        "--head",
+        "--request",
+        "GET",
+        "--location",
+        "--max-redirs",
+        "9",
+        "--max-time",
+        "5",
+        "--proto",
+        "=http,https",
+        "--proto-redir",
+        "=http,https",
+        "--output",
+        "/dev/null",
+        "--write-out",
+        "%{http_code}",
+        "http://127.0.0.1:8767/conversation/health"
+      ],
+      "interval": "1s",
+      "timeout": "5s",
+      "retries": 30,
+      "start_period": "15s",
+      "start_interval": "200ms"
+    }
+  },
+  "dockerfile": {
+    "preamble": [
+      "ENV PORT=8767"
+    ],
+    "preambleCopyContexts": [],
+    "from": {
+      "name": "denoland/deno:debian-2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432"
+    },
+    "workdir": "/app",
+    "add": [],
+    "copy": [
+      {
+        "from": {
+          "name": "bonitao/lazybox:0.8.6@sha256:0f30c48513fac757f844f02c864802991dec045f9c4189e3db2ae4ac297544df"
+        },
+        "srcs": [
+          "/lazybox/share/ca-certificates/ca-certificates.crt"
+        ],
+        "dst": "/usr/local/lib/bayt/http200/ca.pem",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": {
+          "name": "bonitao/lazybox:0.8.6@sha256:0f30c48513fac757f844f02c864802991dec045f9c4189e3db2ae4ac297544df"
+        },
+        "srcs": [
+          "/lazybox/libexec/static-curl"
+        ],
+        "dst": "/usr/local/lib/bayt/http200/curl",
+        "chmod": "755",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": {
+          "name": "busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223"
+        },
+        "srcs": [
+          "/bin/busybox"
+        ],
+        "dst": "/usr/local/lib/bayt/http200/busybox",
+        "chmod": "755",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "conversation/deno.json",
+          "conversation/deno.lock",
+          "conversation/build.ts",
+          "conversation/host.html",
+          "conversation/host.css",
+          "conversation/host.js",
+          "conversation/oracle.svg",
+          "conversation/xmpp.html",
+          "conversation/xmpp-client.js",
+          "conversation/db.ts",
+          "conversation/durable.ts",
+          "conversation/game.ts",
+          "conversation/http.ts",
+          "conversation/postgres-db.ts",
+          "conversation/render.ts",
+          "conversation/resolve.ts",
+          "conversation/screen.ts",
+          "conversation/server.ts",
+          "conversation/xmpp.ts",
+          "conversation/xmpp-xml.ts"
+        ],
+        "dst": "/app/conversation/",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "shell/shared/table.css"
+        ],
+        "dst": "/app/shell/shared/",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "machines/match.js"
+        ],
+        "dst": "/app/machines/",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      }
+    ],
+    "epilogue": [
+      "RUN deno install --frozen --config conversation/deno.json --lock conversation/deno.lock",
+      "RUN deno run --frozen --config conversation/deno.json --lock conversation/deno.lock --allow-read --allow-write=conversation conversation/build.ts --assets-only --cached-only",
+      "RUN deno cache --frozen --config conversation/deno.json --lock conversation/deno.lock conversation/server.ts"
+    ],
+    "extra_hosts": [],
+    "mounts": [],
+    "secrets": {},
+    "healthcheck": {
+      "test": [
+        "CMD",
+        "/usr/local/lib/bayt/http200/busybox",
+        "sh",
+        "-ec",
+        "export CURL_CA_BUNDLE=\"${SSL_CERT_FILE:-/usr/local/lib/bayt/http200/ca.pem}\"; status=$(\"$@\"); [ \"$status\" = 200 ] || { printf 'HTTP status %s, expected 200\\n' \"$status\" >&2; exit 1; }",
+        "http200",
+        "/usr/local/lib/bayt/http200/curl",
+        "--disable",
+        "--silent",
+        "--show-error",
+        "--head",
+        "--request",
+        "GET",
+        "--location",
+        "--max-redirs",
+        "9",
+        "--max-time",
+        "5",
+        "--proto",
+        "=http,https",
+        "--proto-redir",
+        "=http,https",
+        "--output",
+        "/dev/null",
+        "--write-out",
+        "%{http_code}",
+        "http://127.0.0.1:8767/conversation/health"
+      ],
+      "interval": "1s",
+      "timeout": "5s",
+      "retries": 30,
+      "start_period": "15s"
+    },
+    "expose": [],
+    "entrypoint": null,
+    "incremental": false,
+    "cmd": [
+      "run",
+      "--frozen",
+      "--cached-only",
+      "--config",
+      "conversation/deno.json",
+      "--lock",
+      "conversation/deno.lock",
+      "--allow-net",
+      "--allow-env",
+      "--allow-read=conversation/dist/converse",
+      "conversation/server.ts"
+    ]
+  },
+  "entrypoint": {
+    "do": "^deno run --frozen --cached-only --config conversation/deno.json --lock conversation/deno.lock --allow-net --allow-env --allow-read=conversation/dist/converse conversation/server.ts",
+    "shell": "nu",
+    "env": {
+      "PORT": "8767",
+      "DATABASE_URL": [
+        "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@",
+        {
+          "peer": "database",
+          "port": "pg",
+          "part": "addr",
+          "prefix": "",
+          "suffix": ""
+        },
+        "/${POSTGRES_DB:-truco}?sslmode=disable"
+      ],
+      "PRONTO_RASTER_URL": {
+        "peer": "raster",
+        "port": "http",
+        "part": "addr",
+        "prefix": "http://",
+        "suffix": ""
+      },
+      "CONVERSATION_CHANNEL_TOKEN": "${CONVERSATION_CHANNEL_TOKEN:-}",
+      "TELEGRAM_BOT_USERNAME": "${TELEGRAM_BOT_USERNAME:-}",
+      "DISCORD_CLIENT_ID": "${DISCORD_CLIENT_ID:-}",
+      "WHATSAPP_BRIDGE_ENABLED": "${WHATSAPP_BRIDGE_ENABLED:-}"
+    },
+    "after": {
+      "database": "healthy",
+      "migrate": "completed",
+      "raster": "healthy"
+    },
+    "host": true
+  },
+  "expose": {
+    "http": {
+      "port": 8767
+    }
+  },
+  "healthcheck": {
+    "template": "http200",
+    "scheme": "http",
+    "host": "127.0.0.1",
+    "port": 8767,
+    "path": "/conversation/health",
+    "url": "http://127.0.0.1:8767/conversation/health",
+    "headers": {},
+    "start_interval": "200ms",
+    "interval": "1s",
+    "timeout": "5s",
+    "retries": 30,
+    "start_period": "15s"
+  },
+  "name": "conversation",
+  "process-compose": {
+    "activate": "mise x --",
+    "availability": {
+      "restart": "on_failure",
+      "backoff_seconds": 1,
+      "max_restarts": 15
+    }
+  },
+  "project": "truco",
+  "dir": ".",
+  "activate": "",
+  "srcs": {
+    "globs": [
+      "conversation/deno.json",
+      "conversation/deno.lock",
+      "conversation/build.ts",
+      "conversation/host.html",
+      "conversation/host.css",
+      "conversation/host.js",
+      "conversation/oracle.svg",
+      "conversation/xmpp.html",
+      "conversation/xmpp-client.js",
+      "conversation/db.ts",
+      "conversation/durable.ts",
+      "conversation/game.ts",
+      "conversation/http.ts",
+      "conversation/postgres-db.ts",
+      "conversation/render.ts",
+      "conversation/resolve.ts",
+      "conversation/screen.ts",
+      "conversation/server.ts",
+      "conversation/xmpp.ts",
+      "conversation/xmpp-xml.ts",
+      "shell/shared/table.css",
+      "machines/match.js"
+    ],
+    "exclude": []
+  },
+  "outs": {
+    "globs": [],
+    "exclude": []
+  },
+  "state": {
+    "globs": []
+  },
+  "env": {},
+  "synthetics": {
+    "bayt": {
+      "name": "conversation_bayt",
+      "project": "truco",
+      "dir": ".",
+      "activate": "",
+      "srcs": {
+        "globs": [],
+        "exclude": []
+      },
+      "outs": {
+        "globs": [
+          ".bayt/compose.conversation.yaml",
+          ".bayt/Dockerfile.conversation",
+          ".bayt/bayt.conversation.json",
+          ".bayt/Taskfile.yml",
+          ".bayt/Taskfile.bayt.yml",
+          ".bayt/process-compose.yaml"
+        ],
+        "exclude": []
+      },
+      "env": {},
+      "visibility": "internal",
+      "deps": [],
+      "transitiveDeps": [],
+      "transitiveCrossDeps": [],
+      "chainedDeps": [],
+      "cmds": [],
+      "cache": {
+        "full": false,
+        "similar": false
+      },
+      "upClosure": [
+        "./.bayt/compose.conversation.yaml",
+        "./.bayt/compose.database.yaml",
+        "./.bayt/compose.migrate.yaml",
+        "./.bayt/compose.raster.yaml"
+      ]
+    },
+    "outs": {
+      "name": "conversation_outs",
+      "project": "truco",
+      "dir": ".",
+      "activate": "",
+      "srcs": {
+        "globs": [],
+        "exclude": []
+      },
+      "outs": {
+        "globs": [],
+        "exclude": []
+      },
+      "env": {},
+      "visibility": "internal",
+      "deps": [],
+      "transitiveDeps": [],
+      "transitiveCrossDeps": [],
+      "chainedDeps": [],
+      "cmds": [],
+      "cache": {
+        "full": false,
+        "similar": false
+      },
+      "upClosure": [
+        "./.bayt/compose.conversation.yaml",
+        "./.bayt/compose.database.yaml",
+        "./.bayt/compose.migrate.yaml",
+        "./.bayt/compose.raster.yaml"
+      ]
+    },
+    "srcs": {
+      "name": "conversation_srcs",
+      "project": "truco",
+      "dir": ".",
+      "activate": "",
+      "srcs": {
+        "globs": [],
+        "exclude": []
+      },
+      "outs": {
+        "globs": [
+          "conversation/deno.json",
+          "conversation/deno.lock",
+          "conversation/build.ts",
+          "conversation/host.html",
+          "conversation/host.css",
+          "conversation/host.js",
+          "conversation/oracle.svg",
+          "conversation/xmpp.html",
+          "conversation/xmpp-client.js",
+          "conversation/db.ts",
+          "conversation/durable.ts",
+          "conversation/game.ts",
+          "conversation/http.ts",
+          "conversation/postgres-db.ts",
+          "conversation/render.ts",
+          "conversation/resolve.ts",
+          "conversation/screen.ts",
+          "conversation/server.ts",
+          "conversation/xmpp.ts",
+          "conversation/xmpp-xml.ts",
+          "shell/shared/table.css",
+          "machines/match.js"
+        ],
+        "exclude": []
+      },
+      "env": {},
+      "visibility": "internal",
+      "deps": [],
+      "transitiveDeps": [],
+      "transitiveCrossDeps": [],
+      "chainedDeps": [],
+      "cmds": [],
+      "cache": {
+        "full": false,
+        "similar": false
+      },
+      "upClosure": [
+        "./.bayt/compose.conversation.yaml",
+        "./.bayt/compose.database.yaml",
+        "./.bayt/compose.migrate.yaml",
+        "./.bayt/compose.raster.yaml"
+      ]
+    }
+  },
+  "visibility": "internal",
+  "emitsSrcs": true,
+  "deps": [
+    "database_outs",
+    "migrate_outs",
+    "raster_outs"
+  ],
+  "sameProjectDeps": [
+    "database_outs",
+    "migrate_outs",
+    "raster_outs"
+  ],
+  "transitiveDeps": [
+    "database_outs",
+    "migrate_outs",
+    "raster_outs"
+  ],
+  "transitiveCrossDeps": [],
+  "upClosure": [
+    "./.bayt/compose.conversation.yaml",
+    "./.bayt/compose.database.yaml",
+    "./.bayt/compose.migrate.yaml",
+    "./.bayt/compose.raster.yaml"
+  ],
+  "chainedDeps": [
+    {
+      "name": "database_outs",
+      "project": "truco",
+      "dir": ".",
+      "outs": {
+        "globs": [],
+        "exclude": []
+      }
+    },
+    {
+      "name": "migrate_outs",
+      "project": "truco",
+      "dir": ".",
+      "outs": {
+        "globs": [],
+        "exclude": []
+      }
+    },
+    {
+      "name": "raster_outs",
+      "project": "truco",
+      "dir": ".",
+      "outs": {
+        "globs": [],
+        "exclude": []
+      }
+    }
+  ],
+  "cmds": [],
+  "cache": {
+    "full": false,
+    "similar": false
+  }
+}

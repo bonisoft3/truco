@@ -774,5 +774,9 @@
   "felt_call_py_4": "¡Vale cuatro!",
   "felt_call_ca_2": "Truc!",
   "felt_call_ca_3": "Retruc!",
-  "chrome_signin": "Continuar com este aparelho"
+  "chrome_signin": "Continuar com este aparelho",
+  "play_in_chat": "Jogar pelo chat",
+  "play_in_chat_hint": "Jogue Truco por mensagem: abra o chat do bar na hora ou veja os outros canais.",
+  "open_xmpp_chat": "Abrir chat do bar",
+  "chat_channels": "Todos os canais"
 }

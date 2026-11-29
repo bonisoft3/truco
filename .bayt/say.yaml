@@ -7,6 +7,12 @@ say:
         cmds:
         - use: ./bayt-task.nu
           do: bayt-task launch-action --generate
+      hatch-build:
+        priority: -1
+        cmds:
+        - do: >-
+            use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise
+            exec -- deno run -A 'conversation/build.ts' }
       host:
         platform: host
         stop: true
@@ -32,6 +38,27 @@ say:
         priority: -2
         cmds:
         - do: "use tools.nu [run-mise]; def --wrapped omnishell-bundle [...args] { let omnishell = (if ($env.OMNISHELL_DIR? | default '') != '' { $env.OMNISHELL_DIR } else { (run-mise where github:bonisoft3/omnishell | str trim) }); if (run-mise env --json | from json | get -o MONOREPO_COMPOSE_MODE | default '') != '' { run-mise tool-stub ((run-mise where github:bonisoft3/sayt | str trim) | path join task.toml) -t ($omnishell | path join .bayt Taskfile.yml) bayt:bundle } else if not ($omnishell | path join interpreter vendor mecha-client.js | path exists) { error make {msg: $\"($omnishell) carries no interpreter/vendor/mecha-client.js, the terminal's data-plane bundle an omnishell release ships\"} } }; omnishell-bundle"
+      hatch-build-host:
+        platform: host
+        priority: -1
+        cmds:
+        - do: >-
+            use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise
+            exec -- deno run -A 'conversation/build.ts' }
+      hatch-build-compose:
+        platform: compose
+        priority: -1
+        cmds:
+        - do: >-
+            use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise
+            exec -- deno run -A 'conversation/build.ts' }
+      hatch-build-cloudflare:
+        platform: cloudflare
+        priority: -1
+        cmds:
+        - do: >-
+            use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise
+            exec -- deno run -A 'conversation/build.ts' }
   integrate:
     rulemap:
       builtin:
@@ -39,6 +66,12 @@ say:
         cmds:
         - use: ./bayt-task.nu
           do: bayt-task integrate-action --generate
+      hatch-build:
+        priority: -1
+        cmds:
+        - do: >-
+            use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise
+            exec -- deno run -A 'conversation/build.ts' }
       host:
         platform: host
         stop: true
@@ -54,6 +87,13 @@ say:
         priority: -2
         cmds:
         - do: "use tools.nu [run-mise]; def --wrapped omnishell-bundle [...args] { let omnishell = (if ($env.OMNISHELL_DIR? | default '') != '' { $env.OMNISHELL_DIR } else { (run-mise where github:bonisoft3/omnishell | str trim) }); if (run-mise env --json | from json | get -o MONOREPO_COMPOSE_MODE | default '') != '' { run-mise tool-stub ((run-mise where github:bonisoft3/sayt | str trim) | path join task.toml) -t ($omnishell | path join .bayt Taskfile.yml) bayt:bundle } else if not ($omnishell | path join interpreter vendor mecha-client.js | path exists) { error make {msg: $\"($omnishell) carries no interpreter/vendor/mecha-client.js, the terminal's data-plane bundle an omnishell release ships\"} } }; omnishell-bundle"
+      hatch-build-host:
+        platform: host
+        priority: -1
+        cmds:
+        - do: >-
+            use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise
+            exec -- deno run -A 'conversation/build.ts' }
   build:
     rulemap:
       builtin:
@@ -61,6 +101,12 @@ say:
         cmds:
         - use: ./bayt-task.nu
           do: bayt-task build --generate
+      hatch-build:
+        priority: -1
+        cmds:
+        - do: >-
+            use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise
+            exec -- deno run -A 'conversation/build.ts' }
       omnishell-bundle:
         priority: -2
         cmds:
@@ -77,6 +123,32 @@ say:
         priority: -2
         cmds:
         - do: "use tools.nu [run-mise]; def --wrapped omnishell-bundle [...args] { let omnishell = (if ($env.OMNISHELL_DIR? | default '') != '' { $env.OMNISHELL_DIR } else { (run-mise where github:bonisoft3/omnishell | str trim) }); if (run-mise env --json | from json | get -o MONOREPO_COMPOSE_MODE | default '') != '' { run-mise tool-stub ((run-mise where github:bonisoft3/sayt | str trim) | path join task.toml) -t ($omnishell | path join .bayt Taskfile.yml) bayt:bundle } else if not ($omnishell | path join interpreter vendor mecha-client.js | path exists) { error make {msg: $\"($omnishell) carries no interpreter/vendor/mecha-client.js, the terminal's data-plane bundle an omnishell release ships\"} } }; omnishell-bundle"
+      omnishell-bundle-k8s:
+        platform: k8s
+        priority: -2
+        cmds:
+        - do: "use tools.nu [run-mise]; def --wrapped omnishell-bundle [...args] { let omnishell = (if ($env.OMNISHELL_DIR? | default '') != '' { $env.OMNISHELL_DIR } else { (run-mise where github:bonisoft3/omnishell | str trim) }); if (run-mise env --json | from json | get -o MONOREPO_COMPOSE_MODE | default '') != '' { run-mise tool-stub ((run-mise where github:bonisoft3/sayt | str trim) | path join task.toml) -t ($omnishell | path join .bayt Taskfile.yml) bayt:bundle } else if not ($omnishell | path join interpreter vendor mecha-client.js | path exists) { error make {msg: $\"($omnishell) carries no interpreter/vendor/mecha-client.js, the terminal's data-plane bundle an omnishell release ships\"} } }; omnishell-bundle"
+      hatch-build-cloudflare:
+        platform: cloudflare
+        priority: -1
+        cmds:
+        - do: >-
+            use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise
+            exec -- deno run -A 'conversation/build.ts' }
+      hatch-build-docker:
+        platform: docker
+        priority: -1
+        cmds:
+        - do: >-
+            use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise
+            exec -- deno run -A 'conversation/build.ts' }
+      hatch-build-k8s:
+        platform: k8s
+        priority: -1
+        cmds:
+        - do: >-
+            use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise
+            exec -- deno run -A 'conversation/build.ts' }
   lint:
     rulemap:
       auto-cue: null
@@ -85,6 +157,12 @@ say:
         cmds:
         - use: ./bayt-task.nu
           do: bayt-task lint --generate
+      hatch-build:
+        priority: -1
+        cmds:
+        - do: >-
+            use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise
+            exec -- deno run -A 'conversation/build.ts' }
   generate:
     rulemap:
       auto-bayt: null
@@ -95,6 +173,12 @@ say:
         cmds:
         - use: ./bayt-task.nu
           do: bayt-task generate
+      hatch-build:
+        priority: -1
+        cmds:
+        - do: >-
+            use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise
+            exec -- deno run -A 'conversation/build.ts' }
   test:
     rulemap:
       builtin:
@@ -102,3 +186,9 @@ say:
         cmds:
         - use: ./bayt-task.nu
           do: bayt-task test --generate
+      hatch-build:
+        priority: -1
+        cmds:
+        - do: >-
+            use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise
+            exec -- deno run -A 'conversation/build.ts' }

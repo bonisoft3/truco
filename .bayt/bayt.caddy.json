@@ -16,7 +16,8 @@
       "PRONTO_UPSTREAM_CRUD": "crud:3000",
       "PRONTO_UPSTREAM_ELECTRIC": "electric:3000",
       "PRONTO_UPSTREAM_AUTH": "auth:9999",
-      "PRONTO_UPSTREAM_TICKER": "ticker:9998"
+      "PRONTO_UPSTREAM_TICKER": "ticker:9998",
+      "PRONTO_UPSTREAM_CONVERSATION": "conversation:8767"
     },
     "ports": [],
     "volumes": [],
@@ -526,6 +527,13 @@
       },
       "PRONTO_UPSTREAM_TICKER": {
         "peer": "ticker",
+        "port": "http",
+        "part": "addr",
+        "prefix": "",
+        "suffix": ""
+      },
+      "PRONTO_UPSTREAM_CONVERSATION": {
+        "peer": "conversation",
         "port": "http",
         "part": "addr",
         "prefix": "",

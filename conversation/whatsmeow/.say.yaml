@@ -1,0 +1,14 @@
+say:
+  doctor:
+    do: 'use tools.nu [run-mise]; run-mise exec -- go version'
+  lint:
+    rulemap:
+      builtin:
+        stop: true
+        cmds:
+          - do: 'use tools.nu [run-mise]; let unformatted = (run-mise exec -- gofmt -l . | str trim); if $unformatted != "" { error make {msg: $"gofmt: ($unformatted)"} }'
+          - do: 'use tools.nu [run-mise]; run-mise exec -- go vet ./...'
+  test:
+    do: 'use tools.nu [run-mise]; run-mise exec -- go test ./...'
+  build:
+    do: 'use tools.nu [run-mise]; run-mise exec -- go build -trimpath -o truco-whatsmeow .'

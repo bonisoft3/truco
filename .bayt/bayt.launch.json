@@ -7,6 +7,12 @@
     "ports": [],
     "volumes": [],
     "depends_on": {
+      "truco-raster": {
+        "condition": "service_healthy"
+      },
+      "truco-conversation": {
+        "condition": "service_healthy"
+      },
       "truco-caddy": {
         "condition": "service_healthy"
       },
@@ -71,6 +77,8 @@
     "shell": "nu",
     "env": {},
     "after": {
+      "raster": "healthy",
+      "conversation": "healthy",
       "caddy": "healthy",
       "database": "healthy",
       "crud": "healthy",
@@ -188,6 +196,8 @@
       "upClosure": [
         "./.bayt/compose.launch.yaml",
         "./.bayt/compose.build.yaml",
+        "./.bayt/compose.raster.yaml",
+        "./.bayt/compose.conversation.yaml",
         "./.bayt/compose.caddy.yaml",
         "./.bayt/compose.database.yaml",
         "./.bayt/compose.crud.yaml",
@@ -229,6 +239,8 @@
       "upClosure": [
         "./.bayt/compose.launch.yaml",
         "./.bayt/compose.build.yaml",
+        "./.bayt/compose.raster.yaml",
+        "./.bayt/compose.conversation.yaml",
         "./.bayt/compose.caddy.yaml",
         "./.bayt/compose.database.yaml",
         "./.bayt/compose.crud.yaml",
@@ -253,6 +265,8 @@
   "emitsSrcs": false,
   "deps": [
     "build_outs",
+    "raster_outs",
+    "conversation_outs",
     "caddy_outs",
     "database_outs",
     "crud_outs",
@@ -262,6 +276,8 @@
   ],
   "sameProjectDeps": [
     "build_outs",
+    "raster_outs",
+    "conversation_outs",
     "caddy_outs",
     "database_outs",
     "crud_outs",
@@ -271,6 +287,8 @@
   ],
   "transitiveDeps": [
     "build_outs",
+    "raster_outs",
+    "conversation_outs",
     "caddy_outs",
     "database_outs",
     "crud_outs",
@@ -282,6 +300,8 @@
   "upClosure": [
     "./.bayt/compose.launch.yaml",
     "./.bayt/compose.build.yaml",
+    "./.bayt/compose.raster.yaml",
+    "./.bayt/compose.conversation.yaml",
     "./.bayt/compose.caddy.yaml",
     "./.bayt/compose.database.yaml",
     "./.bayt/compose.crud.yaml",
@@ -298,6 +318,24 @@
   "chainedDeps": [
     {
       "name": "build_outs",
+      "project": "truco",
+      "dir": ".",
+      "outs": {
+        "globs": [],
+        "exclude": []
+      }
+    },
+    {
+      "name": "raster_outs",
+      "project": "truco",
+      "dir": ".",
+      "outs": {
+        "globs": [],
+        "exclude": []
+      }
+    },
+    {
+      "name": "conversation_outs",
       "project": "truco",
       "dir": ".",
       "outs": {

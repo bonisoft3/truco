@@ -49,6 +49,7 @@ services:
         truco-caddy_srcs: service:truco-caddy_srcs
         truco-served_srcs: service:truco-served_srcs
         truco-served-release_srcs: service:truco-served-release_srcs
+        truco-conversation_srcs: service:truco-conversation_srcs
         truco-database_srcs: service:truco-database_srcs
         truco-migrate_srcs: service:truco-migrate_srcs
         truco-browser_srcs: service:truco-browser_srcs
@@ -162,6 +163,7 @@ services:
         truco-caddy_bayt: service:truco-caddy_bayt
         truco-served_bayt: service:truco-served_bayt
         truco-served-release_bayt: service:truco-served-release_bayt
+        truco-conversation_bayt: service:truco-conversation_bayt
         truco-database_bayt: service:truco-database_bayt
         truco-migrate_bayt: service:truco-migrate_bayt
         truco-browser_bayt: service:truco-browser_bayt

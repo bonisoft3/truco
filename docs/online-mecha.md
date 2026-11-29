@@ -117,7 +117,10 @@ resign an abandoned waiting table instead of being stuck unavailable.
 Accepted challenges show **Entrar na mesa** to both participants.
 
 [[../machines/admission.cue]] also declares offer admission and the presence
-lease; an invitation's thirty seconds is its `offered` state's `after`. Mecha generates the surface's triggers,
+lease; an invitation's thirty seconds is its `offered` state's `after`. A
+table's clock gives each move twenty seconds (`turn`), or 24 hours (`day`) when
+a reserved table asks `truco_create` for it (`day_clock_unreserved` refuses a
+listed table). Mecha generates the surface's triggers,
 durable admission receipts, locking, memberships and private projections.
 Seeds run through the bounded executor's input, state and invariant checks.
 The challenge's `spawn` and `send` actions create and start the match within

@@ -38,6 +38,10 @@ include:
   required: false
 - path: .././.bayt/compose.launch.yaml
   required: false
+- path: .././.bayt/compose.raster.yaml
+  required: false
+- path: .././.bayt/compose.conversation.yaml
+  required: false
 - path: .././.bayt/compose.clock.yaml
   required: false
 - path: .././.bayt/compose.integrate.yaml

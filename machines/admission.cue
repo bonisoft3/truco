@@ -7,13 +7,18 @@ match: setup: {
  ports: {
   admission: {
    name: "truco_create"
-   params: [{name: "instance_id", type: "uuid"}, {name: "variant", type: "text"}, {name: "talk", type: "text"}, {name: "seating", type: "text", default: "1v1"}, {name: "reserved", type: "text", default: "false"}]
+   params: [{name: "instance_id", type: "uuid"}, {name: "variant", type: "text"}, {name: "talk", type: "text"}, {name: "seating", type: "text", default: "1v1"}, {name: "reserved", type: "text", default: "false"}, {name: "clock", type: "text", default: "turn"}]
    id: "instance_id"
-   input: {variant: {raw: "variant"}, seating: {raw: "seating"}, turn_ms: 20000, reserved: {raw: "reserved = 'true'"}, talk: {raw: "talk"}}
+   // A day clock gives each move a day: a conversation answers at chat pace,
+   // not within a turn's twenty seconds, and still cannot hold a seat forever.
+   input: {variant: {raw: "variant"}, seating: {raw: "seating"}, turn_ms: {raw: "CASE clock WHEN 'day' THEN 86400000 ELSE 20000 END"}, reserved: {raw: "reserved = 'true'"}, talk: {raw: "talk"}}
    // The table's talk is the opener's draw, recorded with the request: 64 bits,
    // as hex, enough to tell the tables at once apart; the room is not drawn from it.
    checks: [
     {sql: "talk ~ '^[0-9a-f]{16}$'", reason: "invalid table talk", mode: "error"},
+    {sql: "clock IN ('turn', 'day')", reason: "invalid table clock", mode: "error"},
+    // Only a reserved table takes the day clock: on a listed one a stranger could stall each move for a day.
+    {sql: "clock = 'turn' OR reserved = 'true'", reason: "day_clock_unreserved"},
     // A talk names one table: one reused would speak into another's felt.
     {sql: "NOT EXISTS (SELECT FROM hybrid_truco_match.instance g WHERE g.state->>'talk' = talk) AND NOT EXISTS (SELECT FROM hybrid_truco_challenge.instance c WHERE c.state->>'talk' = talk)", reason: "talk_taken", mode: "error"},
     // A chair at a waiting table is held at one table at a time (match.cue's seatedOnce).

@@ -170,7 +170,7 @@
             "cloudflare": {
               "cmds": [
                 {
-                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); let data = if ($env.SAY_RELEASE_ARGS_FROM? | is-not-empty) { ['--from' $env.SAY_RELEASE_ARGS_FROM] } else { [] }; run-mise exec -- deno run -A --config ($pronto | path join bundle deno.json) ($pronto | path join bundle edge.ts) . --omnishell (run-mise where github:bonisoft3/omnishell | str trim) --mecha (run-mise where github:bonisoft3/mecha | str trim) --out dist/cloudflare ...$data --ice-servers '[{\"urls\":\"stun:stun.cloudflare.com:3478\"}]' ...(if ('SAY_RELEASE_ARGS_DOMAIN' in $env) { ['--domain' $env.SAY_RELEASE_ARGS_DOMAIN] } else { [\"--domain\" \"truco.bonisoft3.com\"] }) ...(if ('SAY_RELEASE_ARGS_SSR_ORIGIN' in $env) { ['--ssr-origin' $env.SAY_RELEASE_ARGS_SSR_ORIGIN] } else { [] }) ...(if ('SAY_RELEASE_ARGS_NAME' in $env) { ['--name' $env.SAY_RELEASE_ARGS_NAME] } else { [\"--name\" \"truco\"] })"
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); let data = if ($env.SAY_RELEASE_ARGS_FROM? | is-not-empty) { ['--from' $env.SAY_RELEASE_ARGS_FROM] } else { [] }; run-mise exec -- deno run -A --config ($pronto | path join bundle deno.json) ($pronto | path join bundle edge.ts) . --omnishell (run-mise where github:bonisoft3/omnishell | str trim) --mecha (run-mise where github:bonisoft3/mecha | str trim) --out dist/cloudflare ...$data --ice-servers '[{\"urls\":\"stun:stun.cloudflare.com:3478\"}]' ...(if ('SAY_RELEASE_ARGS_DOMAIN' in $env) { ['--domain' $env.SAY_RELEASE_ARGS_DOMAIN] } else { [\"--domain\" \"truco.bonisoft3.com\"] }) ...(if ('SAY_RELEASE_ARGS_SSR_ORIGIN' in $env) { ['--ssr-origin' $env.SAY_RELEASE_ARGS_SSR_ORIGIN] } else { [] }) ...(if ('SAY_RELEASE_ARGS_NAME' in $env) { ['--name' $env.SAY_RELEASE_ARGS_NAME] } else { [\"--name\" \"truco\"] }) ...(if ('SAY_RELEASE_ARGS_CONVERSIONS' in $env) { ['--conversions' $env.SAY_RELEASE_ARGS_CONVERSIONS] } else { [] })"
                 },
                 {
                   "do": "if ($env.SAY_RELEASE_ARGS_SNAPSHOT? | is-empty) { release --skip=validate --clean } else { release --snapshot --skip=validate --clean }",
@@ -312,6 +312,16 @@
                 }
               ]
             },
+            "conversation": {
+              "cmds": [
+                {
+                  "do": "deno run -A conversation/build.ts"
+                },
+                {
+                  "do": "deno test --frozen --config conversation/deno.json --lock conversation/deno.lock --allow-read --allow-env conversation/test.ts conversation/xmpp.test.ts conversation/edge.pglite.test.ts"
+                }
+              ]
+            },
             "i18n": {
               "cmds": [
                 {
@@ -341,7 +351,7 @@
               "platform": "cloudflare",
               "cmds": [
                 {
-                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- deno run -A --config ($pronto | path join deno.json) ($pronto | path join verify verify.ts) . --platform cloudflare --mecha (run-mise where github:bonisoft3/mecha | str trim) ...(if ('SAY_VERIFY_ARGS_DOMAIN' in $env) { [$'--default-domain=($env.SAY_VERIFY_ARGS_DOMAIN)'] } else { [\"--default-domain=truco.bonisoft3.com\"] }) ...(if ('SAY_VERIFY_ARGS_NAME' in $env) { [$'--name=($env.SAY_VERIFY_ARGS_NAME)'] } else { [\"--name=truco\"] }) ...(if ($env.SAY_VERIFY_ARGS_TARGET? | is-empty) { [] } else { ['--target', $env.SAY_VERIFY_ARGS_TARGET] }) ...(if ($env.SAY_VERIFY_ARGS_TIER? | is-empty) { [] } else { ['--tier', $env.SAY_VERIFY_ARGS_TIER] }) ...(if ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else { ['--headless', $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if ($env.SAY_VERIFY_ARGS_SESSION? | is-empty) { [] } else { ['--session', $env.SAY_VERIFY_ARGS_SESSION] })"
+                  "do": "use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- deno run -A --config ($pronto | path join deno.json) ($pronto | path join verify verify.ts) . --platform cloudflare --mecha (run-mise where github:bonisoft3/mecha | str trim) ...(if ('SAY_VERIFY_ARGS_DOMAIN' in $env) { [$'--default-domain=($env.SAY_VERIFY_ARGS_DOMAIN)'] } else { [\"--default-domain=truco.bonisoft3.com\"] }) ...(if ('SAY_VERIFY_ARGS_NAME' in $env) { [$'--name=($env.SAY_VERIFY_ARGS_NAME)'] } else { [\"--name=truco\"] }) ...(if ('SAY_VERIFY_ARGS_CONVERSIONS' in $env) { [$'--conversions=($env.SAY_VERIFY_ARGS_CONVERSIONS)'] } else { [] }) ...(if ($env.SAY_VERIFY_ARGS_TARGET? | is-empty) { [] } else { ['--target', $env.SAY_VERIFY_ARGS_TARGET] }) ...(if ($env.SAY_VERIFY_ARGS_TIER? | is-empty) { [] } else { ['--tier', $env.SAY_VERIFY_ARGS_TIER] }) ...(if ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else { ['--headless', $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if ($env.SAY_VERIFY_ARGS_SESSION? | is-empty) { [] } else { ['--session', $env.SAY_VERIFY_ARGS_SESSION] })"
                 }
               ]
             },
@@ -420,6 +430,14 @@
                 }
               ]
             },
+            "hatch-build": {
+              "priority": -1,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise exec -- deno run -A 'conversation/build.ts' }"
+                }
+              ]
+            },
             "host": {
               "platform": "host",
               "stop": true,
@@ -464,6 +482,33 @@
                   "do": "use tools.nu [run-mise]; def --wrapped omnishell-bundle [...args] { let omnishell = (if ($env.OMNISHELL_DIR? | default '') != '' { $env.OMNISHELL_DIR } else { (run-mise where github:bonisoft3/omnishell | str trim) }); if (run-mise env --json | from json | get -o MONOREPO_COMPOSE_MODE | default '') != '' { run-mise tool-stub ((run-mise where github:bonisoft3/sayt | str trim) | path join task.toml) -t ($omnishell | path join .bayt Taskfile.yml) bayt:bundle } else if not ($omnishell | path join interpreter vendor mecha-client.js | path exists) { error make {msg: $\"($omnishell) carries no interpreter/vendor/mecha-client.js, the terminal's data-plane bundle an omnishell release ships\"} } }; omnishell-bundle"
                 }
               ]
+            },
+            "hatch-build-host": {
+              "platform": "host",
+              "priority": -1,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise exec -- deno run -A 'conversation/build.ts' }"
+                }
+              ]
+            },
+            "hatch-build-compose": {
+              "platform": "compose",
+              "priority": -1,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise exec -- deno run -A 'conversation/build.ts' }"
+                }
+              ]
+            },
+            "hatch-build-cloudflare": {
+              "platform": "cloudflare",
+              "priority": -1,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise exec -- deno run -A 'conversation/build.ts' }"
+                }
+              ]
             }
           }
         },
@@ -475,6 +520,14 @@
                 {
                   "use": "./bayt-task.nu",
                   "do": "bayt-task integrate-action --generate"
+                }
+              ]
+            },
+            "hatch-build": {
+              "priority": -1,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise exec -- deno run -A 'conversation/build.ts' }"
                 }
               ]
             },
@@ -504,6 +557,15 @@
                   "do": "use tools.nu [run-mise]; def --wrapped omnishell-bundle [...args] { let omnishell = (if ($env.OMNISHELL_DIR? | default '') != '' { $env.OMNISHELL_DIR } else { (run-mise where github:bonisoft3/omnishell | str trim) }); if (run-mise env --json | from json | get -o MONOREPO_COMPOSE_MODE | default '') != '' { run-mise tool-stub ((run-mise where github:bonisoft3/sayt | str trim) | path join task.toml) -t ($omnishell | path join .bayt Taskfile.yml) bayt:bundle } else if not ($omnishell | path join interpreter vendor mecha-client.js | path exists) { error make {msg: $\"($omnishell) carries no interpreter/vendor/mecha-client.js, the terminal's data-plane bundle an omnishell release ships\"} } }; omnishell-bundle"
                 }
               ]
+            },
+            "hatch-build-host": {
+              "platform": "host",
+              "priority": -1,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise exec -- deno run -A 'conversation/build.ts' }"
+                }
+              ]
             }
           }
         },
@@ -515,6 +577,14 @@
                 {
                   "use": "./bayt-task.nu",
                   "do": "bayt-task build --generate"
+                }
+              ]
+            },
+            "hatch-build": {
+              "priority": -1,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise exec -- deno run -A 'conversation/build.ts' }"
                 }
               ]
             },
@@ -547,6 +617,42 @@
                   "do": "use tools.nu [run-mise]; def --wrapped omnishell-bundle [...args] { let omnishell = (if ($env.OMNISHELL_DIR? | default '') != '' { $env.OMNISHELL_DIR } else { (run-mise where github:bonisoft3/omnishell | str trim) }); if (run-mise env --json | from json | get -o MONOREPO_COMPOSE_MODE | default '') != '' { run-mise tool-stub ((run-mise where github:bonisoft3/sayt | str trim) | path join task.toml) -t ($omnishell | path join .bayt Taskfile.yml) bayt:bundle } else if not ($omnishell | path join interpreter vendor mecha-client.js | path exists) { error make {msg: $\"($omnishell) carries no interpreter/vendor/mecha-client.js, the terminal's data-plane bundle an omnishell release ships\"} } }; omnishell-bundle"
                 }
               ]
+            },
+            "omnishell-bundle-k8s": {
+              "platform": "k8s",
+              "priority": -2,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; def --wrapped omnishell-bundle [...args] { let omnishell = (if ($env.OMNISHELL_DIR? | default '') != '' { $env.OMNISHELL_DIR } else { (run-mise where github:bonisoft3/omnishell | str trim) }); if (run-mise env --json | from json | get -o MONOREPO_COMPOSE_MODE | default '') != '' { run-mise tool-stub ((run-mise where github:bonisoft3/sayt | str trim) | path join task.toml) -t ($omnishell | path join .bayt Taskfile.yml) bayt:bundle } else if not ($omnishell | path join interpreter vendor mecha-client.js | path exists) { error make {msg: $\"($omnishell) carries no interpreter/vendor/mecha-client.js, the terminal's data-plane bundle an omnishell release ships\"} } }; omnishell-bundle"
+                }
+              ]
+            },
+            "hatch-build-cloudflare": {
+              "platform": "cloudflare",
+              "priority": -1,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise exec -- deno run -A 'conversation/build.ts' }"
+                }
+              ]
+            },
+            "hatch-build-docker": {
+              "platform": "docker",
+              "priority": -1,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise exec -- deno run -A 'conversation/build.ts' }"
+                }
+              ]
+            },
+            "hatch-build-k8s": {
+              "platform": "k8s",
+              "priority": -1,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise exec -- deno run -A 'conversation/build.ts' }"
+                }
+              ]
             }
           }
         },
@@ -559,6 +665,14 @@
                 {
                   "use": "./bayt-task.nu",
                   "do": "bayt-task lint --generate"
+                }
+              ]
+            },
+            "hatch-build": {
+              "priority": -1,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise exec -- deno run -A 'conversation/build.ts' }"
                 }
               ]
             }
@@ -577,6 +691,14 @@
                   "do": "bayt-task generate"
                 }
               ]
+            },
+            "hatch-build": {
+              "priority": -1,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise exec -- deno run -A 'conversation/build.ts' }"
+                }
+              ]
             }
           }
         },
@@ -588,6 +710,14 @@
                 {
                   "use": "./bayt-task.nu",
                   "do": "bayt-task test --generate"
+                }
+              ]
+            },
+            "hatch-build": {
+              "priority": -1,
+              "cmds": [
+                {
+                  "do": "use tools.nu [run-mise]; if ('conversation/build.ts' | path exists) { run-mise exec -- deno run -A 'conversation/build.ts' }"
                 }
               ]
             }
@@ -1268,7 +1398,7 @@
         "extra_hosts": [],
         "mounts": [],
         "preamble": [
-          "COPY <<'APPLIANCE' /.bayt/process-compose.appliance.yaml\nversion: \"0.5\"\nprocesses:\n  database:\n    command: '''docker-entrypoint.sh'' ''postgres'' ''-c'' ''session_preload_libraries=pg_ivm'' ''-c'' ''wal_level=logical'' ''-c'' ''max_replication_slots=128'' ''-c'' ''max_wal_senders=128'' ''-c'' ''max_slot_wal_keep_size=1GB'' ''-c'' ''fsync=off'' ''-c'' ''synchronous_commit=off'' ''-c'' ''full_page_writes=off'' ''-c'' ''shared_buffers=32MB'' ''-c'' ''max_connections=200'' ''-c'' ''fsync=on'' ''-c'' ''synchronous_commit=on'' ''-c'' ''full_page_writes=on'' ''-c'' ''shared_buffers=512MB'' ''-c'' ''max_slot_wal_keep_size=${PG_MAX_SLOT_WAL_KEEP_SIZE:-1GB}'''\n  electric:\n    availability:\n      exit_on_end: true\n    command: '''sh'' ''-c'' ''set -eu; lost=$$(psql \"postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-truco}\" -XAt -v ON_ERROR_STOP=1 -c \"SELECT 1 FROM pg_replication_slots WHERE slot_name = ''\\''''electric_slot_default''\\'''' AND wal_status = ''\\''''lost''\\'''';\"); if [ \"$$lost\" = \"1\" ]; then echo ''\\''''electric: slot electric_slot_default was lost; dropping it and clearing shape storage to rebuild''\\'''' >&2; psql \"postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-truco}\" -X -v ON_ERROR_STOP=1 -c \"SELECT pg_drop_replication_slot(''\\''''electric_slot_default''\\'''');\"; rm -rf \"${PGDATA:-/var/lib/pgsql/data}/electric\"; fi; exec env \"DATABASE_URL=postgresql://electric:${ELECTRIC_PASSWORD:-dev-electric-password}@127.0.0.1:5432/${POSTGRES_DB:-truco}?sslmode=disable\" \"ELECTRIC_SECRET=${ELECTRIC_SECRET:-dev-electric-secret}\" ELECTRIC_MANUAL_TABLE_PUBLISHING=true ELECTRIC_PORT=3002 \"ELECTRIC_STORAGE_DIR=${PGDATA:-/var/lib/pgsql/data}/electric\" LD_LIBRARY_PATH=/electric-libs ELIXIR_ERL_OPTIONS=+fnu /electric-app/bin/entrypoint start'''\n  ticker:\n    command: '''ticker-deno'' ''run'' ''--frozen'' ''--allow-net'' ''--allow-env'' ''main.ts'''\n    working_dir: /ticker-app\n    environment:\n      - CRUD_URL=http://crud:3000\n      - CALL_TIMEOUT_MS=35000\n      - SERVICE_JWT=${SERVICE_JWT:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJtZWNoYTpzdGFjayIsInJvbGUiOiJzZXJ2aWNlIiwic3ViIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIiwiZXhwIjoxOTg4MTUwNDAwfQ.K4ZX9EDs-BwPIh3r_ZOKmO9XfrQrEx18rwlw3siXcxs}\n      - DENO_DIR=/ticker-deno-dir\n      - PORT=9998\n      - WAKE_URLS=\n    depends_on:\n      crud:\n        condition: process_healthy\n    readiness_probe:\n      exec:\n        command: portcheck --port 9998\n      period_seconds: 1\n      timeout_seconds: 5\n      failure_threshold: 120\n    availability:\n      restart: on_failure\n      exit_on_end: true\n  clock:\n    command: '''/usr/local/bin/appliance-clock.sh'''\n    environment:\n      - SERVICE_JWT=${SERVICE_JWT:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJtZWNoYTpzdGFjayIsInJvbGUiOiJzZXJ2aWNlIiwic3ViIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIiwiZXhwIjoxOTg4MTUwNDAwfQ.K4ZX9EDs-BwPIh3r_ZOKmO9XfrQrEx18rwlw3siXcxs}\n    depends_on:\n      ticker:\n        condition: process_healthy\n    availability:\n      restart: on_failure\n      exit_on_end: true\n  timer-check:\n    command: '''psql'' ''-X'' ''--set=ON_ERROR_STOP=1'' ''--single-transaction'' ''--file=/timer-check.sql'''\nAPPLIANCE",
+          "COPY <<'APPLIANCE' /.bayt/process-compose.appliance.yaml\nversion: \"0.5\"\nprocesses:\n  database:\n    command: '''docker-entrypoint.sh'' ''postgres'' ''-c'' ''session_preload_libraries=pg_ivm'' ''-c'' ''wal_level=logical'' ''-c'' ''max_replication_slots=128'' ''-c'' ''max_wal_senders=128'' ''-c'' ''max_slot_wal_keep_size=1GB'' ''-c'' ''fsync=off'' ''-c'' ''synchronous_commit=off'' ''-c'' ''full_page_writes=off'' ''-c'' ''shared_buffers=32MB'' ''-c'' ''max_connections=200'' ''-c'' ''fsync=on'' ''-c'' ''synchronous_commit=on'' ''-c'' ''full_page_writes=on'' ''-c'' ''shared_buffers=512MB'' ''-c'' ''max_slot_wal_keep_size=${PG_MAX_SLOT_WAL_KEEP_SIZE:-1GB}'''\n  electric:\n    availability:\n      exit_on_end: true\n    command: '''sh'' ''-c'' ''set -eu; lost=$$(psql \"postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-truco}\" -XAt -v ON_ERROR_STOP=1 -c \"SELECT 1 FROM pg_replication_slots WHERE slot_name = ''\\''''electric_slot_default''\\'''' AND wal_status = ''\\''''lost''\\'''';\"); if [ \"$$lost\" = \"1\" ]; then echo ''\\''''electric: slot electric_slot_default was lost; dropping it and clearing shape storage to rebuild''\\'''' >&2; psql \"postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-truco}\" -X -v ON_ERROR_STOP=1 -c \"SELECT pg_drop_replication_slot(''\\''''electric_slot_default''\\'''');\"; rm -rf \"${PGDATA:-/var/lib/pgsql/data}/electric\"; fi; exec env \"DATABASE_URL=postgresql://electric:${ELECTRIC_PASSWORD:-dev-electric-password}@127.0.0.1:5432/${POSTGRES_DB:-truco}?sslmode=disable\" \"ELECTRIC_SECRET=${ELECTRIC_SECRET:-dev-electric-secret}\" ELECTRIC_MANUAL_TABLE_PUBLISHING=true ELECTRIC_PORT=3002 \"ELECTRIC_STORAGE_DIR=${PGDATA:-/var/lib/pgsql/data}/electric\" LD_LIBRARY_PATH=/electric-libs ELIXIR_ERL_OPTIONS=+fnu /electric-app/bin/entrypoint start'''\n  ticker:\n    command: '''ticker-deno'' ''run'' ''--frozen'' ''--allow-net'' ''--allow-env'' ''main.ts'''\n    working_dir: /ticker-app\n    environment:\n      - CRUD_URL=http://crud:3000\n      - CALL_TIMEOUT_MS=35000\n      - SERVICE_JWT=${SERVICE_JWT:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJtZWNoYTpzdGFjayIsInJvbGUiOiJzZXJ2aWNlIiwic3ViIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIiwiZXhwIjoxOTg4MTUwNDAwfQ.K4ZX9EDs-BwPIh3r_ZOKmO9XfrQrEx18rwlw3siXcxs}\n      - DENO_DIR=/ticker-deno-dir\n      - PORT=9998\n      - WAKE_URLS=\n    depends_on:\n      crud:\n        condition: process_healthy\n    readiness_probe:\n      exec:\n        command: portcheck --port 9998\n      period_seconds: 1\n      timeout_seconds: 5\n      failure_threshold: 120\n    availability:\n      restart: on_failure\n      exit_on_end: true\n  clock:\n    command: '''/usr/local/bin/appliance-clock.sh'''\n    environment:\n      - SERVICE_JWT=${SERVICE_JWT:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJtZWNoYTpzdGFjayIsInJvbGUiOiJzZXJ2aWNlIiwic3ViIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIiwiZXhwIjoxOTg4MTUwNDAwfQ.K4ZX9EDs-BwPIh3r_ZOKmO9XfrQrEx18rwlw3siXcxs}\n    depends_on:\n      ticker:\n        condition: process_healthy\n    availability:\n      restart: on_failure\n      exit_on_end: true\n  timer-check:\n    command: '''psql'' ''-X'' ''--set=ON_ERROR_STOP=1'' ''--single-transaction'' ''--file=/timer-check.sql'''\n  raster:\n    availability:\n      exit_on_end: true\n  conversation:\n    availability:\n      exit_on_end: true\nAPPLIANCE",
           "RUN printf '%s\\n' '#!/bin/sh' 'set -e' 'while sleep \"${POKE_INTERVAL_SECONDS:-60}\"; do' '  curl -fsS -X POST -H \"Authorization: Bearer ${SERVICE_JWT}\" \"http://ticker:9998/poke?caller=appliance\" >/dev/null || { echo \"clock: the ticker refused its poke\" >&2; exit 1; }' 'done' > /usr/local/bin/appliance-clock.sh && chmod 755 /usr/local/bin/appliance-clock.sh",
           "ENV PATH=/usr/lib/postgresql/18/bin:/usr/local/bin:$PATH",
           "ENV PGDATA=/var/lib/pgsql/data",
@@ -2352,6 +2482,12 @@
         "ports": [],
         "volumes": [],
         "depends_on": {
+          "truco-raster": {
+            "condition": "service_healthy"
+          },
+          "truco-conversation": {
+            "condition": "service_healthy"
+          },
           "truco-caddy": {
             "condition": "service_healthy"
           },
@@ -2391,6 +2527,8 @@
       },
       "deps": [
         ":build:outs",
+        ":raster:outs",
+        ":conversation:outs",
         ":caddy:outs",
         ":database:outs",
         ":crud:outs",
@@ -2491,6 +2629,8 @@
         },
         "env": {},
         "after": {
+          "raster": "healthy",
+          "conversation": "healthy",
           "caddy": "healthy",
           "database": "healthy",
           "crud": "healthy",
@@ -2982,6 +3122,7 @@
         ":caddy:srcs",
         ":served:srcs",
         ":served-release:srcs",
+        ":conversation:srcs",
         ":database:srcs",
         ":migrate:srcs"
       ],
@@ -4800,7 +4941,9 @@
           "services/database/pgroll/019_mecha_engines.json",
           "services/database/pgroll/020_rule_argument_engines.json",
           "services/database/pgroll/021_transition_engines.json",
-          "services/database/pgroll/022_after_timers.json"
+          "services/database/pgroll/022_after_timers.json",
+          "services/database/pgroll/023_day_clock.json",
+          "services/database/pgroll/024_conversation.json"
         ],
         "defaultGlobs": null,
         "exclude": [],
@@ -4883,6 +5026,26 @@
               "services/database/pgroll/022_after_timers.json"
             ],
             "dst": "/pgroll/022_after_timers.json",
+            "link": true,
+            "parents": false,
+            "exclude": []
+          },
+          {
+            "from": null,
+            "srcs": [
+              "services/database/pgroll/023_day_clock.json"
+            ],
+            "dst": "/pgroll/023_day_clock.json",
+            "link": true,
+            "parents": false,
+            "exclude": []
+          },
+          {
+            "from": null,
+            "srcs": [
+              "services/database/pgroll/024_conversation.json"
+            ],
+            "dst": "/pgroll/024_conversation.json",
             "link": true,
             "parents": false,
             "exclude": []
@@ -5900,6 +6063,7 @@
         ":caddy:srcs",
         ":served:srcs",
         ":served-release:srcs",
+        ":conversation:srcs",
         ":database:srcs",
         ":migrate:srcs"
       ],
@@ -6866,7 +7030,8 @@
           "PRONTO_UPSTREAM_CRUD": "crud:3000",
           "PRONTO_UPSTREAM_ELECTRIC": "electric:3000",
           "PRONTO_UPSTREAM_AUTH": "auth:9999",
-          "PRONTO_UPSTREAM_TICKER": "ticker:9998"
+          "PRONTO_UPSTREAM_TICKER": "ticker:9998",
+          "PRONTO_UPSTREAM_CONVERSATION": "conversation:8767"
         },
         "ports": [],
         "volumes": [],
@@ -7252,6 +7417,13 @@
             "part": "addr",
             "prefix": "",
             "suffix": ""
+          },
+          "PRONTO_UPSTREAM_CONVERSATION": {
+            "peer": "conversation",
+            "port": "http",
+            "part": "addr",
+            "prefix": "",
+            "suffix": ""
           }
         },
         "after": {
@@ -7329,6 +7501,11 @@
           "shell/assets/tiao.png",
           "shell/assets/tiao_queijo.png",
           "shell/assets/xiru.png",
+          "conversation/dist/converse/converse.min.js",
+          "conversation/dist/converse/converse.min.css",
+          "conversation/dist/converse/emoji.json",
+          "conversation/dist/converse/webfonts/baumans.ttf",
+          "conversation/dist/converse/webfonts/muli.ttf",
           "brief.md",
           "brief.html",
           "journal.html",
@@ -7392,7 +7569,7 @@
           }
         ],
         "epilogue": [
-          "RUN set -e; install -D -m 644 '/omnishell/interpreter/shell.js' '/served/omnishell/interpreter/shell.js'; install -D -m 644 '/omnishell/interpreter/cortex-navigation.js' '/served/omnishell/interpreter/cortex-navigation.js'; install -D -m 644 '/omnishell/interpreter/row-attachments.js' '/served/omnishell/interpreter/row-attachments.js'; install -D -m 644 '/omnishell/interpreter/machine-engine.js' '/served/omnishell/interpreter/machine-engine.js'; install -D -m 644 '/omnishell/interpreter/observe-actor.js' '/served/omnishell/interpreter/observe-actor.js'; install -D -m 644 '/omnishell/interpreter/invoked-actors.js' '/served/omnishell/interpreter/invoked-actors.js'; install -D -m 644 '/omnishell/interpreter/chrome.js' '/served/omnishell/interpreter/chrome.js'; install -D -m 644 '/omnishell/interpreter/screen.js' '/served/omnishell/interpreter/screen.js'; install -D -m 644 '/omnishell/interpreter/fragment.js' '/served/omnishell/interpreter/fragment.js'; install -D -m 644 '/omnishell/interpreter/data-sync.js' '/served/omnishell/interpreter/data-sync.js'; install -D -m 644 '/omnishell/interpreter/validate.js' '/served/omnishell/interpreter/validate.js'; install -D -m 644 '/omnishell/interpreter/render.js' '/served/omnishell/interpreter/render.js'; install -D -m 644 '/omnishell/interpreter/release-plan.js' '/served/omnishell/interpreter/release-plan.js'; install -D -m 644 '/omnishell/interpreter/early-gestures.js' '/served/omnishell/interpreter/early-gestures.js'; install -D -m 644 '/omnishell/interpreter/early-replay.js' '/served/omnishell/interpreter/early-replay.js'; install -D -m 644 '/omnishell/interpreter/nav-feedback.js' '/served/omnishell/interpreter/nav-feedback.js'; install -D -m 644 '/omnishell/interpreter/preloads.js' '/served/omnishell/interpreter/preloads.js'; install -D -m 644 '/omnishell/interpreter/link-prefetch.js' '/served/omnishell/interpreter/link-prefetch.js'; install -D -m 644 '/omnishell/interpreter/passkey-signals.js' '/served/omnishell/interpreter/passkey-signals.js'; install -D -m 644 '/omnishell/interpreter/signin.js' '/served/omnishell/interpreter/signin.js'; install -D -m 644 '/omnishell/interpreter/consent.js' '/served/omnishell/interpreter/consent.js'; install -D -m 644 '/omnishell/interpreter/conversions.js' '/served/omnishell/interpreter/conversions.js'; install -D -m 644 '/omnishell/interpreter/markup.js' '/served/omnishell/interpreter/markup.js'; install -D -m 644 '/omnishell/interpreter/script-url.js' '/served/omnishell/interpreter/script-url.js'; install -D -m 644 '/omnishell/interpreter/deferred-boot.js' '/served/omnishell/interpreter/deferred-boot.js'; install -D -m 644 '/omnishell/interpreter/host-dom.js' '/served/omnishell/interpreter/host-dom.js'; install -D -m 644 '/omnishell/interpreter/hatch.js' '/served/omnishell/interpreter/hatch.js'; install -D -m 644 '/omnishell/interpreter/hatch-worker.js' '/served/omnishell/interpreter/hatch-worker.js'; install -D -m 644 '/omnishell/interpreter/hatch-presenter.js' '/served/omnishell/interpreter/hatch-presenter.js'; install -D -m 644 '/omnishell/interpreter/presenter-realm.js' '/served/omnishell/interpreter/presenter-realm.js'; install -D -m 644 '/omnishell/interpreter/presenter.js' '/served/omnishell/interpreter/presenter.js'; install -D -m 644 '/omnishell/interpreter/storybook.js' '/served/omnishell/interpreter/storybook.js'; install -D -m 644 '/omnishell/interpreter/jessie.js' '/served/omnishell/interpreter/jessie.js'; install -D -m 644 '/omnishell/interpreter/statechart.js' '/served/omnishell/interpreter/statechart.js'; install -D -m 644 '/omnishell/interpreter/kinetic.js' '/served/omnishell/interpreter/kinetic.js'; install -D -m 644 '/omnishell/interpreter/kinetic-milestones.js' '/served/omnishell/interpreter/kinetic-milestones.js'; install -D -m 644 '/omnishell/interpreter/kinetic-session.js' '/served/omnishell/interpreter/kinetic-session.js'; install -D -m 644 '/omnishell/interpreter/kinetic-sound.js' '/served/omnishell/interpreter/kinetic-sound.js'; install -D -m 644 '/omnishell/interpreter/kinetic-mount.js' '/served/omnishell/interpreter/kinetic-mount.js'; install -D -m 644 '/omnishell/interpreter/rtc-channel.js' '/served/omnishell/interpreter/rtc-channel.js'; install -D -m 644 '/omnishell/interpreter/prng.js' '/served/omnishell/interpreter/prng.js'; install -D -m 644 '/omnishell/interpreter/vendor/mecha-client.js' '/served/omnishell/interpreter/vendor/mecha-client.js'; install -D -m 644 '/omnishell/interpreter/vendor/xstate.js' '/served/omnishell/interpreter/vendor/xstate.js'; install -D -m 644 '/omnishell/interpreter/vendor/js-yaml.js' '/served/omnishell/interpreter/vendor/js-yaml.js'; install -D -m 644 '/omnishell/interpreter/vendor/ses.umd.min.js' '/served/omnishell/interpreter/vendor/ses.umd.min.js'; install -D -m 644 '/omnishell/interpreter/vendor/morphlex.js' '/served/omnishell/interpreter/vendor/morphlex.js'; install -D -m 644 '/omnishell/interpreter/vendor/messages.js' '/served/omnishell/interpreter/vendor/messages.js'; install -D -m 644 '/omnishell/interpreter/vendor/game-inputs.js' '/served/omnishell/interpreter/vendor/game-inputs.js'; install -D -m 644 '/omnishell/interpreter/vendor/ggrs/ggrs_wasm.js' '/served/omnishell/interpreter/vendor/ggrs/ggrs_wasm.js'; install -D -m 644 '/omnishell/interpreter/vendor/ggrs/ggrs_wasm_bg.wasm' '/served/omnishell/interpreter/vendor/ggrs/ggrs_wasm_bg.wasm'; install -D -m 644 '/omnishell/components/wallclock.js' '/served/omnishell/components/wallclock.js'; install -D -m 644 '/app/shell/index.html' '/served/shell/index.html'; install -D -m 644 '/app/shell/shell.css' '/served/shell/shell.css'; install -D -m 644 '/app/shell/boot.js' '/served/shell/boot.js'; install -D -m 644 '/app/offline-first-sw.js' '/served/offline-first-sw.js'; install -D -m 644 '/app/shell/shell.yaml' '/served/shell/shell.yaml'; install -D -m 644 '/app/shell/shell.json' '/served/shell/shell.json'; install -D -m 644 '/app/shell/design.css' '/served/shell/design.css'; install -D -m 644 '/app/shell/screens/arena.html' '/served/shell/screens/arena.html'; install -D -m 644 '/app/shell/screens/arena.css' '/served/shell/screens/arena.css'; install -D -m 644 '/app/shell/screens/regras.html' '/served/shell/screens/regras.html'; install -D -m 644 '/app/shell/screens/regras.css' '/served/shell/screens/regras.css'; install -D -m 644 '/app/shell/handlers/arena.js' '/served/shell/handlers/arena.js'; install -D -m 644 '/app/shell/handlers/country.js' '/served/shell/handlers/country.js'; install -D -m 644 '/app/shell/handlers/lease.js' '/served/shell/handlers/lease.js'; install -D -m 644 '/app/shell/handlers/lobby.js' '/served/shell/handlers/lobby.js'; install -D -m 644 '/app/shell/handlers/seats2.js' '/served/shell/handlers/seats2.js'; install -D -m 644 '/app/shell/handlers/variant2.js' '/served/shell/handlers/variant2.js'; install -D -m 644 '/app/shell/handlers/variant3.js' '/served/shell/handlers/variant3.js'; install -D -m 644 '/app/shell/renderers/initial.js' '/served/shell/renderers/initial.js'; install -D -m 644 '/app/shell/renderers/uppercase.js' '/served/shell/renderers/uppercase.js'; install -D -m 644 '/app/shell/shared/lobby.css' '/served/shell/shared/lobby.css'; install -D -m 644 '/app/shell/shared/table.css' '/served/shell/shared/table.css'; install -D -m 644 '/app/messages/pt-BR.json' '/served/messages/pt-BR.json'; install -D -m 644 '/app/messages/es-AR.json' '/served/messages/es-AR.json'; install -D -m 644 '/app/messages/es-UY.json' '/served/messages/es-UY.json'; install -D -m 644 '/app/messages/es-PY.json' '/served/messages/es-PY.json'; install -D -m 644 '/app/messages/ca-ES.json' '/served/messages/ca-ES.json'; install -D -m 644 '/app/documents/ar/reglas/index.html' '/served/ar/reglas/index.html'; install -D -m 644 '/app/documents/ca/regles/index.html' '/served/ca/regles/index.html'; install -D -m 644 '/app/documents/py/reglas/index.html' '/served/py/reglas/index.html'; install -D -m 644 '/app/documents/regras/index.html' '/served/regras/index.html'; install -D -m 644 '/app/documents/uy/reglas/index.html' '/served/uy/reglas/index.html'; install -D -m 644 '/app/shell/assets/bigode.png' '/served/shell/assets/bigode.png'; install -D -m 644 '/app/shell/assets/cida.png' '/served/shell/assets/cida.png'; install -D -m 644 '/app/shell/assets/jordi.png' '/served/shell/assets/jordi.png'; install -D -m 644 '/app/shell/assets/nezinho.png' '/served/shell/assets/nezinho.png'; install -D -m 644 '/app/shell/assets/osvaldo.png' '/served/shell/assets/osvaldo.png'; install -D -m 644 '/app/shell/assets/tabare.png' '/served/shell/assets/tabare.png'; install -D -m 644 '/app/shell/assets/tiao.png' '/served/shell/assets/tiao.png'; install -D -m 644 '/app/shell/assets/tiao_queijo.png' '/served/shell/assets/tiao_queijo.png'; install -D -m 644 '/app/shell/assets/xiru.png' '/served/shell/assets/xiru.png'; install -D -m 644 '/app/brief.md' '/served/docs/brief.md'; install -D -m 644 '/app/brief.html' '/served/docs/brief.html'; install -D -m 644 '/app/journal.html' '/served/docs/journal.html'; install -D -m 644 '/app/ir.html' '/served/docs/ir.html'; install -D -m 644 '/app/ir/card.css' '/served/docs/ir/card.css'; install -D -m 644 '/app/acceptance.md' '/served/docs/acceptance.md'; install -D -m 644 '/app/DESIGN.md' '/served/docs/DESIGN.md'; install -D -m 644 '/app/ir/neighbourhood-app.svg' '/served/docs/ir/neighbourhood-app.svg'; install -D -m 644 '/app/ir/neighbourhood-arena.svg' '/served/docs/ir/neighbourhood-arena.svg'; install -D -m 644 '/app/ir/neighbourhood-regras.svg' '/served/docs/ir/neighbourhood-regras.svg'; install -D -m 644 '/app/journal/2026-10-19-hatch-free-argentina.png' '/served/docs/journal/2026-10-19-hatch-free-argentina.png'; install -D -m 644 '/app/journal/2026-10-19-hatch-free-desktop.png' '/served/docs/journal/2026-10-19-hatch-free-desktop.png'; install -D -m 644 '/app/journal/2026-10-19-hatch-free-mobile.png' '/served/docs/journal/2026-10-19-hatch-free-mobile.png'; install -D -m 644 '/app/journal/2026-10-19-hatch-free-quick-shout.png' '/served/docs/journal/2026-10-19-hatch-free-quick-shout.png'; install -D -m 644 '/app/journal/2026-10-19-shout-expiry-after.png' '/served/docs/journal/2026-10-19-shout-expiry-after.png'; install -D -m 644 '/app/journal/2026-10-19-shout-expiry-before.png' '/served/docs/journal/2026-10-19-shout-expiry-before.png'; install -D -m 644 '/app/robots.txt' '/served/robots.txt'; install -D -m 644 '/app/sitemap.xml' '/served/sitemap.xml'; deno cache --frozen --config /omnishell/server/deno.json /omnishell/server/address.ts && deno run --frozen --cached-only --config /omnishell/server/deno.json --allow-read=/served --allow-write=/served,/served.scripts /omnishell/server/address.ts /served /served.scripts"
+          "RUN set -e; install -D -m 644 '/omnishell/interpreter/shell.js' '/served/omnishell/interpreter/shell.js'; install -D -m 644 '/omnishell/interpreter/cortex-navigation.js' '/served/omnishell/interpreter/cortex-navigation.js'; install -D -m 644 '/omnishell/interpreter/row-attachments.js' '/served/omnishell/interpreter/row-attachments.js'; install -D -m 644 '/omnishell/interpreter/machine-engine.js' '/served/omnishell/interpreter/machine-engine.js'; install -D -m 644 '/omnishell/interpreter/observe-actor.js' '/served/omnishell/interpreter/observe-actor.js'; install -D -m 644 '/omnishell/interpreter/invoked-actors.js' '/served/omnishell/interpreter/invoked-actors.js'; install -D -m 644 '/omnishell/interpreter/chrome.js' '/served/omnishell/interpreter/chrome.js'; install -D -m 644 '/omnishell/interpreter/screen.js' '/served/omnishell/interpreter/screen.js'; install -D -m 644 '/omnishell/interpreter/fragment.js' '/served/omnishell/interpreter/fragment.js'; install -D -m 644 '/omnishell/interpreter/data-sync.js' '/served/omnishell/interpreter/data-sync.js'; install -D -m 644 '/omnishell/interpreter/validate.js' '/served/omnishell/interpreter/validate.js'; install -D -m 644 '/omnishell/interpreter/render.js' '/served/omnishell/interpreter/render.js'; install -D -m 644 '/omnishell/interpreter/release-plan.js' '/served/omnishell/interpreter/release-plan.js'; install -D -m 644 '/omnishell/interpreter/early-gestures.js' '/served/omnishell/interpreter/early-gestures.js'; install -D -m 644 '/omnishell/interpreter/early-replay.js' '/served/omnishell/interpreter/early-replay.js'; install -D -m 644 '/omnishell/interpreter/nav-feedback.js' '/served/omnishell/interpreter/nav-feedback.js'; install -D -m 644 '/omnishell/interpreter/preloads.js' '/served/omnishell/interpreter/preloads.js'; install -D -m 644 '/omnishell/interpreter/link-prefetch.js' '/served/omnishell/interpreter/link-prefetch.js'; install -D -m 644 '/omnishell/interpreter/passkey-signals.js' '/served/omnishell/interpreter/passkey-signals.js'; install -D -m 644 '/omnishell/interpreter/signin.js' '/served/omnishell/interpreter/signin.js'; install -D -m 644 '/omnishell/interpreter/consent.js' '/served/omnishell/interpreter/consent.js'; install -D -m 644 '/omnishell/interpreter/attribution.js' '/served/omnishell/interpreter/attribution.js'; install -D -m 644 '/omnishell/interpreter/events.js' '/served/omnishell/interpreter/events.js'; install -D -m 644 '/omnishell/interpreter/conversions.js' '/served/omnishell/interpreter/conversions.js'; install -D -m 644 '/omnishell/interpreter/markup.js' '/served/omnishell/interpreter/markup.js'; install -D -m 644 '/omnishell/interpreter/script-url.js' '/served/omnishell/interpreter/script-url.js'; install -D -m 644 '/omnishell/interpreter/deferred-boot.js' '/served/omnishell/interpreter/deferred-boot.js'; install -D -m 644 '/omnishell/interpreter/host-dom.js' '/served/omnishell/interpreter/host-dom.js'; install -D -m 644 '/omnishell/interpreter/hatch.js' '/served/omnishell/interpreter/hatch.js'; install -D -m 644 '/omnishell/interpreter/hatch-worker.js' '/served/omnishell/interpreter/hatch-worker.js'; install -D -m 644 '/omnishell/interpreter/hatch-presenter.js' '/served/omnishell/interpreter/hatch-presenter.js'; install -D -m 644 '/omnishell/interpreter/presenter-realm.js' '/served/omnishell/interpreter/presenter-realm.js'; install -D -m 644 '/omnishell/interpreter/presenter.js' '/served/omnishell/interpreter/presenter.js'; install -D -m 644 '/omnishell/interpreter/storybook.js' '/served/omnishell/interpreter/storybook.js'; install -D -m 644 '/omnishell/interpreter/jessie.js' '/served/omnishell/interpreter/jessie.js'; install -D -m 644 '/omnishell/interpreter/statechart.js' '/served/omnishell/interpreter/statechart.js'; install -D -m 644 '/omnishell/interpreter/kinetic.js' '/served/omnishell/interpreter/kinetic.js'; install -D -m 644 '/omnishell/interpreter/kinetic-milestones.js' '/served/omnishell/interpreter/kinetic-milestones.js'; install -D -m 644 '/omnishell/interpreter/kinetic-session.js' '/served/omnishell/interpreter/kinetic-session.js'; install -D -m 644 '/omnishell/interpreter/kinetic-sound.js' '/served/omnishell/interpreter/kinetic-sound.js'; install -D -m 644 '/omnishell/interpreter/kinetic-mount.js' '/served/omnishell/interpreter/kinetic-mount.js'; install -D -m 644 '/omnishell/interpreter/rtc-channel.js' '/served/omnishell/interpreter/rtc-channel.js'; install -D -m 644 '/omnishell/interpreter/prng.js' '/served/omnishell/interpreter/prng.js'; install -D -m 644 '/omnishell/interpreter/vendor/mecha-client.js' '/served/omnishell/interpreter/vendor/mecha-client.js'; install -D -m 644 '/omnishell/interpreter/vendor/xstate.js' '/served/omnishell/interpreter/vendor/xstate.js'; install -D -m 644 '/omnishell/interpreter/vendor/js-yaml.js' '/served/omnishell/interpreter/vendor/js-yaml.js'; install -D -m 644 '/omnishell/interpreter/vendor/ses.umd.min.js' '/served/omnishell/interpreter/vendor/ses.umd.min.js'; install -D -m 644 '/omnishell/interpreter/vendor/morphlex.js' '/served/omnishell/interpreter/vendor/morphlex.js'; install -D -m 644 '/omnishell/interpreter/vendor/messages.js' '/served/omnishell/interpreter/vendor/messages.js'; install -D -m 644 '/omnishell/interpreter/vendor/game-inputs.js' '/served/omnishell/interpreter/vendor/game-inputs.js'; install -D -m 644 '/omnishell/interpreter/vendor/ggrs/ggrs_wasm.js' '/served/omnishell/interpreter/vendor/ggrs/ggrs_wasm.js'; install -D -m 644 '/omnishell/interpreter/vendor/ggrs/ggrs_wasm_bg.wasm' '/served/omnishell/interpreter/vendor/ggrs/ggrs_wasm_bg.wasm'; install -D -m 644 '/omnishell/components/wallclock.js' '/served/omnishell/components/wallclock.js'; install -D -m 644 '/app/shell/index.html' '/served/shell/index.html'; install -D -m 644 '/app/shell/shell.css' '/served/shell/shell.css'; install -D -m 644 '/app/shell/boot.js' '/served/shell/boot.js'; install -D -m 644 '/app/offline-first-sw.js' '/served/offline-first-sw.js'; install -D -m 644 '/app/shell/shell.yaml' '/served/shell/shell.yaml'; install -D -m 644 '/app/shell/shell.json' '/served/shell/shell.json'; install -D -m 644 '/app/shell/design.css' '/served/shell/design.css'; install -D -m 644 '/app/shell/screens/arena.html' '/served/shell/screens/arena.html'; install -D -m 644 '/app/shell/screens/arena.css' '/served/shell/screens/arena.css'; install -D -m 644 '/app/shell/screens/regras.html' '/served/shell/screens/regras.html'; install -D -m 644 '/app/shell/screens/regras.css' '/served/shell/screens/regras.css'; install -D -m 644 '/app/shell/handlers/arena.js' '/served/shell/handlers/arena.js'; install -D -m 644 '/app/shell/handlers/country.js' '/served/shell/handlers/country.js'; install -D -m 644 '/app/shell/handlers/lease.js' '/served/shell/handlers/lease.js'; install -D -m 644 '/app/shell/handlers/lobby.js' '/served/shell/handlers/lobby.js'; install -D -m 644 '/app/shell/handlers/seats2.js' '/served/shell/handlers/seats2.js'; install -D -m 644 '/app/shell/handlers/variant2.js' '/served/shell/handlers/variant2.js'; install -D -m 644 '/app/shell/handlers/variant3.js' '/served/shell/handlers/variant3.js'; install -D -m 644 '/app/shell/renderers/initial.js' '/served/shell/renderers/initial.js'; install -D -m 644 '/app/shell/renderers/uppercase.js' '/served/shell/renderers/uppercase.js'; install -D -m 644 '/app/shell/shared/lobby.css' '/served/shell/shared/lobby.css'; install -D -m 644 '/app/shell/shared/table.css' '/served/shell/shared/table.css'; install -D -m 644 '/app/messages/pt-BR.json' '/served/messages/pt-BR.json'; install -D -m 644 '/app/messages/es-AR.json' '/served/messages/es-AR.json'; install -D -m 644 '/app/messages/es-UY.json' '/served/messages/es-UY.json'; install -D -m 644 '/app/messages/es-PY.json' '/served/messages/es-PY.json'; install -D -m 644 '/app/messages/ca-ES.json' '/served/messages/ca-ES.json'; install -D -m 644 '/app/documents/ar/reglas/index.html' '/served/ar/reglas/index.html'; install -D -m 644 '/app/documents/ca/regles/index.html' '/served/ca/regles/index.html'; install -D -m 644 '/app/documents/py/reglas/index.html' '/served/py/reglas/index.html'; install -D -m 644 '/app/documents/regras/index.html' '/served/regras/index.html'; install -D -m 644 '/app/documents/uy/reglas/index.html' '/served/uy/reglas/index.html'; install -D -m 644 '/app/shell/assets/bigode.png' '/served/shell/assets/bigode.png'; install -D -m 644 '/app/shell/assets/cida.png' '/served/shell/assets/cida.png'; install -D -m 644 '/app/shell/assets/jordi.png' '/served/shell/assets/jordi.png'; install -D -m 644 '/app/shell/assets/nezinho.png' '/served/shell/assets/nezinho.png'; install -D -m 644 '/app/shell/assets/osvaldo.png' '/served/shell/assets/osvaldo.png'; install -D -m 644 '/app/shell/assets/tabare.png' '/served/shell/assets/tabare.png'; install -D -m 644 '/app/shell/assets/tiao.png' '/served/shell/assets/tiao.png'; install -D -m 644 '/app/shell/assets/tiao_queijo.png' '/served/shell/assets/tiao_queijo.png'; install -D -m 644 '/app/shell/assets/xiru.png' '/served/shell/assets/xiru.png'; install -D -m 644 '/app/conversation/dist/converse/converse.min.js' '/served/shell/vendor/converse/converse.min.js'; install -D -m 644 '/app/conversation/dist/converse/converse.min.css' '/served/shell/vendor/converse/converse.min.css'; install -D -m 644 '/app/conversation/dist/converse/emoji.json' '/served/shell/vendor/converse/emoji.json'; install -D -m 644 '/app/conversation/dist/converse/webfonts/baumans.ttf' '/served/shell/vendor/converse/webfonts/baumans.ttf'; install -D -m 644 '/app/conversation/dist/converse/webfonts/muli.ttf' '/served/shell/vendor/converse/webfonts/muli.ttf'; install -D -m 644 '/app/brief.md' '/served/docs/brief.md'; install -D -m 644 '/app/brief.html' '/served/docs/brief.html'; install -D -m 644 '/app/journal.html' '/served/docs/journal.html'; install -D -m 644 '/app/ir.html' '/served/docs/ir.html'; install -D -m 644 '/app/ir/card.css' '/served/docs/ir/card.css'; install -D -m 644 '/app/acceptance.md' '/served/docs/acceptance.md'; install -D -m 644 '/app/DESIGN.md' '/served/docs/DESIGN.md'; install -D -m 644 '/app/ir/neighbourhood-app.svg' '/served/docs/ir/neighbourhood-app.svg'; install -D -m 644 '/app/ir/neighbourhood-arena.svg' '/served/docs/ir/neighbourhood-arena.svg'; install -D -m 644 '/app/ir/neighbourhood-regras.svg' '/served/docs/ir/neighbourhood-regras.svg'; install -D -m 644 '/app/journal/2026-10-19-hatch-free-argentina.png' '/served/docs/journal/2026-10-19-hatch-free-argentina.png'; install -D -m 644 '/app/journal/2026-10-19-hatch-free-desktop.png' '/served/docs/journal/2026-10-19-hatch-free-desktop.png'; install -D -m 644 '/app/journal/2026-10-19-hatch-free-mobile.png' '/served/docs/journal/2026-10-19-hatch-free-mobile.png'; install -D -m 644 '/app/journal/2026-10-19-hatch-free-quick-shout.png' '/served/docs/journal/2026-10-19-hatch-free-quick-shout.png'; install -D -m 644 '/app/journal/2026-10-19-shout-expiry-after.png' '/served/docs/journal/2026-10-19-shout-expiry-after.png'; install -D -m 644 '/app/journal/2026-10-19-shout-expiry-before.png' '/served/docs/journal/2026-10-19-shout-expiry-before.png'; install -D -m 644 '/app/robots.txt' '/served/robots.txt'; install -D -m 644 '/app/sitemap.xml' '/served/sitemap.xml'; deno cache --frozen --config /omnishell/server/deno.json /omnishell/server/address.ts && deno run --frozen --cached-only --config /omnishell/server/deno.json --allow-read=/served --allow-write=/served,/served.scripts /omnishell/server/address.ts /served /served.scripts"
         ],
         "finalCopy": [
           "/served",
@@ -7480,6 +7657,11 @@
           "shell/assets/tiao.png",
           "shell/assets/tiao_queijo.png",
           "shell/assets/xiru.png",
+          "conversation/dist/converse/converse.min.js",
+          "conversation/dist/converse/converse.min.css",
+          "conversation/dist/converse/emoji.json",
+          "conversation/dist/converse/webfonts/baumans.ttf",
+          "conversation/dist/converse/webfonts/muli.ttf",
           "brief.md",
           "brief.html",
           "journal.html",
@@ -7543,7 +7725,7 @@
           }
         ],
         "epilogue": [
-          "RUN set -e; install -D -m 644 '/omnishell/interpreter/shell.js' '/served/omnishell/interpreter/shell.js'; install -D -m 644 '/omnishell/interpreter/cortex-navigation.js' '/served/omnishell/interpreter/cortex-navigation.js'; install -D -m 644 '/omnishell/interpreter/row-attachments.js' '/served/omnishell/interpreter/row-attachments.js'; install -D -m 644 '/omnishell/interpreter/machine-engine.js' '/served/omnishell/interpreter/machine-engine.js'; install -D -m 644 '/omnishell/interpreter/observe-actor.js' '/served/omnishell/interpreter/observe-actor.js'; install -D -m 644 '/omnishell/interpreter/invoked-actors.js' '/served/omnishell/interpreter/invoked-actors.js'; install -D -m 644 '/omnishell/interpreter/chrome.js' '/served/omnishell/interpreter/chrome.js'; install -D -m 644 '/omnishell/interpreter/screen.js' '/served/omnishell/interpreter/screen.js'; install -D -m 644 '/omnishell/interpreter/fragment.js' '/served/omnishell/interpreter/fragment.js'; install -D -m 644 '/omnishell/interpreter/data-sync.js' '/served/omnishell/interpreter/data-sync.js'; install -D -m 644 '/omnishell/interpreter/validate.js' '/served/omnishell/interpreter/validate.js'; install -D -m 644 '/omnishell/interpreter/render.js' '/served/omnishell/interpreter/render.js'; install -D -m 644 '/omnishell/interpreter/release-plan.js' '/served/omnishell/interpreter/release-plan.js'; install -D -m 644 '/omnishell/interpreter/early-gestures.js' '/served/omnishell/interpreter/early-gestures.js'; install -D -m 644 '/omnishell/interpreter/early-replay.js' '/served/omnishell/interpreter/early-replay.js'; install -D -m 644 '/omnishell/interpreter/nav-feedback.js' '/served/omnishell/interpreter/nav-feedback.js'; install -D -m 644 '/omnishell/interpreter/preloads.js' '/served/omnishell/interpreter/preloads.js'; install -D -m 644 '/omnishell/interpreter/link-prefetch.js' '/served/omnishell/interpreter/link-prefetch.js'; install -D -m 644 '/omnishell/interpreter/passkey-signals.js' '/served/omnishell/interpreter/passkey-signals.js'; install -D -m 644 '/omnishell/interpreter/signin.js' '/served/omnishell/interpreter/signin.js'; install -D -m 644 '/omnishell/interpreter/consent.js' '/served/omnishell/interpreter/consent.js'; install -D -m 644 '/omnishell/interpreter/conversions.js' '/served/omnishell/interpreter/conversions.js'; install -D -m 644 '/omnishell/interpreter/markup.js' '/served/omnishell/interpreter/markup.js'; install -D -m 644 '/omnishell/interpreter/script-url.js' '/served/omnishell/interpreter/script-url.js'; install -D -m 644 '/omnishell/interpreter/deferred-boot.js' '/served/omnishell/interpreter/deferred-boot.js'; install -D -m 644 '/omnishell/interpreter/host-dom.js' '/served/omnishell/interpreter/host-dom.js'; install -D -m 644 '/omnishell/interpreter/hatch.js' '/served/omnishell/interpreter/hatch.js'; install -D -m 644 '/omnishell/interpreter/hatch-worker.js' '/served/omnishell/interpreter/hatch-worker.js'; install -D -m 644 '/omnishell/interpreter/hatch-presenter.js' '/served/omnishell/interpreter/hatch-presenter.js'; install -D -m 644 '/omnishell/interpreter/presenter-realm.js' '/served/omnishell/interpreter/presenter-realm.js'; install -D -m 644 '/omnishell/interpreter/presenter.js' '/served/omnishell/interpreter/presenter.js'; install -D -m 644 '/omnishell/interpreter/storybook.js' '/served/omnishell/interpreter/storybook.js'; install -D -m 644 '/omnishell/interpreter/jessie.js' '/served/omnishell/interpreter/jessie.js'; install -D -m 644 '/omnishell/interpreter/statechart.js' '/served/omnishell/interpreter/statechart.js'; install -D -m 644 '/omnishell/interpreter/kinetic.js' '/served/omnishell/interpreter/kinetic.js'; install -D -m 644 '/omnishell/interpreter/kinetic-milestones.js' '/served/omnishell/interpreter/kinetic-milestones.js'; install -D -m 644 '/omnishell/interpreter/kinetic-session.js' '/served/omnishell/interpreter/kinetic-session.js'; install -D -m 644 '/omnishell/interpreter/kinetic-sound.js' '/served/omnishell/interpreter/kinetic-sound.js'; install -D -m 644 '/omnishell/interpreter/kinetic-mount.js' '/served/omnishell/interpreter/kinetic-mount.js'; install -D -m 644 '/omnishell/interpreter/rtc-channel.js' '/served/omnishell/interpreter/rtc-channel.js'; install -D -m 644 '/omnishell/interpreter/prng.js' '/served/omnishell/interpreter/prng.js'; install -D -m 644 '/omnishell/interpreter/vendor/mecha-client.js' '/served/omnishell/interpreter/vendor/mecha-client.js'; install -D -m 644 '/omnishell/interpreter/vendor/xstate.js' '/served/omnishell/interpreter/vendor/xstate.js'; install -D -m 644 '/omnishell/interpreter/vendor/js-yaml.js' '/served/omnishell/interpreter/vendor/js-yaml.js'; install -D -m 644 '/omnishell/interpreter/vendor/ses.umd.min.js' '/served/omnishell/interpreter/vendor/ses.umd.min.js'; install -D -m 644 '/omnishell/interpreter/vendor/morphlex.js' '/served/omnishell/interpreter/vendor/morphlex.js'; install -D -m 644 '/omnishell/interpreter/vendor/messages.js' '/served/omnishell/interpreter/vendor/messages.js'; install -D -m 644 '/omnishell/interpreter/vendor/game-inputs.js' '/served/omnishell/interpreter/vendor/game-inputs.js'; install -D -m 644 '/omnishell/interpreter/vendor/ggrs/ggrs_wasm.js' '/served/omnishell/interpreter/vendor/ggrs/ggrs_wasm.js'; install -D -m 644 '/omnishell/interpreter/vendor/ggrs/ggrs_wasm_bg.wasm' '/served/omnishell/interpreter/vendor/ggrs/ggrs_wasm_bg.wasm'; install -D -m 644 '/omnishell/components/wallclock.js' '/served/omnishell/components/wallclock.js'; install -D -m 644 '/app/shell/index.html' '/served/shell/index.html'; install -D -m 644 '/app/shell/shell.css' '/served/shell/shell.css'; install -D -m 644 '/app/shell/boot.js' '/served/shell/boot.js'; install -D -m 644 '/app/offline-first-sw.js' '/served/offline-first-sw.js'; install -D -m 644 '/app/shell/shell.yaml' '/served/shell/shell.yaml'; install -D -m 644 '/app/shell/shell.json' '/served/shell/shell.json'; install -D -m 644 '/app/shell/design.css' '/served/shell/design.css'; install -D -m 644 '/app/shell/screens/arena.html' '/served/shell/screens/arena.html'; install -D -m 644 '/app/shell/screens/arena.css' '/served/shell/screens/arena.css'; install -D -m 644 '/app/shell/screens/regras.html' '/served/shell/screens/regras.html'; install -D -m 644 '/app/shell/screens/regras.css' '/served/shell/screens/regras.css'; install -D -m 644 '/app/shell/handlers/arena.js' '/served/shell/handlers/arena.js'; install -D -m 644 '/app/shell/handlers/country.js' '/served/shell/handlers/country.js'; install -D -m 644 '/app/shell/handlers/lease.js' '/served/shell/handlers/lease.js'; install -D -m 644 '/app/shell/handlers/lobby.js' '/served/shell/handlers/lobby.js'; install -D -m 644 '/app/shell/handlers/seats2.js' '/served/shell/handlers/seats2.js'; install -D -m 644 '/app/shell/handlers/variant2.js' '/served/shell/handlers/variant2.js'; install -D -m 644 '/app/shell/handlers/variant3.js' '/served/shell/handlers/variant3.js'; install -D -m 644 '/app/shell/renderers/initial.js' '/served/shell/renderers/initial.js'; install -D -m 644 '/app/shell/renderers/uppercase.js' '/served/shell/renderers/uppercase.js'; install -D -m 644 '/app/shell/shared/lobby.css' '/served/shell/shared/lobby.css'; install -D -m 644 '/app/shell/shared/table.css' '/served/shell/shared/table.css'; install -D -m 644 '/app/messages/pt-BR.json' '/served/messages/pt-BR.json'; install -D -m 644 '/app/messages/es-AR.json' '/served/messages/es-AR.json'; install -D -m 644 '/app/messages/es-UY.json' '/served/messages/es-UY.json'; install -D -m 644 '/app/messages/es-PY.json' '/served/messages/es-PY.json'; install -D -m 644 '/app/messages/ca-ES.json' '/served/messages/ca-ES.json'; install -D -m 644 '/app/documents/ar/reglas/index.html' '/served/ar/reglas/index.html'; install -D -m 644 '/app/documents/ca/regles/index.html' '/served/ca/regles/index.html'; install -D -m 644 '/app/documents/py/reglas/index.html' '/served/py/reglas/index.html'; install -D -m 644 '/app/documents/regras/index.html' '/served/regras/index.html'; install -D -m 644 '/app/documents/uy/reglas/index.html' '/served/uy/reglas/index.html'; install -D -m 644 '/app/shell/assets/bigode.png' '/served/shell/assets/bigode.png'; install -D -m 644 '/app/shell/assets/cida.png' '/served/shell/assets/cida.png'; install -D -m 644 '/app/shell/assets/jordi.png' '/served/shell/assets/jordi.png'; install -D -m 644 '/app/shell/assets/nezinho.png' '/served/shell/assets/nezinho.png'; install -D -m 644 '/app/shell/assets/osvaldo.png' '/served/shell/assets/osvaldo.png'; install -D -m 644 '/app/shell/assets/tabare.png' '/served/shell/assets/tabare.png'; install -D -m 644 '/app/shell/assets/tiao.png' '/served/shell/assets/tiao.png'; install -D -m 644 '/app/shell/assets/tiao_queijo.png' '/served/shell/assets/tiao_queijo.png'; install -D -m 644 '/app/shell/assets/xiru.png' '/served/shell/assets/xiru.png'; install -D -m 644 '/app/brief.md' '/served/docs/brief.md'; install -D -m 644 '/app/brief.html' '/served/docs/brief.html'; install -D -m 644 '/app/journal.html' '/served/docs/journal.html'; install -D -m 644 '/app/ir.html' '/served/docs/ir.html'; install -D -m 644 '/app/ir/card.css' '/served/docs/ir/card.css'; install -D -m 644 '/app/acceptance.md' '/served/docs/acceptance.md'; install -D -m 644 '/app/DESIGN.md' '/served/docs/DESIGN.md'; install -D -m 644 '/app/ir/neighbourhood-app.svg' '/served/docs/ir/neighbourhood-app.svg'; install -D -m 644 '/app/ir/neighbourhood-arena.svg' '/served/docs/ir/neighbourhood-arena.svg'; install -D -m 644 '/app/ir/neighbourhood-regras.svg' '/served/docs/ir/neighbourhood-regras.svg'; install -D -m 644 '/app/journal/2026-10-19-hatch-free-argentina.png' '/served/docs/journal/2026-10-19-hatch-free-argentina.png'; install -D -m 644 '/app/journal/2026-10-19-hatch-free-desktop.png' '/served/docs/journal/2026-10-19-hatch-free-desktop.png'; install -D -m 644 '/app/journal/2026-10-19-hatch-free-mobile.png' '/served/docs/journal/2026-10-19-hatch-free-mobile.png'; install -D -m 644 '/app/journal/2026-10-19-hatch-free-quick-shout.png' '/served/docs/journal/2026-10-19-hatch-free-quick-shout.png'; install -D -m 644 '/app/journal/2026-10-19-shout-expiry-after.png' '/served/docs/journal/2026-10-19-shout-expiry-after.png'; install -D -m 644 '/app/journal/2026-10-19-shout-expiry-before.png' '/served/docs/journal/2026-10-19-shout-expiry-before.png'; install -D -m 644 '/app/robots.txt' '/served/robots.txt'; install -D -m 644 '/app/sitemap.xml' '/served/sitemap.xml'; deno cache --frozen --config /omnishell/server/deno.json /omnishell/server/address.ts && deno run --frozen --cached-only --config /omnishell/server/deno.json --allow-read=/served --allow-write=/served,/served.scripts /omnishell/server/address.ts /served /served.scripts --ice-servers '[{\"urls\":\"stun:stun.l.google.com:19302\"}]'"
+          "RUN set -e; install -D -m 644 '/omnishell/interpreter/shell.js' '/served/omnishell/interpreter/shell.js'; install -D -m 644 '/omnishell/interpreter/cortex-navigation.js' '/served/omnishell/interpreter/cortex-navigation.js'; install -D -m 644 '/omnishell/interpreter/row-attachments.js' '/served/omnishell/interpreter/row-attachments.js'; install -D -m 644 '/omnishell/interpreter/machine-engine.js' '/served/omnishell/interpreter/machine-engine.js'; install -D -m 644 '/omnishell/interpreter/observe-actor.js' '/served/omnishell/interpreter/observe-actor.js'; install -D -m 644 '/omnishell/interpreter/invoked-actors.js' '/served/omnishell/interpreter/invoked-actors.js'; install -D -m 644 '/omnishell/interpreter/chrome.js' '/served/omnishell/interpreter/chrome.js'; install -D -m 644 '/omnishell/interpreter/screen.js' '/served/omnishell/interpreter/screen.js'; install -D -m 644 '/omnishell/interpreter/fragment.js' '/served/omnishell/interpreter/fragment.js'; install -D -m 644 '/omnishell/interpreter/data-sync.js' '/served/omnishell/interpreter/data-sync.js'; install -D -m 644 '/omnishell/interpreter/validate.js' '/served/omnishell/interpreter/validate.js'; install -D -m 644 '/omnishell/interpreter/render.js' '/served/omnishell/interpreter/render.js'; install -D -m 644 '/omnishell/interpreter/release-plan.js' '/served/omnishell/interpreter/release-plan.js'; install -D -m 644 '/omnishell/interpreter/early-gestures.js' '/served/omnishell/interpreter/early-gestures.js'; install -D -m 644 '/omnishell/interpreter/early-replay.js' '/served/omnishell/interpreter/early-replay.js'; install -D -m 644 '/omnishell/interpreter/nav-feedback.js' '/served/omnishell/interpreter/nav-feedback.js'; install -D -m 644 '/omnishell/interpreter/preloads.js' '/served/omnishell/interpreter/preloads.js'; install -D -m 644 '/omnishell/interpreter/link-prefetch.js' '/served/omnishell/interpreter/link-prefetch.js'; install -D -m 644 '/omnishell/interpreter/passkey-signals.js' '/served/omnishell/interpreter/passkey-signals.js'; install -D -m 644 '/omnishell/interpreter/signin.js' '/served/omnishell/interpreter/signin.js'; install -D -m 644 '/omnishell/interpreter/consent.js' '/served/omnishell/interpreter/consent.js'; install -D -m 644 '/omnishell/interpreter/attribution.js' '/served/omnishell/interpreter/attribution.js'; install -D -m 644 '/omnishell/interpreter/events.js' '/served/omnishell/interpreter/events.js'; install -D -m 644 '/omnishell/interpreter/conversions.js' '/served/omnishell/interpreter/conversions.js'; install -D -m 644 '/omnishell/interpreter/markup.js' '/served/omnishell/interpreter/markup.js'; install -D -m 644 '/omnishell/interpreter/script-url.js' '/served/omnishell/interpreter/script-url.js'; install -D -m 644 '/omnishell/interpreter/deferred-boot.js' '/served/omnishell/interpreter/deferred-boot.js'; install -D -m 644 '/omnishell/interpreter/host-dom.js' '/served/omnishell/interpreter/host-dom.js'; install -D -m 644 '/omnishell/interpreter/hatch.js' '/served/omnishell/interpreter/hatch.js'; install -D -m 644 '/omnishell/interpreter/hatch-worker.js' '/served/omnishell/interpreter/hatch-worker.js'; install -D -m 644 '/omnishell/interpreter/hatch-presenter.js' '/served/omnishell/interpreter/hatch-presenter.js'; install -D -m 644 '/omnishell/interpreter/presenter-realm.js' '/served/omnishell/interpreter/presenter-realm.js'; install -D -m 644 '/omnishell/interpreter/presenter.js' '/served/omnishell/interpreter/presenter.js'; install -D -m 644 '/omnishell/interpreter/storybook.js' '/served/omnishell/interpreter/storybook.js'; install -D -m 644 '/omnishell/interpreter/jessie.js' '/served/omnishell/interpreter/jessie.js'; install -D -m 644 '/omnishell/interpreter/statechart.js' '/served/omnishell/interpreter/statechart.js'; install -D -m 644 '/omnishell/interpreter/kinetic.js' '/served/omnishell/interpreter/kinetic.js'; install -D -m 644 '/omnishell/interpreter/kinetic-milestones.js' '/served/omnishell/interpreter/kinetic-milestones.js'; install -D -m 644 '/omnishell/interpreter/kinetic-session.js' '/served/omnishell/interpreter/kinetic-session.js'; install -D -m 644 '/omnishell/interpreter/kinetic-sound.js' '/served/omnishell/interpreter/kinetic-sound.js'; install -D -m 644 '/omnishell/interpreter/kinetic-mount.js' '/served/omnishell/interpreter/kinetic-mount.js'; install -D -m 644 '/omnishell/interpreter/rtc-channel.js' '/served/omnishell/interpreter/rtc-channel.js'; install -D -m 644 '/omnishell/interpreter/prng.js' '/served/omnishell/interpreter/prng.js'; install -D -m 644 '/omnishell/interpreter/vendor/mecha-client.js' '/served/omnishell/interpreter/vendor/mecha-client.js'; install -D -m 644 '/omnishell/interpreter/vendor/xstate.js' '/served/omnishell/interpreter/vendor/xstate.js'; install -D -m 644 '/omnishell/interpreter/vendor/js-yaml.js' '/served/omnishell/interpreter/vendor/js-yaml.js'; install -D -m 644 '/omnishell/interpreter/vendor/ses.umd.min.js' '/served/omnishell/interpreter/vendor/ses.umd.min.js'; install -D -m 644 '/omnishell/interpreter/vendor/morphlex.js' '/served/omnishell/interpreter/vendor/morphlex.js'; install -D -m 644 '/omnishell/interpreter/vendor/messages.js' '/served/omnishell/interpreter/vendor/messages.js'; install -D -m 644 '/omnishell/interpreter/vendor/game-inputs.js' '/served/omnishell/interpreter/vendor/game-inputs.js'; install -D -m 644 '/omnishell/interpreter/vendor/ggrs/ggrs_wasm.js' '/served/omnishell/interpreter/vendor/ggrs/ggrs_wasm.js'; install -D -m 644 '/omnishell/interpreter/vendor/ggrs/ggrs_wasm_bg.wasm' '/served/omnishell/interpreter/vendor/ggrs/ggrs_wasm_bg.wasm'; install -D -m 644 '/omnishell/components/wallclock.js' '/served/omnishell/components/wallclock.js'; install -D -m 644 '/app/shell/index.html' '/served/shell/index.html'; install -D -m 644 '/app/shell/shell.css' '/served/shell/shell.css'; install -D -m 644 '/app/shell/boot.js' '/served/shell/boot.js'; install -D -m 644 '/app/offline-first-sw.js' '/served/offline-first-sw.js'; install -D -m 644 '/app/shell/shell.yaml' '/served/shell/shell.yaml'; install -D -m 644 '/app/shell/shell.json' '/served/shell/shell.json'; install -D -m 644 '/app/shell/design.css' '/served/shell/design.css'; install -D -m 644 '/app/shell/screens/arena.html' '/served/shell/screens/arena.html'; install -D -m 644 '/app/shell/screens/arena.css' '/served/shell/screens/arena.css'; install -D -m 644 '/app/shell/screens/regras.html' '/served/shell/screens/regras.html'; install -D -m 644 '/app/shell/screens/regras.css' '/served/shell/screens/regras.css'; install -D -m 644 '/app/shell/handlers/arena.js' '/served/shell/handlers/arena.js'; install -D -m 644 '/app/shell/handlers/country.js' '/served/shell/handlers/country.js'; install -D -m 644 '/app/shell/handlers/lease.js' '/served/shell/handlers/lease.js'; install -D -m 644 '/app/shell/handlers/lobby.js' '/served/shell/handlers/lobby.js'; install -D -m 644 '/app/shell/handlers/seats2.js' '/served/shell/handlers/seats2.js'; install -D -m 644 '/app/shell/handlers/variant2.js' '/served/shell/handlers/variant2.js'; install -D -m 644 '/app/shell/handlers/variant3.js' '/served/shell/handlers/variant3.js'; install -D -m 644 '/app/shell/renderers/initial.js' '/served/shell/renderers/initial.js'; install -D -m 644 '/app/shell/renderers/uppercase.js' '/served/shell/renderers/uppercase.js'; install -D -m 644 '/app/shell/shared/lobby.css' '/served/shell/shared/lobby.css'; install -D -m 644 '/app/shell/shared/table.css' '/served/shell/shared/table.css'; install -D -m 644 '/app/messages/pt-BR.json' '/served/messages/pt-BR.json'; install -D -m 644 '/app/messages/es-AR.json' '/served/messages/es-AR.json'; install -D -m 644 '/app/messages/es-UY.json' '/served/messages/es-UY.json'; install -D -m 644 '/app/messages/es-PY.json' '/served/messages/es-PY.json'; install -D -m 644 '/app/messages/ca-ES.json' '/served/messages/ca-ES.json'; install -D -m 644 '/app/documents/ar/reglas/index.html' '/served/ar/reglas/index.html'; install -D -m 644 '/app/documents/ca/regles/index.html' '/served/ca/regles/index.html'; install -D -m 644 '/app/documents/py/reglas/index.html' '/served/py/reglas/index.html'; install -D -m 644 '/app/documents/regras/index.html' '/served/regras/index.html'; install -D -m 644 '/app/documents/uy/reglas/index.html' '/served/uy/reglas/index.html'; install -D -m 644 '/app/shell/assets/bigode.png' '/served/shell/assets/bigode.png'; install -D -m 644 '/app/shell/assets/cida.png' '/served/shell/assets/cida.png'; install -D -m 644 '/app/shell/assets/jordi.png' '/served/shell/assets/jordi.png'; install -D -m 644 '/app/shell/assets/nezinho.png' '/served/shell/assets/nezinho.png'; install -D -m 644 '/app/shell/assets/osvaldo.png' '/served/shell/assets/osvaldo.png'; install -D -m 644 '/app/shell/assets/tabare.png' '/served/shell/assets/tabare.png'; install -D -m 644 '/app/shell/assets/tiao.png' '/served/shell/assets/tiao.png'; install -D -m 644 '/app/shell/assets/tiao_queijo.png' '/served/shell/assets/tiao_queijo.png'; install -D -m 644 '/app/shell/assets/xiru.png' '/served/shell/assets/xiru.png'; install -D -m 644 '/app/conversation/dist/converse/converse.min.js' '/served/shell/vendor/converse/converse.min.js'; install -D -m 644 '/app/conversation/dist/converse/converse.min.css' '/served/shell/vendor/converse/converse.min.css'; install -D -m 644 '/app/conversation/dist/converse/emoji.json' '/served/shell/vendor/converse/emoji.json'; install -D -m 644 '/app/conversation/dist/converse/webfonts/baumans.ttf' '/served/shell/vendor/converse/webfonts/baumans.ttf'; install -D -m 644 '/app/conversation/dist/converse/webfonts/muli.ttf' '/served/shell/vendor/converse/webfonts/muli.ttf'; install -D -m 644 '/app/brief.md' '/served/docs/brief.md'; install -D -m 644 '/app/brief.html' '/served/docs/brief.html'; install -D -m 644 '/app/journal.html' '/served/docs/journal.html'; install -D -m 644 '/app/ir.html' '/served/docs/ir.html'; install -D -m 644 '/app/ir/card.css' '/served/docs/ir/card.css'; install -D -m 644 '/app/acceptance.md' '/served/docs/acceptance.md'; install -D -m 644 '/app/DESIGN.md' '/served/docs/DESIGN.md'; install -D -m 644 '/app/ir/neighbourhood-app.svg' '/served/docs/ir/neighbourhood-app.svg'; install -D -m 644 '/app/ir/neighbourhood-arena.svg' '/served/docs/ir/neighbourhood-arena.svg'; install -D -m 644 '/app/ir/neighbourhood-regras.svg' '/served/docs/ir/neighbourhood-regras.svg'; install -D -m 644 '/app/journal/2026-10-19-hatch-free-argentina.png' '/served/docs/journal/2026-10-19-hatch-free-argentina.png'; install -D -m 644 '/app/journal/2026-10-19-hatch-free-desktop.png' '/served/docs/journal/2026-10-19-hatch-free-desktop.png'; install -D -m 644 '/app/journal/2026-10-19-hatch-free-mobile.png' '/served/docs/journal/2026-10-19-hatch-free-mobile.png'; install -D -m 644 '/app/journal/2026-10-19-hatch-free-quick-shout.png' '/served/docs/journal/2026-10-19-hatch-free-quick-shout.png'; install -D -m 644 '/app/journal/2026-10-19-shout-expiry-after.png' '/served/docs/journal/2026-10-19-shout-expiry-after.png'; install -D -m 644 '/app/journal/2026-10-19-shout-expiry-before.png' '/served/docs/journal/2026-10-19-shout-expiry-before.png'; install -D -m 644 '/app/robots.txt' '/served/robots.txt'; install -D -m 644 '/app/sitemap.xml' '/served/sitemap.xml'; deno cache --frozen --config /omnishell/server/deno.json /omnishell/server/address.ts && deno run --frozen --cached-only --config /omnishell/server/deno.json --allow-read=/served --allow-write=/served,/served.scripts /omnishell/server/address.ts /served /served.scripts --ice-servers '[{\"urls\":\"stun:stun.l.google.com:19302\"}]'"
         ],
         "finalCopy": [
           "/served",
@@ -7576,6 +7758,640 @@
               "served-release"
             ]
           }
+        }
+      },
+      "cmds": [],
+      "cache": {
+        "full": false,
+        "similar": false
+      }
+    },
+    "raster": {
+      "name": "raster",
+      "project": "truco",
+      "dir": ".",
+      "srcs": {
+        "globs": [],
+        "defaultGlobs": null,
+        "exclude": [],
+        "defaultExclude": null
+      },
+      "outs": {
+        "globs": [],
+        "exclude": []
+      },
+      "state": {
+        "globs": []
+      },
+      "visibility": "internal",
+      "activate": "",
+      "cmd": {
+        "builtin": null
+      },
+      "env": {},
+      "deps": [],
+      "dockerfile": {
+        "from": {
+          "name": "mcr.microsoft.com/playwright:v1.61.1-noble@sha256:5b8f294aff9041b7191c34a4bab3ac270157a28774d4b0660e9743297b697e48"
+        },
+        "workdir": "/raster",
+        "add": [],
+        "copy": [
+          {
+            "from": {
+              "name": "denoland/deno:debian-2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432"
+            },
+            "srcs": [
+              "/usr/bin/deno"
+            ],
+            "dst": "/usr/local/bin/deno",
+            "link": true,
+            "parents": false,
+            "exclude": []
+          },
+          {
+            "from": {
+              "name": "plugins_omnishell-runtime-image"
+            },
+            "srcs": [
+              "/server"
+            ],
+            "dst": "/raster/server",
+            "link": true,
+            "parents": false,
+            "exclude": []
+          }
+        ],
+        "defaultPreamble": null,
+        "epilogue": [
+          "RUN deno cache --frozen --config server/deno.json --lock server/deno.lock server/raster.ts"
+        ],
+        "extra_hosts": [],
+        "mounts": [],
+        "preamble": [
+          "ENV DENO_DIR=/raster/.deno PORT=8091"
+        ],
+        "secrets": {},
+        "user": "pwuser",
+        "defaultCopy": {
+          "http200-curl": {
+            "from": {
+              "name": "bonitao/lazybox:0.8.6@sha256:0f30c48513fac757f844f02c864802991dec045f9c4189e3db2ae4ac297544df"
+            },
+            "name": "http200-curl",
+            "srcs": [
+              "/lazybox/libexec/static-curl"
+            ],
+            "dst": "/usr/local/lib/bayt/http200/curl",
+            "chmod": "755",
+            "link": true,
+            "parents": false,
+            "exclude": []
+          },
+          "http200-ca": {
+            "from": {
+              "name": "bonitao/lazybox:0.8.6@sha256:0f30c48513fac757f844f02c864802991dec045f9c4189e3db2ae4ac297544df"
+            },
+            "name": "http200-ca",
+            "srcs": [
+              "/lazybox/share/ca-certificates/ca-certificates.crt"
+            ],
+            "dst": "/usr/local/lib/bayt/http200/ca.pem",
+            "link": true,
+            "parents": false,
+            "exclude": []
+          },
+          "http200-shell": {
+            "from": {
+              "name": "busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223"
+            },
+            "name": "http200-shell",
+            "srcs": [
+              "/bin/busybox"
+            ],
+            "dst": "/usr/local/lib/bayt/http200/busybox",
+            "chmod": "755",
+            "link": true,
+            "parents": false,
+            "exclude": []
+          }
+        },
+        "healthcheck": {
+          "test": [
+            "CMD",
+            "/usr/local/lib/bayt/http200/busybox",
+            "sh",
+            "-ec",
+            "export CURL_CA_BUNDLE=\"${SSL_CERT_FILE:-/usr/local/lib/bayt/http200/ca.pem}\"; status=$(\"$@\"); [ \"$status\" = 200 ] || { printf 'HTTP status %s, expected 200\\n' \"$status\" >&2; exit 1; }",
+            "http200",
+            "/usr/local/lib/bayt/http200/curl",
+            "--disable",
+            "--silent",
+            "--show-error",
+            "--head",
+            "--request",
+            "GET",
+            "--location",
+            "--max-redirs",
+            "9",
+            "--max-time",
+            "5",
+            "--proto",
+            "=http,https",
+            "--proto-redir",
+            "=http,https",
+            "--output",
+            "/dev/null",
+            "--write-out",
+            "%{http_code}",
+            "http://127.0.0.1:8091/health"
+          ],
+          "interval": "1s",
+          "timeout": "5s",
+          "retries": 30,
+          "start_period": "30s"
+        },
+        "expose": [],
+        "entrypoint": null,
+        "incremental": false,
+        "cmd": [
+          "deno",
+          "run",
+          "--frozen",
+          "--cached-only",
+          "--config",
+          "server/deno.json",
+          "--lock",
+          "server/deno.lock",
+          "--allow-net",
+          "--allow-env",
+          "--allow-read",
+          "--allow-write=/tmp",
+          "--allow-run",
+          "--allow-sys",
+          "server/raster.ts"
+        ]
+      },
+      "compose": {
+        "up": false,
+        "manual": false,
+        "build": {
+          "additional_contexts": {
+            "plugins_omnishell-runtime-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/omnishell:0.38.2@sha256:e07e94876db31a3fb3aaf77cadb1d6f7bfed7a41051e1a942b3c8c64e7d74b16}${MONOREPO_COMPOSE_MODE:+:plugins_omnishell-runtime-image}"
+          },
+          "secrets": [],
+          "args": {}
+        },
+        "environment": {
+          "PORT": "8091"
+        },
+        "ports": [],
+        "volumes": [],
+        "depends_on": {},
+        "networks": {
+          "default": {
+            "aliases": [
+              "raster"
+            ]
+          }
+        },
+        "restart": "on-failure",
+        "healthcheck": {
+          "test": [
+            "CMD",
+            "/usr/local/lib/bayt/http200/busybox",
+            "sh",
+            "-ec",
+            "export CURL_CA_BUNDLE=\"$${SSL_CERT_FILE:-/usr/local/lib/bayt/http200/ca.pem}\"; status=$$(\"$$@\"); [ \"$$status\" = 200 ] || { printf 'HTTP status %s, expected 200\\n' \"$$status\" >&2; exit 1; }",
+            "http200",
+            "/usr/local/lib/bayt/http200/curl",
+            "--disable",
+            "--silent",
+            "--show-error",
+            "--head",
+            "--request",
+            "GET",
+            "--location",
+            "--max-redirs",
+            "9",
+            "--max-time",
+            "5",
+            "--proto",
+            "=http,https",
+            "--proto-redir",
+            "=http,https",
+            "--output",
+            "/dev/null",
+            "--write-out",
+            "%{http_code}",
+            "http://127.0.0.1:8091/health"
+          ],
+          "interval": "1s",
+          "timeout": "5s",
+          "retries": 30,
+          "start_period": "30s",
+          "start_interval": "200ms"
+        }
+      },
+      "process-compose": {
+        "activate": "mise x --",
+        "availability": {
+          "restart": "on_failure",
+          "backoff_seconds": 1,
+          "max_restarts": 15
+        }
+      },
+      "healthcheck": {
+        "template": "http200",
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 8091,
+        "path": "/health",
+        "url": "http://127.0.0.1:8091/health",
+        "headers": {},
+        "start_interval": "200ms",
+        "interval": "1s",
+        "timeout": "5s",
+        "retries": 30,
+        "start_period": "30s"
+      },
+      "entrypoint": {
+        "name": "entrypoint",
+        "do": "let omni = (if (($env.OMNISHELL_DIR? | default '') != '') { $env.OMNISHELL_DIR } else { (^mise where github:bonisoft3/omnishell | str trim) }); ^deno run --frozen --cached-only --config ($omni | path join 'server/deno.json') --lock ($omni | path join 'server/deno.lock') --allow-net --allow-env --allow-read --allow-write=/tmp --allow-run --allow-sys ($omni | path join 'server/raster.ts')",
+        "priority": 0,
+        "shell": "nu",
+        "stop": false,
+        "srcs": {
+          "globs": [],
+          "defaultGlobs": null,
+          "exclude": [],
+          "defaultExclude": null
+        },
+        "env": {},
+        "after": {},
+        "host": true
+      },
+      "expose": {
+        "http": {
+          "port": 8091,
+          "env": "PORT"
+        }
+      },
+      "cmds": [],
+      "cache": {
+        "full": false,
+        "similar": false
+      }
+    },
+    "conversation": {
+      "name": "conversation",
+      "project": "truco",
+      "dir": ".",
+      "srcs": {
+        "globs": [
+          "conversation/deno.json",
+          "conversation/deno.lock",
+          "conversation/build.ts",
+          "conversation/host.html",
+          "conversation/host.css",
+          "conversation/host.js",
+          "conversation/oracle.svg",
+          "conversation/xmpp.html",
+          "conversation/xmpp-client.js",
+          "conversation/db.ts",
+          "conversation/durable.ts",
+          "conversation/game.ts",
+          "conversation/http.ts",
+          "conversation/postgres-db.ts",
+          "conversation/render.ts",
+          "conversation/resolve.ts",
+          "conversation/screen.ts",
+          "conversation/server.ts",
+          "conversation/xmpp.ts",
+          "conversation/xmpp-xml.ts",
+          "shell/shared/table.css",
+          "machines/match.js"
+        ],
+        "defaultGlobs": null,
+        "exclude": [],
+        "defaultExclude": null
+      },
+      "outs": {
+        "globs": [],
+        "exclude": []
+      },
+      "state": {
+        "globs": []
+      },
+      "visibility": "internal",
+      "activate": "",
+      "cmd": {},
+      "env": {},
+      "deps": [
+        ":database:outs",
+        ":migrate:outs",
+        ":raster:outs"
+      ],
+      "dockerfile": {
+        "from": {
+          "name": "denoland/deno:debian-2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432"
+        },
+        "workdir": "/app",
+        "add": [],
+        "copy": [
+          {
+            "from": null,
+            "srcs": [
+              "conversation/deno.json",
+              "conversation/deno.lock",
+              "conversation/build.ts",
+              "conversation/host.html",
+              "conversation/host.css",
+              "conversation/host.js",
+              "conversation/oracle.svg",
+              "conversation/xmpp.html",
+              "conversation/xmpp-client.js",
+              "conversation/db.ts",
+              "conversation/durable.ts",
+              "conversation/game.ts",
+              "conversation/http.ts",
+              "conversation/postgres-db.ts",
+              "conversation/render.ts",
+              "conversation/resolve.ts",
+              "conversation/screen.ts",
+              "conversation/server.ts",
+              "conversation/xmpp.ts",
+              "conversation/xmpp-xml.ts"
+            ],
+            "dst": "/app/conversation/",
+            "link": true,
+            "parents": false,
+            "exclude": []
+          },
+          {
+            "from": null,
+            "srcs": [
+              "shell/shared/table.css"
+            ],
+            "dst": "/app/shell/shared/",
+            "link": true,
+            "parents": false,
+            "exclude": []
+          },
+          {
+            "from": null,
+            "srcs": [
+              "machines/match.js"
+            ],
+            "dst": "/app/machines/",
+            "link": true,
+            "parents": false,
+            "exclude": []
+          }
+        ],
+        "defaultPreamble": null,
+        "epilogue": [
+          "RUN deno install --frozen --config conversation/deno.json --lock conversation/deno.lock",
+          "RUN deno run --frozen --config conversation/deno.json --lock conversation/deno.lock --allow-read --allow-write=conversation conversation/build.ts --assets-only --cached-only",
+          "RUN deno cache --frozen --config conversation/deno.json --lock conversation/deno.lock conversation/server.ts"
+        ],
+        "extra_hosts": [],
+        "mounts": [],
+        "preamble": [
+          "ENV PORT=8767"
+        ],
+        "secrets": {},
+        "defaultCopy": {
+          "http200-curl": {
+            "from": {
+              "name": "bonitao/lazybox:0.8.6@sha256:0f30c48513fac757f844f02c864802991dec045f9c4189e3db2ae4ac297544df"
+            },
+            "name": "http200-curl",
+            "srcs": [
+              "/lazybox/libexec/static-curl"
+            ],
+            "dst": "/usr/local/lib/bayt/http200/curl",
+            "chmod": "755",
+            "link": true,
+            "parents": false,
+            "exclude": []
+          },
+          "http200-ca": {
+            "from": {
+              "name": "bonitao/lazybox:0.8.6@sha256:0f30c48513fac757f844f02c864802991dec045f9c4189e3db2ae4ac297544df"
+            },
+            "name": "http200-ca",
+            "srcs": [
+              "/lazybox/share/ca-certificates/ca-certificates.crt"
+            ],
+            "dst": "/usr/local/lib/bayt/http200/ca.pem",
+            "link": true,
+            "parents": false,
+            "exclude": []
+          },
+          "http200-shell": {
+            "from": {
+              "name": "busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223"
+            },
+            "name": "http200-shell",
+            "srcs": [
+              "/bin/busybox"
+            ],
+            "dst": "/usr/local/lib/bayt/http200/busybox",
+            "chmod": "755",
+            "link": true,
+            "parents": false,
+            "exclude": []
+          }
+        },
+        "healthcheck": {
+          "test": [
+            "CMD",
+            "/usr/local/lib/bayt/http200/busybox",
+            "sh",
+            "-ec",
+            "export CURL_CA_BUNDLE=\"${SSL_CERT_FILE:-/usr/local/lib/bayt/http200/ca.pem}\"; status=$(\"$@\"); [ \"$status\" = 200 ] || { printf 'HTTP status %s, expected 200\\n' \"$status\" >&2; exit 1; }",
+            "http200",
+            "/usr/local/lib/bayt/http200/curl",
+            "--disable",
+            "--silent",
+            "--show-error",
+            "--head",
+            "--request",
+            "GET",
+            "--location",
+            "--max-redirs",
+            "9",
+            "--max-time",
+            "5",
+            "--proto",
+            "=http,https",
+            "--proto-redir",
+            "=http,https",
+            "--output",
+            "/dev/null",
+            "--write-out",
+            "%{http_code}",
+            "http://127.0.0.1:8767/conversation/health"
+          ],
+          "interval": "1s",
+          "timeout": "5s",
+          "retries": 30,
+          "start_period": "15s"
+        },
+        "expose": [],
+        "entrypoint": null,
+        "incremental": false,
+        "cmd": [
+          "run",
+          "--frozen",
+          "--cached-only",
+          "--config",
+          "conversation/deno.json",
+          "--lock",
+          "conversation/deno.lock",
+          "--allow-net",
+          "--allow-env",
+          "--allow-read=conversation/dist/converse",
+          "conversation/server.ts"
+        ]
+      },
+      "compose": {
+        "up": false,
+        "manual": false,
+        "environment": {
+          "PORT": "8767",
+          "DATABASE_URL": "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-truco}",
+          "PRONTO_RASTER_URL": "http://raster:8091",
+          "CONVERSATION_CHANNEL_TOKEN": "${CONVERSATION_CHANNEL_TOKEN:-}"
+        },
+        "ports": [],
+        "volumes": [],
+        "depends_on": {
+          "truco-database": {
+            "condition": "service_healthy"
+          },
+          "truco-migrate": {
+            "condition": "service_completed_successfully"
+          },
+          "truco-raster": {
+            "condition": "service_healthy"
+          }
+        },
+        "networks": {
+          "default": {
+            "aliases": [
+              "conversation"
+            ]
+          }
+        },
+        "restart": "on-failure",
+        "healthcheck": {
+          "test": [
+            "CMD",
+            "/usr/local/lib/bayt/http200/busybox",
+            "sh",
+            "-ec",
+            "export CURL_CA_BUNDLE=\"$${SSL_CERT_FILE:-/usr/local/lib/bayt/http200/ca.pem}\"; status=$$(\"$$@\"); [ \"$$status\" = 200 ] || { printf 'HTTP status %s, expected 200\\n' \"$$status\" >&2; exit 1; }",
+            "http200",
+            "/usr/local/lib/bayt/http200/curl",
+            "--disable",
+            "--silent",
+            "--show-error",
+            "--head",
+            "--request",
+            "GET",
+            "--location",
+            "--max-redirs",
+            "9",
+            "--max-time",
+            "5",
+            "--proto",
+            "=http,https",
+            "--proto-redir",
+            "=http,https",
+            "--output",
+            "/dev/null",
+            "--write-out",
+            "%{http_code}",
+            "http://127.0.0.1:8767/conversation/health"
+          ],
+          "interval": "1s",
+          "timeout": "5s",
+          "retries": 30,
+          "start_period": "15s",
+          "start_interval": "200ms"
+        }
+      },
+      "process-compose": {
+        "activate": "mise x --",
+        "availability": {
+          "restart": "on_failure",
+          "backoff_seconds": 1,
+          "max_restarts": 15
+        }
+      },
+      "healthcheck": {
+        "template": "http200",
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 8767,
+        "path": "/conversation/health",
+        "url": "http://127.0.0.1:8767/conversation/health",
+        "headers": {},
+        "start_interval": "200ms",
+        "interval": "1s",
+        "timeout": "5s",
+        "retries": 30,
+        "start_period": "15s"
+      },
+      "entrypoint": {
+        "name": "entrypoint",
+        "do": "^deno run --frozen --cached-only --config conversation/deno.json --lock conversation/deno.lock --allow-net --allow-env --allow-read=conversation/dist/converse conversation/server.ts",
+        "priority": 0,
+        "shell": "nu",
+        "stop": false,
+        "srcs": {
+          "globs": [],
+          "defaultGlobs": null,
+          "exclude": [],
+          "defaultExclude": null
+        },
+        "env": {
+          "PORT": "8767",
+          "DATABASE_URL": [
+            "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@",
+            {
+              "peer": "database",
+              "port": "pg",
+              "part": "addr",
+              "prefix": "",
+              "suffix": ""
+            },
+            "/${POSTGRES_DB:-truco}?sslmode=disable"
+          ],
+          "PRONTO_RASTER_URL": {
+            "peer": "raster",
+            "port": "http",
+            "part": "addr",
+            "prefix": "http://",
+            "suffix": ""
+          },
+          "CONVERSATION_CHANNEL_TOKEN": "${CONVERSATION_CHANNEL_TOKEN:-}",
+          "TELEGRAM_BOT_USERNAME": "${TELEGRAM_BOT_USERNAME:-}",
+          "DISCORD_CLIENT_ID": "${DISCORD_CLIENT_ID:-}",
+          "WHATSAPP_BRIDGE_ENABLED": "${WHATSAPP_BRIDGE_ENABLED:-}"
+        },
+        "after": {
+          "database": "healthy",
+          "migrate": "completed",
+          "raster": "healthy"
+        },
+        "host": true
+      },
+      "expose": {
+        "http": {
+          "port": 8767
         }
       },
       "cmds": [],

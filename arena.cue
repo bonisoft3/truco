@@ -836,6 +836,15 @@ _arenaMarkup: #"""
           </form>
         </section>
 
+        <section class="modal-sec play-in-chat">
+          <label data-text="{msg.play_in_chat}">Jogar pelo chat</label>
+          <p class="modal-hint" data-text="{msg.play_in_chat_hint}">Jogue Truco por mensagem: abra o chat do bar na hora ou veja os outros canais.</p>
+          <div class="chat-channel-actions">
+            <a id="link-play-xmpp" class="btn-bar chat-channel-link" href="../conversation/xmpp/" target="_blank" rel="noopener" data-text="{msg.open_xmpp_chat}">Abrir chat do bar</a>
+            <a id="link-play-channels" class="btn-ghost chat-channel-link" href="../conversation/" target="_blank" rel="noopener" data-text="{msg.chat_channels}">Todos os canais</a>
+          </div>
+        </section>
+
       </div>
     </div>
   </div>

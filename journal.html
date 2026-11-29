@@ -41,7 +41,20 @@
     <p>The iconic South American trick-taking and bluffing card game built for quick, tactical four-seat matches: play Truco Paulista (rotating vira manilhas) or Mineiro (fixed manilhas) solo against boteco regulars or online with friends via a shared table link, with regional dialogue across Brazil and Argentina. <a href="#initial-brief">Latest product brief ↓</a></p>
   </header>
 
-  <article>
+  <article id="turn-2026-11-26-xmpp">
+  <time datetime="2026-11-26">26 November 2026 · XMPP &amp; Converse.js</time>
+  <h2>Scoped RFC 7395 XMPP-over-WebSocket transport and vendored Converse.js</h2>
+  <p>Added a scoped RFC 7395 XMPP-over-WebSocket transport (<code>apps/truco/conversation/xmpp.ts</code>, <code>xmpp-xml.ts</code>) directly inside the shared conversation runtime and edge hatch alongside vendored MPL-2.0 Converse.js 14.0.1 (<code>/conversation/xmpp/</code>). Both 1:1 DM sessions and non-anonymous shared-hand MUC rooms enforce Slice 3 <code>conversation.member</code> sender admission, render screenshots via <code>XEP-0066</code> OOB URLs, support <code>XEP-0461</code> replies, and replay frames via <code>XEP-0313</code> MAM across PostgreSQL 18 and Cloudflare Workers PGlite.</p>
+</article>
+
+<article id="turn-2026-11-26-conversation">
+  <time datetime="2026-11-26">26 November 2026 · Conversation Surface</time>
+  <h2>Promoted conversation surface, raster service, and Cloudflare edge hatch</h2>
+  <p>Promoted the Truco conversation runtime out of experiments into <code>apps/truco/conversation/</code> beside the 1v1 mecha match surface. Reserved tables now accept the 24-hour day clock (<code>023_day_clock</code>), and the <code>conversation</code> schema adds Slice 3 explicit sender admission and binding revocation (<code>024_conversation</code>).</p>
+  <p>Omnishell's headless <code>raster</code> server now compiles cleanly for both Compose (<code>omnishell.#Raster</code>) and Cloudflare Containers (<code>Raster</code> Bridge Durable Object under <code>workersPaid</code>). The conversation runtime shares one core across PostgreSQL 18 (<code>server.ts</code> / <code>door</code> hatch) and Cloudflare PGlite (<code>conversation/dist/edge.js</code> / <code>edge</code> hatch), with updated <code>whatsmeow/</code> channel support for <code>/conversation</code> routing and <code>CONVERSATION_CHANNEL_TOKEN</code>.</p>
+</article>
+
+<article>
   <time datetime="2026-11-24">24 November 2026</time>
   <h2>Acceptance reports the selected cases</h2>
   <p>Filtered acceptance runs now report the number of selected cases. Browser callbacks have explicit DOM and string types. Deno type checking passed; acceptance assertions and runtime behavior are unchanged.</p>

@@ -161,6 +161,20 @@ services:
     profiles:
     - served-release
     scale: 1
+  raster:
+    extends:
+      file: ./compose.raster.yaml
+      service: truco-raster
+    profiles:
+    - raster
+    scale: 1
+  conversation:
+    extends:
+      file: ./compose.conversation.yaml
+      service: truco-conversation
+    profiles:
+    - conversation
+    scale: 1
   crud:
     extends:
       file: ./compose.crud.yaml

@@ -12,6 +12,7 @@ package truco
 import (
 	"list"
 
+	bayt "github.com/bonisoft3/bayt/core:bayt"
 	pronto "github.com/bonisoft3/pronto"
 	game "github.com/bonisoft3/truco/machines:trucomatch"
 )
@@ -33,6 +34,10 @@ _transitionEngines: _ @embed(file="services/database/sql/021_transition_engines.
 // The machines timed by XState's after, and their instances moved off the
 // deadlines the ticker followed; 016 and 021 keep the bytes a database ran.
 _afterTimers: _ @embed(file="services/database/sql/022_after_timers.sql", type=text)
+// A reserved table may take the day clock (24 hours per move) for conversation-paced play.
+_dayClock: _ @embed(file="services/database/sql/023_day_clock.sql", type=text)
+// Durable conversation bindings, admitted senders, rendered frames, and outbound deliveries.
+_conversation: _ @embed(file="services/database/sql/024_conversation.sql", type=text)
 
 code: pronto.#App & {
 	state: {
@@ -49,6 +54,8 @@ code: pronto.#App & {
 		migrations: "020_rule_argument_engines": {operations: [{sql: {up: _ruleArgumentEngines, onComplete: true}}]}
 		migrations: "021_transition_engines": {operations: [{sql: {up: _transitionEngines, onComplete: true}}]}
 		migrations: "022_after_timers": {operations: [{sql: {up: _afterTimers, onComplete: true}}]}
+		migrations: "023_day_clock": {operations: [{sql: {up: _dayClock, onComplete: true}}]}
+		migrations: "024_conversation": {operations: [{sql: {up: _conversation, onComplete: true}}]}
 		rawMigrations: [
 			{name: "003_rls.sql", src: "services/database/baseline/003_rls.txt"},
 			// As deployed before atomic RLS DDL (#2444); live directories check its digest.
@@ -470,8 +477,23 @@ code: pronto.#App & {
 			required: false
 			service:  "/auth"
 		}
-		blobs: false
-		hatches: {}
+		blobs:  false
+		raster: true
+		hatches: {
+			conversation: {
+				kind: "container"
+				note: "Conversation surface over Truco's match surface, serving the browser host and authenticated channel API."
+				edge: {
+					src:     "conversation/dist/edge.js"
+					route:   "/conversation"
+					secrets: ["CONVERSATION_CHANNEL_TOKEN"]
+				}
+				door: {
+					route: "/conversation"
+					port:  8767
+				}
+			}
+		}
 
 		vendored: {}
 	}
@@ -568,6 +590,7 @@ code: pronto.#App & {
 		domain:      "truco.bonisoft3.com"
 		description: "Uma arena de truco — placar, mãos, viras e apostas, rodada a rodada."
 		ir: {sha256: "d81fc153d7eda05d50c9f82eadcfb0ccb9ba4a3e39e7e150c9a6c7072ffadac7"}
+		cloudflare: workersPaid: true
 		targets: ["pages", "cloudflare", "docker", "k8s"]
 		i18n: {
 			default: "pt-BR"
@@ -948,7 +971,118 @@ _portraits: [for p in ["bigode", "cida", "jordi", "nezinho", "osvaldo", "tabare"
 	file:   "shell/assets/\(p).png"
 	target: "/srv/shell/assets/\(p).png"
 }]
-cluster: (pronto.#DefaultCluster & {"code": code, statics: list.Concat([terminal.surface.statics, _portraits])}).out
+_converseAssets: [for f in ["converse.min.js", "converse.min.css", "emoji.json", "webfonts/baumans.ttf", "webfonts/muli.ttf"] {
+	file:   "conversation/dist/converse/\(f)"
+	target: "/srv/shell/vendor/converse/\(f)"
+}]
+cluster: (pronto.#DefaultCluster & {"code": code, statics: list.Concat([terminal.surface.statics, _portraits, _converseAssets])}).out
+cluster: surface: targets: conversation: bayt.healthcheck.http200 & {
+	activate: ""
+	"process-compose": activate: "mise x --"
+	healthcheck: {
+		port:         8767
+		path:         "/conversation/health"
+		start_period: "15s"
+	}
+	entrypoint: {
+		shell: "nu"
+		do:    "^deno run --frozen --cached-only --config conversation/deno.json --lock conversation/deno.lock --allow-net --allow-env --allow-read=conversation/dist/converse conversation/server.ts"
+		env: {
+			PORT:                       "8767"
+			DATABASE_URL:               ["postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@", {peer: "database", port: "pg"}, "/${POSTGRES_DB:-truco}?sslmode=disable"]
+			PRONTO_RASTER_URL:          {peer: "raster", port: "http", prefix: "http://"}
+			CONVERSATION_CHANNEL_TOKEN: "${CONVERSATION_CHANNEL_TOKEN:-}"
+			TELEGRAM_BOT_USERNAME:      "${TELEGRAM_BOT_USERNAME:-}"
+			DISCORD_CLIENT_ID:          "${DISCORD_CLIENT_ID:-}"
+			WHATSAPP_BRIDGE_ENABLED:    "${WHATSAPP_BRIDGE_ENABLED:-}"
+		}
+		after: {
+			database: "healthy"
+			migrate:  "completed"
+			raster:   "healthy"
+		}
+	}
+	dockerfile: {
+		from: name: "denoland/deno:debian-2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432"
+		workdir: "/app"
+		copy: [{
+			srcs: [
+				"conversation/deno.json",
+				"conversation/deno.lock",
+				"conversation/build.ts",
+				"conversation/host.html",
+				"conversation/host.css",
+				"conversation/host.js",
+				"conversation/oracle.svg",
+				"conversation/xmpp.html",
+				"conversation/xmpp-client.js",
+				"conversation/db.ts",
+				"conversation/durable.ts",
+				"conversation/game.ts",
+				"conversation/http.ts",
+				"conversation/postgres-db.ts",
+				"conversation/render.ts",
+				"conversation/resolve.ts",
+				"conversation/screen.ts",
+				"conversation/server.ts",
+				"conversation/xmpp.ts",
+				"conversation/xmpp-xml.ts",
+			]
+			dst: "/app/conversation/"
+		}, {
+			srcs: ["shell/shared/table.css"]
+			dst:  "/app/shell/shared/"
+		}, {
+			srcs: ["machines/match.js"]
+			dst:  "/app/machines/"
+		}]
+		preamble: ["ENV PORT=8767"]
+		epilogue: [
+			"RUN deno install --frozen --config conversation/deno.json --lock conversation/deno.lock",
+			"RUN deno run --frozen --config conversation/deno.json --lock conversation/deno.lock --allow-read --allow-write=conversation conversation/build.ts --assets-only --cached-only",
+			"RUN deno cache --frozen --config conversation/deno.json --lock conversation/deno.lock conversation/server.ts",
+		]
+		cmd: ["run", "--frozen", "--cached-only", "--config", "conversation/deno.json", "--lock", "conversation/deno.lock", "--allow-net", "--allow-env", "--allow-read=conversation/dist/converse", "conversation/server.ts"]
+	}
+	srcs: globs: [
+		"conversation/deno.json",
+		"conversation/deno.lock",
+		"conversation/build.ts",
+		"conversation/host.html",
+		"conversation/host.css",
+		"conversation/host.js",
+		"conversation/oracle.svg",
+		"conversation/xmpp.html",
+		"conversation/xmpp-client.js",
+		"conversation/db.ts",
+		"conversation/durable.ts",
+		"conversation/game.ts",
+		"conversation/http.ts",
+		"conversation/postgres-db.ts",
+		"conversation/render.ts",
+		"conversation/resolve.ts",
+		"conversation/screen.ts",
+		"conversation/server.ts",
+		"conversation/xmpp.ts",
+		"conversation/xmpp-xml.ts",
+		"shell/shared/table.css",
+		"machines/match.js",
+	]
+	compose: {
+		depends_on: {
+			database: condition: "service_healthy"
+			migrate: condition:  "service_completed_successfully"
+			raster: condition:   "service_healthy"
+		}
+		environment: {
+			PORT:                       "8767"
+			DATABASE_URL:               "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-truco}"
+			PRONTO_RASTER_URL:          "http://raster:8091"
+			CONVERSATION_CHANNEL_TOKEN: "${CONVERSATION_CHANNEL_TOKEN:-}"
+		}
+		restart: "on-failure"
+	}
+}
 terminal: (pronto.#DefaultTerminal & {"code": code}).out
 loop: (pronto.#DefaultLoop & {"code": code, "cluster": cluster, "terminal": terminal}).out
 
@@ -979,6 +1113,15 @@ loop: surface: checks: "online_machine": {
 		"\(pronto.#Harness.rule); deno test \(pronto.#Harness.flags) --unstable-raw-imports --no-check --allow-env --allow-read tests/online-screens.test.ts",
 	]
 	note: "complete mecha matches, wager authority, private hands, brink decisions and deadlines; the bar's and the table's folds mounted"
+}
+
+loop: surface: checks: "conversation": {
+	verb: "test"
+	cmds: [
+		"deno run -A conversation/build.ts",
+		"deno test --frozen --config conversation/deno.json --lock conversation/deno.lock --allow-read --allow-env conversation/test.ts conversation/xmpp.test.ts conversation/edge.pglite.test.ts",
+	]
+	note: "conversation runtime, RFC 7395 XMPP hub, HTTP security gates, and bundled PGlite edge hatch"
 }
 
 build: (pronto.#DefaultBuild & {"code": code, "loop": loop, "cluster": cluster, "terminal": terminal}).out

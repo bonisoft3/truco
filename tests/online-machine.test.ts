@@ -315,13 +315,28 @@ Deno.test("Truco's machines hold under any input a step can be given", async () 
   }
 });
 
-Deno.test("the retained runtime upgrade contains the current engine for every mecha", async () => {
-  const upgrade = await Deno.readTextFile(new URL("../services/database/sql/022_after_timers.sql", import.meta.url));
-  assert(upgrade.includes("-- tier: container\n"));
-  assert(upgrade.endsWith("-- tier: any\n"));
+Deno.test("a day clock table arms 24-hour timers and plays without premature expiry", async () => {
+  const {step} = await matchFixture();
+  const started = await step({...initialMatch("mineiro"), reserved: true, turn_ms: 86400000}, "start");
+  assertEquals(started.state.turn_ms, 86400000);
+  assertEquals((started as {actions?: unknown[]}).actions, [{type: "xstate.raise", params: {event: {type: "xstate.after.turn.playing"}, id: "xstate.after.turn.playing", delay: 86400000}}]);
+});
+
+Deno.test("the retained runtime upgrades contain the current engine for every mecha", async () => {
+  const upgradeDir = new URL("../services/database/sql/", import.meta.url);
+  const files: string[] = [];
+  for await (const entry of Deno.readDir(upgradeDir)) if (entry.name.endsWith(".sql")) files.push(entry.name);
+  files.sort();
+  assert(files.includes("022_after_timers.sql"), "022_after_timers.sql missing from retained upgrades");
+  const upgrade22 = await Deno.readTextFile(new URL("022_after_timers.sql", upgradeDir));
+  assert(upgrade22.includes("-- tier: container\n"), "022_after_timers.sql missing container tier marker");
+  assert(upgrade22.endsWith("-- tier: any\n"), "022_after_timers.sql must end on tier any");
+  const upgrades = await Promise.all(files.map(name => Deno.readTextFile(new URL(name, upgradeDir))));
   for (const name of ["call", "challenge", "match", "presence", "voice"]) {
-    const installed = upgrade.match(new RegExp(`CREATE OR REPLACE FUNCTION hybrid_truco_${name}\\.engine\\(input jsonb\\) RETURNS jsonb LANGUAGE plv8 AS \\$mecha\\$[\\s\\S]*?\\$mecha\\$;`))?.[0];
-    assert(installed, `the upgrade installs no engine for ${name}`);
-    assertEquals(await sha256(installed), await engine(name), `the upgrade has a stale engine for ${name}`);
+    const pattern = new RegExp(`CREATE OR REPLACE FUNCTION hybrid_truco_${name}\\.engine\\(input jsonb\\) RETURNS jsonb LANGUAGE plv8 AS \\$mecha\\$[\\s\\S]*?\\$mecha\\$;`);
+    let installed: string | undefined;
+    for (const upgrade of upgrades) installed = upgrade.match(pattern)?.[0] ?? installed;
+    assert(installed, `the upgrades install no engine for ${name}`);
+    assertEquals(await sha256(installed), await engine(name), `the latest upgrade has a stale engine for ${name}`);
   }
 });

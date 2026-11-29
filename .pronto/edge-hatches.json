@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "name": "conversation",
+    "edge": {
+      "kind": "worker",
+      "src": "conversation/dist/edge.js",
+      "route": "/conversation",
+      "environment": [],
+      "secrets": [
+        "CONVERSATION_CHANNEL_TOKEN"
+      ],
+      "publicAttributes": {}
+    }
+  }
+]

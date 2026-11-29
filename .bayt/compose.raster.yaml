@@ -1,0 +1,73 @@
+# generated from bayt.cue — do not edit
+services:
+  truco-raster:
+    build:
+      additional_contexts:
+        plugins_omnishell-runtime-image: >-
+          ${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/omnishell:0.38.2@sha256:e07e94876db31a3fb3aaf77cadb1d6f7bfed7a41051e1a942b3c8c64e7d74b16}${MONOREPO_COMPOSE_MODE:+:plugins_omnishell-runtime-image}
+      context: ..
+      dockerfile: .bayt/Dockerfile.raster
+      target: raster
+      tags:
+      - bayt-truco-raster:${BAYT_IMAGE_TAG:-${COMPOSE_PROJECT_NAME}}
+      - bayt-truco-raster:latest
+      args:
+        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/truco}
+        BUILDKIT_SYNTAX: >-
+          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+    environment:
+      PORT: "8091"
+    healthcheck:
+      test:
+      - CMD
+      - /usr/local/lib/bayt/http200/busybox
+      - sh
+      - -ec
+      - >-
+        export CURL_CA_BUNDLE="$${SSL_CERT_FILE:-/usr/local/lib/bayt/http200/ca.pem}";
+        status=$$("$$@"); [ "$$status" = 200 ] || { printf 'HTTP status %s, expected
+        200\n' "$$status" >&2; exit 1; }
+      - http200
+      - /usr/local/lib/bayt/http200/curl
+      - --disable
+      - --silent
+      - --show-error
+      - --head
+      - --request
+      - GET
+      - --location
+      - --max-redirs
+      - "9"
+      - --max-time
+      - "5"
+      - --proto
+      - =http,https
+      - --proto-redir
+      - =http,https
+      - --output
+      - /dev/null
+      - --write-out
+      - "%{http_code}"
+      - http://127.0.0.1:8091/health
+      interval: 1s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+      start_interval: 200ms
+    image: bayt-truco-raster:${BAYT_IMAGE_TAG:-${COMPOSE_PROJECT_NAME}}
+    networks:
+      default:
+        aliases:
+        - raster
+    restart: on-failure
+  truco-raster_bayt:
+    build:
+      context: ..
+      dockerfile: .bayt/Dockerfile.raster
+      target: raster_bayt
+      args:
+        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/truco}
+        BUILDKIT_SYNTAX: >-
+          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+    image: bayt-truco-raster_bayt:latest
+    scale: 0
