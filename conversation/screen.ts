@@ -9,6 +9,8 @@ const SUITS = ["♦︎", "♠︎", "♥︎", "♣︎"];
 const CALLS = ["", "truco", "seis", "nove", "doze"];
 const VERDICTS: Record<string, [string, string]> = {a: ["NÓS", "us"], b: ["ELES", "them"], tie: ["EMPATE", "tie"]};
 const plain = (card: number) => `${RANKS[Math.floor(card / 4)]}${["♦", "♠", "♥", "♣"][card % 4]}`;
+const shortCard = (play: {card: number; covered: boolean}) =>
+  play.covered || play.card < 0 ? "ENC" : `${RANKS[Math.floor(play.card / 4)]}${SUITS[play.card % 4]}`;
 
 function card(value: number, extra = "") {
   if (value < 0) return `<span class="card back ${extra}" aria-hidden="true"></span>`;
@@ -29,11 +31,25 @@ export function screen(view: View) {
     `<button id="${id}" class="${extra}" data-event="${event}" data-payload='${escape(JSON.stringify(payload))}' data-primary="${primary}" aria-label="${escape(label)}" ${view.actions.includes(event) ? "" : "disabled"}>${body ?? escape(label)}</button>`;
 
   const trick = view.plays.at(-1)?.trick ?? 0;
-  const laid = view.plays.filter(play => play.trick === trick).map(play => `<figure>${card(play.card, `laid ${play.seat === "a" ? "mine" : "theirs"}`)}<figcaption>${
+  const currentPlays = view.plays.filter(play => play.trick === trick);
+  const laid = currentPlays.map(play => `<figure>${card(play.card, `laid ${play.seat === "a" ? "mine" : "theirs"}`)}<figcaption>${
     play.seat === "a" ? "VOCÊ" : "NEZINHO"}${play.covered ? " · ENCOBERTA" : ""}</figcaption></figure>`).join("");
+  let recapTitle = "";
+  if (view.phase === "playing" && view.turn === "a" && trick > 0 && currentPlays.length === 1 && currentPlays[0].seat !== "a") {
+    const prevBot = view.plays.filter(p => p.trick === trick - 1).find(p => p.seat !== "a");
+    const prevVerdict = view.tricks[trick - 1];
+    if (prevBot) {
+      const covered = prevBot.covered || prevBot.card < 0;
+      if (prevVerdict === "b") {
+        recapTitle = covered ? "Nezinho levou encoberta e puxou" : `Nezinho levou com ${shortCard(prevBot)} e puxou`;
+      } else if (prevVerdict === "tie") {
+        recapTitle = covered ? "Empatou encoberta · Nezinho puxou" : `Empatou com ${shortCard(prevBot)} · Nezinho puxou`;
+      }
+    }
+  }
   const title = view.phase === "finished" ? (view.winner === "a" ? "A partida é nossa!" : "Nezinho levou a partida")
     : view.phase === "hand_over" ? (view.result === "a" ? `Essa mão é nossa! +${view.stake}` : view.result === "draw" ? "Mão empatada" : `Essa ficou com Nezinho · +${view.stake}`)
-    : view.turn === "a" ? "Sua vez · qual carta vai?" : "Nezinho está pensando…";
+    : recapTitle || (view.turn === "a" ? "Sua vez · qual carta vai?" : "Nezinho está pensando…");
   const middle = answering
     ? `<div class="shout"><strong>${escape(`${call(view.offer).toUpperCase()}!`)}</strong><span>Seu Nezinho ajeitou as cartas antes de falar…</span></div>`
     : `<div class="center"><h1>${escape(title)}</h1><div class="laid-row">${laid || '<span class="empty">A mesa espera a primeira carta.</span>'}</div></div>`;
@@ -47,7 +63,18 @@ export function screen(view: View) {
   const beans = (count: number, side: string) => Array.from({length: count}, () => `<span class="bean ${side}"></span>`).join("");
   const stake = view.phase === "finished" ? "FIM" : answering ? `VALE ${view.offer}?` : `VALE ${view.stake}`;
   const where = view.phase === "finished" ? `PARTIDA · ${view.goal} TENTOS` : view.phase === "hand_over" ? `MÃO ${view.hand_no} · FIM` : `MÃO ${view.hand_no} · RODADA ${Math.min(3, view.tricks.filter(Boolean).length + 1)}`;
-  const verdicts = [0, 1, 2].map(i => VERDICTS[view.tricks[i]] ?? ["—", "open"]).map(([text, side]) => `<span class="trick ${side}">${text}</span>`).join("");
+  const verdicts = [0, 1, 2].map(i => {
+    const [verdictText, side] = VERDICTS[view.tricks[i]] ?? ["—", "open"];
+    const trickPlays = view.plays.filter(p => p.trick === i);
+    const ordered = [
+      trickPlays.find(p => p.seat === "a"),
+      ...trickPlays.filter(p => p.seat !== "a"),
+    ].filter((p): p is NonNullable<typeof p> => Boolean(p));
+    const label = view.tricks[i] && ordered.length > 0
+      ? `${ordered.map(shortCard).join("×")} · ${verdictText}`
+      : verdictText;
+    return `<span class="trick ${side}">${escape(label)}</span>`;
+  }).join("");
 
   const names: Record<string, string> = {
     raise: next ? `Pedir ${call(next)}` : "Aumentar aposta",
@@ -72,11 +99,11 @@ header{left:10px;right:10px;top:10px;height:52px;padding:6px 12px;border-radius:
 .stake{display:flex;flex-direction:column;align-items:center;gap:3px}
 .stake b{font:800 15px/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;padding:5px 10px;border-radius:999px;color:#FBF5E8;background:#241A12}.stake b.hot{background:#C1651B}
 .stake span{font:600 10px/1 "Barlow Condensed",sans-serif;letter-spacing:.14em;color:#6B573D}
-.tricks{left:0;right:0;top:70px;display:flex;justify-content:center;gap:6px}
-.trick{font:700 10px/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;padding:3px 7px;border-radius:999px}
+.tricks{left:0;right:0;top:70px;display:flex;justify-content:center;gap:5px;padding:0 8px}
+.trick{font:700 10px/1 Suits,"Barlow Condensed",sans-serif;letter-spacing:.06em;padding:3px 7px;border-radius:999px;white-space:nowrap}
 .trick.us{background:#FBF5E8;color:#241A12}.trick.them{background:#3B2A1A;color:#F2E7D6}.trick.tie,.trick.open{background:rgba(251,245,232,.28);color:#FBF5E8}
 .center{left:0;right:0;top:90px;display:flex;flex-direction:column;align-items:center;gap:8px}
-h1{margin:0;font:800 19px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.02em;color:#FBF5E8;text-shadow:0 1px 0 rgba(0,0,0,.5),0 2px 10px rgba(0,0,0,.45)}
+h1{margin:0;font:800 18px/1.1 Suits,"Barlow Condensed",sans-serif;letter-spacing:.02em;color:#FBF5E8;text-shadow:0 1px 0 rgba(0,0,0,.5),0 2px 10px rgba(0,0,0,.45)}
 .laid-row{display:flex;align-items:flex-end;justify-content:center;gap:18px;height:80px}
 figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
 figcaption{font:600 10px/1 "Barlow Condensed",sans-serif;letter-spacing:.1em;color:#FBF5E8;text-shadow:0 1px 2px rgba(0,0,0,.7)}

@@ -352,3 +352,62 @@ Deno.test("categorical choice resolvers send json_schema enum constraints to tsb
   assertEquals((ollamaBody.format as {properties: {choice: {enum: string[]}}}).properties.choice.enum, ["play-0", "raise", CLARIFY_CHOICE]);
   assertEquals(ollamaDecision, {targets: ["raise"], clarification: ""});
 });
+
+Deno.test("screen preserves decided trick cards and summarizes bot lead transitions", () => {
+  // 6♣ = 2*4+3 = 11, A♠ = 7*4+1 = 29, Q♦ = 4*4+0 = 16
+  const round2Lead = screen(sampleView({
+    tricks: ["b"],
+    plays: [
+      {seat: "a", card: 11, covered: false, trick: 0},
+      {seat: "b", card: 29, covered: false, trick: 0},
+      {seat: "b", card: 16, covered: false, trick: 1},
+    ],
+  }));
+  assert(round2Lead.includes("6♣︎×A♠︎ · ELES"), "Round 1 pill keeps both played cards");
+  assert(round2Lead.includes("Nezinho levou com A♠︎ e puxou"), "Heading recaps the bot's Round 1 winning card");
+  assert(round2Lead.includes("<figcaption>NEZINHO</figcaption>"), "Round 2 lead card stays on the table");
+
+  const coveredTrick = screen(sampleView({
+    tricks: ["b"],
+    plays: [
+      {seat: "a", card: 11, covered: false, trick: 0},
+      {seat: "b", card: -1, covered: true, trick: 0},
+      {seat: "b", card: 16, covered: false, trick: 1},
+    ],
+  }));
+  assert(coveredTrick.includes("6♣︎×ENC · ELES"), "Covered play renders ENC in the trick pill");
+  assert(coveredTrick.includes("Nezinho levou encoberta e puxou"), "Covered bot lead winner uses covered recap wording");
+
+  const shoutAfterWin = screen(sampleView({
+    phase: "wager",
+    offer: 4,
+    stake: 2,
+    actions: ["accept", "fold", "raise"],
+    tricks: ["b"],
+    plays: [
+      {seat: "a", card: 11, covered: false, trick: 0},
+      {seat: "b", card: 29, covered: false, trick: 0},
+    ],
+  }));
+  assert(shoutAfterWin.includes("6♣︎×A♠︎ · ELES"), "Decided trick pill remains visible above wager shout");
+  assert(shoutAfterWin.includes(">TRUCO!<"), "Shout stays prominent in the center");
+
+  const threeTricks = screen(sampleView({
+    phase: "hand_over",
+    result: "b",
+    tricks: ["b", "a", "b"],
+    available: [],
+    actions: ["next", "resign"],
+    plays: [
+      {seat: "a", card: 11, covered: false, trick: 0},
+      {seat: "b", card: 29, covered: false, trick: 0},
+      {seat: "b", card: 16, covered: false, trick: 1},
+      {seat: "a", card: 38, covered: false, trick: 1},
+      {seat: "a", card: 28, covered: false, trick: 2},
+      {seat: "b", card: 39, covered: false, trick: 2},
+    ],
+  }));
+  assert(threeTricks.includes("6♣︎×A♠︎ · ELES"), "First trick pill present in hand_over");
+  assert(threeTricks.includes("3♥︎×Q♦︎ · NÓS"), "Second trick pill orders NÓS × ELES consistently");
+  assert(threeTricks.includes("A♦︎×3♣︎ · ELES"), "Third trick pill present in hand_over");
+});

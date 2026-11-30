@@ -19,6 +19,7 @@ const lightboxCloseEl = $("#xmpp-lightbox-close");
 
 let activeTab = "xmpp";
 let whatsappAvailable = false;
+let whatsappStatusUrl = null;
 let pollTimer = null;
 let cachedGroups = null;
 let lastError = "";
@@ -637,8 +638,29 @@ function renderWhatsApp(snap) {
   panelWhatsApp.replaceChildren(box);
 }
 
+async function discoverWhatsAppStatusUrl() {
+  const channelsUrl = new URL("../channels.json", location.href);
+  const response = await fetch(channelsUrl, {
+    method: "GET",
+    credentials: "same-origin",
+    headers: { accept: "application/json" },
+  });
+  if (!response.ok) {
+    throw new Error(`Erro HTTP ${response.status} ao consultar canais`);
+  }
+  const payload = await response.json();
+  const channel = Array.isArray(payload?.channels)
+    ? payload.channels.find(c => c && c.id === "whatsapp" && c.available && typeof c.statusUrl === "string")
+    : undefined;
+  if (!channel) return null;
+  return new URL(channel.statusUrl, channelsUrl).pathname;
+}
+
 async function probeWhatsAppStatus() {
-  const response = await fetch("/whatsapp/status", {
+  if (!whatsappStatusUrl) {
+    return { available: false, authorized: false, snap: null };
+  }
+  const response = await fetch(whatsappStatusUrl, {
     method: "GET",
     credentials: "same-origin",
     headers: { accept: "application/json" },
@@ -694,6 +716,13 @@ async function refreshWhatsApp() {
 }
 
 async function boot() {
+  whatsappStatusUrl = await discoverWhatsAppStatusUrl();
+  if (!whatsappStatusUrl) {
+    whatsappAvailable = false;
+    tabsEl.hidden = true;
+    selectTab("xmpp");
+    return;
+  }
   const probe = await probeWhatsAppStatus();
   if (!probe.available) {
     whatsappAvailable = false;
