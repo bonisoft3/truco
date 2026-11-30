@@ -791,3 +791,18 @@ Deno.test({
     await m.stop();
   },
 });
+
+Deno.test("a solo game saved under an older state shape deals fresh instead of crashing on undeclared fields", () => {
+  const t = terminal([4242, 4343], seated("mineiro", "1v1", "nezinho"));
+  t.settle();
+  const stale = t.game();
+  t.table().game = JSON.stringify({
+    ...stale,
+    state: { ...stale.state, deadline: 0 },
+  });
+  const reply = arena({ rows: t.rows }, { type: "mutation" });
+  assert(reply.then?.type === "dealt", `expected a fresh deal when saved state carries retired fields, got ${JSON.stringify(reply)}`);
+  t.settle();
+  assert(!("deadline" in t.game().state), "freshly dealt state must not carry retired fields");
+  assert(t.game().state.phase === "playing", `expected playing phase after redeal, got ${t.game().state.phase}`);
+});

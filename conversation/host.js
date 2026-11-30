@@ -29,17 +29,9 @@ const CHANNEL_COPY = {
     modes: "PvP e vs bot",
     desc: "Chat do bar no navegador (Converse.js) ou cliente XMPP nativo com sala da mesa e mão no privado.",
   },
-  telegram: {
-    modes: "PvP (grupo + privado) e vs bot",
-    desc: "Jogue direto em grupos ou 1:1 com botões abaixo da imagem da mesa.",
-  },
-  discord: {
-    modes: "PvP (cartas privadas no canal) e vs bot",
-    desc: "Cada jogador vê sua própria mão no canal sem sair da conversa.",
-  },
   whatsapp: {
     modes: "Grupo contra o bot (apenas)",
-    desc: "Vinculado via ponte whatsmeow para grupo compartilhado contra o bot, sem PvP por enquanto.",
+    desc: "Pareie seu WhatsApp na hora para jogar em um grupo contra o Nezinho (sem PvP).",
   },
 };
 async function loadChannels() {
@@ -55,8 +47,7 @@ async function loadChannels() {
       card.dataset.channel = ch.id;
       const head = el("div", "channel-head");
       head.append(el("strong", "", ch.name));
-      const badgeText = ch.available ? (ch.id === "whatsapp" ? "Ponte pareada" : "Disponível") : "Em breve";
-      head.append(el("span", ch.available ? "channel-badge live" : "channel-badge", badgeText));
+      head.append(el("span", "channel-badge live", "Disponível"));
       card.append(head);
       card.append(el("p", "channel-modes", copy.modes));
       card.append(el("p", "channel-desc", copy.desc));
@@ -64,12 +55,8 @@ async function loadChannels() {
       if (ch.id === "xmpp" && ch.webUrl) {
         actions.append(linkButton(ch.webUrl, "Abrir chat (Converse.js) ↗"));
       }
-      if (ch.id === "telegram" && ch.available) {
-        if (ch.groupUrl) actions.append(linkButton(ch.groupUrl, "Adicionar ao grupo ↗"));
-        if (ch.botUrl) actions.append(linkButton(ch.botUrl, "Abrir bot ↗", true));
-      }
-      if (ch.id === "discord" && ch.available && ch.inviteUrl) {
-        actions.append(linkButton(ch.inviteUrl, "Adicionar ao servidor ↗"));
+      if (ch.id === "whatsapp") {
+        actions.append(linkButton("./embed/", "Conectar e escolher grupo ↗"));
       }
       if (actions.childElementCount > 0) card.append(actions);
       if (ch.id === "xmpp" && (ch.domain || ch.wsUrl)) {

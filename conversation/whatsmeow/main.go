@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"go.mau.fi/whatsmeow"
+	"go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/store"
 	"go.mau.fi/whatsmeow/store/sqlstore"
 	"go.mau.fi/whatsmeow/types"
@@ -165,6 +166,74 @@ func (w *Worker) dispatch(ctx context.Context) {
 	}
 }
 
+func dispatchInboundMessage(
+	ctx context.Context,
+	conversation string,
+	where string,
+	selfChat bool,
+	message *events.Message,
+	groupLIDs map[types.JID]types.JID,
+	lids LIDLookup,
+	decryptVote func(context.Context, *events.Message) (*waE2E.PollVoteMessage, error),
+	channel *Channel,
+	queue *Queue,
+	deliverer *Deliverer,
+	status *Status,
+	onFail func(error),
+) {
+	fromMe := message.Info.IsFromMe
+	var input *Input
+	if update := message.Message.GetPollUpdateMessage(); update != nil {
+		vote, err := decryptVote(ctx, message)
+		if errors.Is(err, whatsmeow.ErrOriginalMessageSecretNotFound) {
+			status.Record(fmt.Sprintf("Poll vote in %s on a poll this session did not send; ignored.", where))
+			return
+		}
+		if err != nil {
+			status.Record(fmt.Sprintf("Poll vote in %s could not be decrypted; ignored.", where))
+			return
+		}
+		input = PollInput(update.GetPollCreationMessageKey().GetID(), vote)
+	} else {
+		content := ContentOf(message.Message)
+		if content.InvalidReply {
+			status.Record("Malformed button reply ignored; game unchanged.")
+			return
+		}
+		input = ChannelInput(content, fromMe, selfChat && fromMe)
+	}
+	// Redelivered and offline messages are admitted: the runtime records each
+	// message ID once, and an old screen's choices are stale.
+	if input == nil {
+		status.Record(fmt.Sprintf("Message in %s (fromMe=%t) asks nothing of the game.", where, fromMe))
+		return
+	}
+	sender := "linked-account"
+	if !fromMe {
+		var err error
+		sender, err = CanonicalSender(ctx, message.Info.Sender, groupLIDs, lids)
+		if err != nil {
+			onFail(fmt.Errorf("resolving sender %s: %w", message.Info.Sender, err))
+			return
+		}
+	}
+	id := message.Info.ID
+	queue.Run(conversation, func() error {
+		answer, err := channel.Receive(ctx, conversation, id, sender, *input)
+		if err != nil {
+			var refusal *RefusalError
+			if errors.As(err, &refusal) {
+				status.Record(fmt.Sprintf("Refused %s in %s from %s: %s.", input.Kind, where, sender, refusal.Message))
+				return nil
+			}
+			return err
+		}
+		status.Record(fmt.Sprintf("Input %s in %s: %s.", input.Kind, where, answer.Outcome))
+		<-queue.Run("send:"+conversation, func() error { return deliverer.Drain(ctx, conversation) })
+		return nil
+	})
+}
+
 func (w *Worker) receive(ctx context.Context, message *events.Message) {
 	chat := message.Info.Chat
 	selfChat := w.identity.IsSelfChat(chat)
@@ -177,79 +246,47 @@ func (w *Worker) receive(ctx context.Context, message *events.Message) {
 	default:
 		return
 	}
-	fromMe := message.Info.IsFromMe
-	var input *Input
-	if update := message.Message.GetPollUpdateMessage(); update != nil {
-		vote, err := w.client.DecryptPollVote(ctx, message)
-		if errors.Is(err, whatsmeow.ErrOriginalMessageSecretNotFound) {
-			w.status.Record(fmt.Sprintf("Poll vote in %s on a poll this session did not send; ignored.", where))
-			return
-		}
-		if err != nil {
-			w.status.Record(fmt.Sprintf("Poll vote in %s could not be decrypted; ignored.", where))
-			return
-		}
-		input = PollInput(update.GetPollCreationMessageKey().GetID(), vote)
-	} else {
-		content := ContentOf(message.Message)
-		if content.InvalidReply {
-			w.status.Record("Malformed button reply ignored; game unchanged.")
-			return
-		}
-		input = ChannelInput(content, fromMe, selfChat && fromMe)
-	}
-	// Redelivered and offline messages are admitted: the runtime records each
-	// message ID once, and an old screen's choices are stale.
-	if input == nil {
-		w.status.Record(fmt.Sprintf("Message in %s (fromMe=%t) asks nothing of the game.", where, fromMe))
-		return
-	}
-	sender := "linked-account"
-	if !fromMe {
-		var err error
-		sender, err = CanonicalSender(ctx, message.Info.Sender, w.groupLIDs, w.client.Store.LIDs)
-		if err != nil {
-			w.fail(fmt.Errorf("resolving sender %s: %w", message.Info.Sender, err))
-			return
-		}
-	}
-	id := message.Info.ID
-	w.queue.Run(conversation, func() error {
-		answer, err := w.channel.Receive(ctx, conversation, id, sender, *input)
-		if err != nil {
-			var refusal *RefusalError
-			if errors.As(err, &refusal) {
-				w.status.Record(fmt.Sprintf("Refused %s in %s from %s: %s.", input.Kind, where, sender, refusal.Message))
-				return nil
-			}
-			return err
-		}
-		w.status.Record(fmt.Sprintf("Input %s in %s: %s.", input.Kind, where, answer.Outcome))
-		<-w.drain(ctx, conversation)
-		return nil
-	})
+	dispatchInboundMessage(
+		ctx,
+		conversation,
+		where,
+		selfChat,
+		message,
+		w.groupLIDs,
+		w.client.Store.LIDs,
+		w.client.DecryptPollVote,
+		w.channel,
+		w.queue,
+		w.deliverer,
+		w.status,
+		w.fail,
+	)
 }
 
-func openStore(ctx context.Context, directory string) (*sqlstore.Container, error) {
+func openStore(ctx context.Context, directory string) (*sql.DB, *sqlstore.Container, error) {
 	if err := os.MkdirAll(directory, 0o700); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if err := os.Chmod(directory, 0o700); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	path := filepath.Join(directory, "whatsmeow.db")
 	db, err := sql.Open("sqlite", "file:"+path+"?_pragma=foreign_keys(1)&_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)")
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	container := sqlstore.NewWithDB(db, "sqlite", Logger{module: "Store"})
 	if err := container.Upgrade(ctx); err != nil {
-		return nil, fmt.Errorf("session store: %w", err)
+		db.Close()
+		return nil, nil, fmt.Errorf("session store: %w", err)
 	}
-	return container, nil
+	return db, container, nil
 }
 
 func run() error {
+	serve := flag.Bool("serve", false, "serve HTTP control endpoints for in-app QR pairing and group selection")
+	listen := flag.String("listen", "127.0.0.1:8772", "HTTP listen address in --serve mode")
+	basePath := flag.String("base-path", "/whatsapp", "HTTP base path in --serve mode")
 	group := flag.String("group", "", "exact name of the one joined group to play in")
 	admitCSV := flag.String("admit", os.Getenv("TRUCO_ADMIT_SENDERS"), "comma-separated WhatsApp sender JIDs admitted in the group binding")
 	start := flag.Bool("start", false, "send a new table to the group on launch")
@@ -268,6 +305,12 @@ func run() error {
 	tokenFile := flag.String("channel-token", "../.channel-token-"+channelPort, "the runtime's channel credential file (falls back to CONVERSATION_CHANNEL_TOKEN env var)")
 	flag.Parse()
 
+	// The session store holds the account's keys.
+	syscall.Umask(0o077)
+	if *serve {
+		return runServe(*listen, *basePath, *session, *runtimeOrigin, *tokenFile)
+	}
+
 	var admitSenders []string
 	for _, s := range strings.Split(*admitCSV, ",") {
 		if trimmed := strings.TrimSpace(s); trimmed != "" {
@@ -275,11 +318,9 @@ func run() error {
 		}
 	}
 
-	// The session store holds the account's keys.
-	syscall.Umask(0o077)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	container, err := openStore(ctx, *session)
+	_, container, err := openStore(ctx, *session)
 	if err != nil {
 		return err
 	}

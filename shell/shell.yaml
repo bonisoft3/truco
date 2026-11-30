@@ -52,6 +52,9 @@ access:
     owner: actor
     scope: private
 actors: {}
+ai:
+  text:
+    - cheap
 app: truco
 auth:
   required: false

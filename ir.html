@@ -3238,5 +3238,10 @@ seat has already itemized.</li>
 <p>Conversation surface over Truco's online match surface (<code>/conversation</code>): renders 1v1 screenshots through Pronto's <code>raster</code> capability, serves the thin browser host, and exposes an authenticated channel API for WhatsApp workers with explicit sender admission and binding revocation (<code>024_conversation</code>). Runs as the <code>conversation</code> door container under Compose and as the bundled <code>conversation/dist/edge.js</code> hatch inside Cloudflare's Cluster Durable Object.</p>
 </section>
 
+<section id="whatsapp" data-kind="hatch" data-hatch-kind="container">
+<h3>whatsapp (container)</h3>
+<p>Personal WhatsApp (<code>whatsmeow</code>) group-vs-bot worker (<code>/whatsapp</code>): runs on SQLite (<code>modernc.org/sqlite</code>), exposes an in-app QR pairing and group-picker control plane over <code>/whatsapp/*</code>, and relays personal WhatsApp group and self-chat messages into Truco's authenticated <code>/conversation</code> channel API.</p>
+</section>
+
 </body>
 </html>

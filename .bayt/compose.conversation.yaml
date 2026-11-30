@@ -26,14 +26,16 @@ services:
         condition: service_healthy
         restart: true
     environment:
-      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
-      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
-      WHATSAPP_BRIDGE_ENABLED: ${WHATSAPP_BRIDGE_ENABLED:-}
       PORT: "8767"
       DATABASE_URL: >-
         postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-truco}
       PRONTO_RASTER_URL: http://raster:8091
-      CONVERSATION_CHANNEL_TOKEN: ${CONVERSATION_CHANNEL_TOKEN:-}
+      TSBIFROST_URL: ${TSBIFROST_URL:-}
+      AI_LOCAL_OLLAMA_HOST: ${AI_LOCAL_OLLAMA_HOST:-}
+      OLLAMA_HOST: ${OLLAMA_HOST:-}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-smollm3:latest}
+      CONVERSATION_CHANNEL_TOKEN: ${CONVERSATION_CHANNEL_TOKEN:-dev-conversation-channel-token}
+      WHATSAPP_BRIDGE_ENABLED: ${WHATSAPP_BRIDGE_ENABLED:-1}
     healthcheck:
       test:
       - CMD

@@ -13,7 +13,7 @@ import (
 
 _baytJson: true
 
-// Compiled escape hatches (ir.html: conversation)
+// Compiled escape hatches (ir.html: conversation, whatsapp)
 // live in program.cue's cluster unification; this redeclaration
 // is the out-of-band human override seam (add a cluster target,
 // modify one, null to drop one; extend the terminal).

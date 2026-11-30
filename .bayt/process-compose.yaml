@@ -45,6 +45,8 @@ processes:
         condition: process_healthy
       conversation:
         condition: process_healthy
+      whatsapp:
+        condition: process_healthy
       caddy:
         condition: process_healthy
       database:
@@ -347,6 +349,7 @@ processes:
     - PRONTO_UPSTREAM_CRUD=127.0.0.1:${CRUD_HTTP_PORT:-10726}
     - PRONTO_UPSTREAM_ELECTRIC=127.0.0.1:${ELECTRIC_HTTP_PORT:-30934}
     - PRONTO_UPSTREAM_TICKER=127.0.0.1:${TICKER_HTTP_PORT:-13965}
+    - PRONTO_UPSTREAM_WHATSAPP=127.0.0.1:8772
     readiness_probe:
       http_get:
         scheme: http
@@ -415,14 +418,17 @@ processes:
       backoff_seconds: 1
       max_restarts: 15
     environment:
-    - CONVERSATION_CHANNEL_TOKEN=${CONVERSATION_CHANNEL_TOKEN:-}
+    - AI_LOCAL_OLLAMA_HOST=${AI_LOCAL_OLLAMA_HOST:-}
+    - >-
+      CONVERSATION_CHANNEL_TOKEN=${CONVERSATION_CHANNEL_TOKEN:-dev-conversation-channel-token}
     - >-
       DATABASE_URL=postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@127.0.0.1:${DATABASE_PG_PORT:-29225}/${POSTGRES_DB:-truco}?sslmode=disable
-    - DISCORD_CLIENT_ID=${DISCORD_CLIENT_ID:-}
+    - OLLAMA_HOST=${OLLAMA_HOST:-}
+    - OLLAMA_MODEL=${OLLAMA_MODEL:-gemma4:e4b}
     - PORT=8767
     - PRONTO_RASTER_URL=http://127.0.0.1:${RASTER_HTTP_PORT:-11822}
-    - TELEGRAM_BOT_USERNAME=${TELEGRAM_BOT_USERNAME:-}
-    - WHATSAPP_BRIDGE_ENABLED=${WHATSAPP_BRIDGE_ENABLED:-}
+    - TSBIFROST_URL=${TSBIFROST_URL:-}
+    - WHATSAPP_BRIDGE_ENABLED=${WHATSAPP_BRIDGE_ENABLED:-1}
     readiness_probe:
       http_get:
         scheme: http
@@ -433,6 +439,41 @@ processes:
       period_seconds: 1
       timeout_seconds: 5
       failure_threshold: 45
+    shutdown:
+      timeout_seconds: 10
+  whatsapp:
+    depends_on:
+      conversation:
+        condition: process_healthy
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      cd conversation/whatsmeow; ^mise install; ^mise x -- go run . --serve
+      --listen=127.0.0.1:8772 --base-path=/whatsapp --session=.session
+    availability:
+      exit_on_skipped: true
+      restart: on_failure
+      backoff_seconds: 1
+      max_restarts: 15
+    environment:
+    - >-
+      CONVERSATION_CHANNEL_TOKEN=${CONVERSATION_CHANNEL_TOKEN:-dev-conversation-channel-token}
+    - TRUCO_CONVERSATION_URL=http://127.0.0.1:8767/conversation
+    - WHATSAPP_OPERATOR_TOKEN=${WHATSAPP_OPERATOR_TOKEN:-}
+    readiness_probe:
+      http_get:
+        scheme: http
+        host: 127.0.0.1
+        port: "8772"
+        path: /whatsapp/health
+        status_code: 200
+      period_seconds: 1
+      timeout_seconds: 5
+      failure_threshold: 90
     shutdown:
       timeout_seconds: 10
   crud:

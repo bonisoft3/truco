@@ -776,7 +776,5 @@
   "felt_call_ca_3": "Retruc!",
   "chrome_signin": "Continua amb aquest dispositiu",
   "play_in_chat": "Jugar pel xat",
-  "play_in_chat_hint": "Juga al Truc per missatge: obre el xat del bar a l'instant o consulta els altres canals.",
-  "open_xmpp_chat": "Obrir el xat del bar",
-  "chat_channels": "Tots els canals"
+  "chat_back_to_bar": "← Tornar al bar"
 }

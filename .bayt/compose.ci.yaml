@@ -53,6 +53,7 @@ services:
         truco-served_srcs: service:truco-served_srcs
         truco-served-release_srcs: service:truco-served-release_srcs
         truco-conversation_srcs: service:truco-conversation_srcs
+        truco-whatsapp_srcs: service:truco-whatsapp_srcs
         truco-database_srcs: service:truco-database_srcs
         truco-migrate_srcs: service:truco-migrate_srcs
         truco-setup_srcs: service:truco-setup_srcs
@@ -172,6 +173,7 @@ services:
         truco-served_bayt: service:truco-served_bayt
         truco-served-release_bayt: service:truco-served-release_bayt
         truco-conversation_bayt: service:truco-conversation_bayt
+        truco-whatsapp_bayt: service:truco-whatsapp_bayt
         truco-database_bayt: service:truco-database_bayt
         truco-migrate_bayt: service:truco-migrate_bayt
         truco-setup_bayt: service:truco-setup_bayt

@@ -489,6 +489,7 @@
         "./.bayt/compose.served.yaml",
         "./.bayt/compose.served-release.yaml",
         "./.bayt/compose.conversation.yaml",
+        "./.bayt/compose.whatsapp.yaml",
         "./.bayt/compose.database.yaml",
         "./.bayt/compose.migrate.yaml",
         "./.bayt/compose.auth.yaml",
@@ -535,6 +536,7 @@
         "./.bayt/compose.served.yaml",
         "./.bayt/compose.served-release.yaml",
         "./.bayt/compose.conversation.yaml",
+        "./.bayt/compose.whatsapp.yaml",
         "./.bayt/compose.database.yaml",
         "./.bayt/compose.migrate.yaml",
         "./.bayt/compose.auth.yaml",
@@ -565,6 +567,7 @@
     "served_srcs",
     "served-release_srcs",
     "conversation_srcs",
+    "whatsapp_srcs",
     "database_srcs",
     "migrate_srcs"
   ],
@@ -575,6 +578,7 @@
     "served_srcs",
     "served-release_srcs",
     "conversation_srcs",
+    "whatsapp_srcs",
     "database_srcs",
     "migrate_srcs"
   ],
@@ -585,6 +589,7 @@
     "served_srcs",
     "served-release_srcs",
     "conversation_srcs",
+    "whatsapp_srcs",
     "database_srcs",
     "migrate_srcs"
   ],
@@ -596,6 +601,7 @@
     "./.bayt/compose.served.yaml",
     "./.bayt/compose.served-release.yaml",
     "./.bayt/compose.conversation.yaml",
+    "./.bayt/compose.whatsapp.yaml",
     "./.bayt/compose.database.yaml",
     "./.bayt/compose.migrate.yaml",
     "./.bayt/compose.auth.yaml",
@@ -820,8 +826,12 @@
           "conversation/host.html",
           "conversation/host.css",
           "conversation/host.js",
+          "conversation/embed.html",
+          "conversation/embed.css",
+          "conversation/embed.js",
           "conversation/oracle.svg",
           "conversation/xmpp.html",
+          "conversation/xmpp-boteco.css",
           "conversation/xmpp-client.js",
           "conversation/db.ts",
           "conversation/durable.ts",
@@ -836,6 +846,19 @@
           "conversation/xmpp-xml.ts",
           "shell/shared/table.css",
           "machines/match.js"
+        ],
+        "exclude": []
+      }
+    },
+    {
+      "name": "whatsapp_srcs",
+      "project": "truco",
+      "dir": ".",
+      "outs": {
+        "globs": [
+          "conversation/whatsmeow/go.mod",
+          "conversation/whatsmeow/go.sum",
+          "conversation/whatsmeow/*.go"
         ],
         "exclude": []
       }

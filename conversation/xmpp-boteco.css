@@ -1,0 +1,124 @@
+:root {
+  --converse-body-bg: #fbf5e8;
+  --converse-body-color: #241a12;
+  --converse-secondary-bg: #f3e9d2;
+  --converse-tertiary-bg: #fffdf6;
+  --converse-border-color: #c2a97c;
+  --converse-primary: #9e2b25;
+  --converse-primary-rgb: 158, 43, 37;
+  --converse-primary-bg-subtle: #f5e2dd;
+  --converse-primary-border-subtle: #d69f9a;
+  --converse-link-color: #9e2b25;
+  --converse-link-hover-color: #7c1f1a;
+  --background-color: #fbf5e8;
+  --light-background-color: #f3e9d2;
+  --foreground-color: #241a12;
+  --text-color: #241a12;
+  --message-text-color: #241a12;
+  --chat-color: #241a12;
+  --separator-text-color: #6b573d;
+  --chatbox-border-radius: 6px;
+  --button-border-radius: 6px;
+}
+
+html,
+body,
+#conversejs,
+converse-root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  background: #fbf5e8;
+  color: #241a12;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+#conversejs .chatbox .box-flyout {
+  background: #fbf5e8;
+  border-color: #c2a97c;
+  box-shadow: none;
+}
+
+#conversejs .chat-head {
+  background: #241509 !important;
+  color: #fbf5e8 !important;
+  border-bottom: 2px solid #8a5814;
+}
+
+#conversejs .chat-head .chat-title,
+#conversejs .chat-head .chatbox-btn,
+#conversejs .chat-head converse-icon {
+  color: #fbf5e8 !important;
+  fill: currentColor;
+}
+
+#conversejs .chat-content,
+#conversejs .chat-content__messages {
+  background: #fbf5e8;
+}
+
+#conversejs .chat-msg {
+  background: #fffdf6;
+  border: 1px solid #e2d3b0;
+  border-radius: 8px;
+  margin: 4px 8px;
+  padding: 6px 10px;
+}
+
+#conversejs .chat-msg__author {
+  color: #6b573d;
+}
+
+#conversejs .chat-msg__text {
+  color: #241a12;
+}
+
+#conversejs .chat-msg img {
+  max-width: min(100%, 340px);
+  border-radius: 8px;
+  border: 1px solid #c2a97c;
+}
+
+#conversejs .sendXMPPMessage,
+#conversejs .bottom-panel {
+  background: #f3e9d2;
+  border-top: 1px solid #c2a97c;
+}
+
+#conversejs textarea.chat-textarea {
+  background: #fffdf6;
+  color: #241a12;
+  border: 1px solid #c2a97c;
+  border-radius: 6px;
+}
+
+#conversejs textarea.chat-textarea:focus {
+  border-color: #9e2b25;
+  box-shadow: 0 0 0 2px rgba(158, 43, 37, 0.2);
+}
+
+#conversejs .send-button,
+#conversejs button.btn-primary {
+  background: #9e2b25 !important;
+  border-color: #7c1f1a !important;
+  color: #fbf5e8 !important;
+}
+
+html[data-embed="1"] #conversejs .converse-embedded {
+  height: 100%;
+  width: 100%;
+}
+
+html[data-embed="1"] #conversejs .chatbox {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+}
+
+html[data-embed="1"] #conversejs .chat-head .close-chatbox-button,
+html[data-embed="1"] #conversejs .chat-head .toggle-controlbox,
+html[data-embed="1"] #conversejs converse-controlbox,
+html[data-embed="1"] #conversejs #controlbox {
+  display: none !important;
+}

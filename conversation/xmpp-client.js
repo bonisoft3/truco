@@ -6,9 +6,11 @@ const basePath = location.pathname.replace(/\/xmpp(?:\/.*)?$/, "");
 const wsProto = location.protocol === "https:" ? "wss:" : "ws:";
 const manualWebsocketUrl = `${wsProto}//${location.host}${basePath}/xmpp-ws`;
 const manual = params.get("manual") === "1";
+const embed = params.get("embed") === "1";
+if (embed) document.documentElement.dataset.embed = "1";
 
 const baseConfig = {
-  view_mode: "fullscreen",
+  view_mode: embed ? "embedded" : "fullscreen",
   authentication: "login",
   assets_path: "/shell/vendor/converse/",
   blacklisted_plugins: ["converse-omemo", "converse-omemo-views"],
@@ -18,6 +20,7 @@ const baseConfig = {
   play_sounds: false,
   enable_smacks: false,
   allow_registration: false,
+  ...(embed ? { allow_logout: false, sticky_controlbox: false } : {}),
   i18n: "en",
 };
 

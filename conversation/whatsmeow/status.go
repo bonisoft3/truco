@@ -37,6 +37,15 @@ func (s *Status) SetConnection(connection string) {
 	s.Connection = connection
 }
 
+// Snapshot returns a thread-safe copy of connection, QR data URL, and recent events.
+func (s *Status) Snapshot() (string, string, []string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	events := make([]string, len(s.Events))
+	copy(events, s.Events)
+	return s.Connection, s.QR, events
+}
+
 // SetQR shows a pairing code as a PNG data URL; an empty code hides it.
 func (s *Status) SetQR(code string) error {
 	url := ""

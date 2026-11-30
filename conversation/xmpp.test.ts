@@ -68,6 +68,8 @@ Deno.test("parseXmppInput maps commands, digits, quoted prompts, and strips XEP-
   assertEquals(parseXmppInput("010", undefined, false), {kind: "choice", label: "010"});
   assertEquals(parseXmppInput("truco nele!", "xm-123", true), {kind: "prompt", quoted: "xm-123", prompt: "truco nele!"});
   assertEquals(parseXmppInput("truco nele!", undefined, true), {kind: "choice", label: "truco nele!"});
+  assertEquals(parseXmppInput("truco nele!", undefined, true, true), {kind: "prompt", prompt: "truco nele!"});
+  assertEquals(parseXmppInput("jogar 6", undefined, false, true), {kind: "choice", label: "jogar 6"});
   const noCover = formatXmppCaption({targets: [{id: "a", label: "Aceitar", event: "accept", payload: {}}]}, false);
   assert(noCover.includes("1. Aceitar"));
   assert(!noCover.includes("0 + nº encobre"));
@@ -413,4 +415,81 @@ Deno.test("XmppHub drops queued stanzas after session close and rejects unauthen
   assertEquals(wsB.readyState, 3);
   assertEquals(callsB, 0);
   assert(wsB.sent.join("\n").includes("policy-violation"));
+});
+
+Deno.test("XmppHub DM replies instead of hanging on unrecognized text and Clarifies unquoted prompts", async () => {
+  const db = await PGlite.create();
+  try {
+    await db.exec(browserTier(await Deno.readTextFile(new URL("../services/database/sql/024_conversation.sql", import.meta.url))));
+    let resolverCalls = 0;
+    const seedFrame = async (runtime: DurableRuntime) => {
+      const dmBinding = await runtime.provision("xmpp", "alice@truco.local", "private", ["alice@truco.local"]);
+      const frameId = crypto.randomUUID();
+      const imgId = crypto.randomUUID();
+      await db.query(
+        `INSERT INTO conversation.frame (id, binding, room, revision, hand, digest, image, description, targets, "primary")
+         VALUES ($1, $2, $3, 1, 1, 'd1', $4, 'Mesa de Truco', $5::jsonb, $6::jsonb)`,
+        [
+          frameId,
+          dmBinding,
+          crypto.randomUUID(),
+          new Uint8Array([137, 80, 78, 71]),
+          JSON.stringify([{id: "play-0", label: "Jogar 6♣ · carta 1", event: "play", payload: {slot: 0, covered: false}}]),
+          JSON.stringify(["play-0"]),
+        ],
+      );
+      await db.query("UPDATE conversation.binding SET frame = $1 WHERE id = $2", [frameId, dmBinding]);
+      await db.query("INSERT INTO conversation.delivery (id, binding, frame, part, state, provider_id) VALUES ($1, $2, $3, 'image', 'sent', 'xm-1')", [imgId, dmBinding, frameId]);
+      return dmBinding;
+    };
+
+    const buttonsRuntime = new DurableRuntime(pgliteDb(db), () => Promise.reject(new Error("unused")));
+    await buttonsRuntime.createXmppAccount("alice", "s3cr3t");
+    await seedFrame(buttonsRuntime);
+
+    const buttonsHub = new XmppHub({runtime: buttonsRuntime, domain: "truco.local", language: false});
+    const ws1 = new MockWebSocket();
+    buttonsHub.attach(ws1 as unknown as WebSocket, "https://truco.example");
+    await ws1.sendAndWait(`<open xmlns="urn:ietf:params:xml:ns:xmpp-framing" to="truco.local" version="1.0"/>`, "<mechanism>PLAIN</mechanism>");
+    await ws1.sendAndWait(`<auth xmlns="urn:ietf:params:xml:ns:xmpp-sasl" mechanism="PLAIN">${btoa("\0alice\0s3cr3t")}</auth>`, "<success");
+    await ws1.sendAndWait(`<open xmlns="urn:ietf:params:xml:ns:xmpp-framing" to="truco.local" version="1.0"/>`, "<bind");
+    await ws1.sendAndWait(el("iq", {xmlns: "jabber:client", type: "set", id: "b1"}, node("bind", {xmlns: "urn:ietf:params:xml:ns:xmpp-bind"}, node("resource", {}, "r1"))), "<jid>alice@truco.local/r1</jid>");
+    await ws1.sendAndWait(`<presence xmlns="jabber:client" id="p1"/>`, "Pronto para jogar truco");
+
+    // In 1:1 DM with language=false, unrecognized text gets an explanatory notice instead of silence.
+    const hint = await ws1.sendAndWait(
+      el("message", {xmlns: "jabber:client", type: "chat", to: "nezinho@truco.local", id: "dm-unknown"}, node("body", {}, "blabla")),
+      "Não entendi",
+    );
+    assert(hint.includes("Mande o número da jogada"));
+    ws1.close();
+
+    // In 1:1 DM with language=true, unquoted free-form text resolves via the prompt path cleanly.
+    const aiRuntime = new DurableRuntime(
+      pgliteDb(db),
+      () => Promise.reject(new Error("unused")),
+      async () => {
+        resolverCalls++;
+        return {targets: [], clarification: "Qual carta deseja jogar?"};
+      },
+    );
+    const aiHub = new XmppHub({runtime: aiRuntime, domain: "truco.local", language: true});
+    const ws2 = new MockWebSocket();
+    aiHub.attach(ws2 as unknown as WebSocket, "https://truco.example");
+    await ws2.sendAndWait(`<open xmlns="urn:ietf:params:xml:ns:xmpp-framing" to="truco.local" version="1.0"/>`, "<mechanism>PLAIN</mechanism>");
+    await ws2.sendAndWait(`<auth xmlns="urn:ietf:params:xml:ns:xmpp-sasl" mechanism="PLAIN">${btoa("\0alice\0s3cr3t")}</auth>`, "<success");
+    await ws2.sendAndWait(`<open xmlns="urn:ietf:params:xml:ns:xmpp-framing" to="truco.local" version="1.0"/>`, "<bind");
+    await ws2.sendAndWait(el("iq", {xmlns: "jabber:client", type: "set", id: "b2"}, node("bind", {xmlns: "urn:ietf:params:xml:ns:xmpp-bind"}, node("resource", {}, "r2"))), "<jid>alice@truco.local/r2</jid>");
+    await ws2.sendAndWait(`<presence xmlns="jabber:client" id="p2"/>`, "Pronto para jogar truco");
+
+    const clarified = await ws2.sendAndWait(
+      el("message", {xmlns: "jabber:client", type: "chat", to: "nezinho@truco.local", id: "dm-freeform"}, node("body", {}, "joga a primeira")),
+      "Qual carta deseja jogar?",
+    );
+    assert(clarified.includes("Qual carta deseja jogar?"));
+    assertEquals(resolverCalls, 1);
+    ws2.close();
+  } finally {
+    await db.close();
+  }
 });

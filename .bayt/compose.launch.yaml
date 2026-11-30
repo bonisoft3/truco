@@ -5,6 +5,7 @@ services:
       additional_contexts:
         truco-raster: service:truco-raster
         truco-conversation: service:truco-conversation
+        truco-whatsapp: service:truco-whatsapp
         truco-caddy: service:truco-caddy
         truco-database: service:truco-database
         truco-crud: service:truco-crud
@@ -26,6 +27,9 @@ services:
         condition: service_healthy
         restart: true
       truco-conversation:
+        condition: service_healthy
+        restart: true
+      truco-whatsapp:
         condition: service_healthy
         restart: true
       truco-caddy:
@@ -63,6 +67,7 @@ services:
         truco-build_bayt: service:truco-build_bayt
         truco-raster_bayt: service:truco-raster_bayt
         truco-conversation_bayt: service:truco-conversation_bayt
+        truco-whatsapp_bayt: service:truco-whatsapp_bayt
         truco-caddy_bayt: service:truco-caddy_bayt
         truco-database_bayt: service:truco-database_bayt
         truco-crud_bayt: service:truco-crud_bayt

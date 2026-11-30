@@ -1,0 +1,37 @@
+# generated from bayt.cue — do not edit
+FROM golang:1.27.1-alpine@sha256:8a5910f31396cd4d89662f56c68b3ae31d374308270a1c3bd96672ee5ed43414 AS whatsapp
+ARG BAYT_DIR
+WORKDIR /src
+ENV GOTOOLCHAIN=local CGO_ENABLED=0
+COPY --from=bonitao/lazybox:0.8.6@sha256:0f30c48513fac757f844f02c864802991dec045f9c4189e3db2ae4ac297544df /lazybox/share/ca-certificates/ca-certificates.crt /usr/local/lib/bayt/http200/ca.pem
+COPY --chmod=755 --from=bonitao/lazybox:0.8.6@sha256:0f30c48513fac757f844f02c864802991dec045f9c4189e3db2ae4ac297544df /lazybox/libexec/static-curl /usr/local/lib/bayt/http200/curl
+COPY --chmod=755 --from=busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 /bin/busybox /usr/local/lib/bayt/http200/busybox
+COPY conversation/whatsmeow/go.mod conversation/whatsmeow/go.sum conversation/whatsmeow/api.go conversation/whatsmeow/channel.go conversation/whatsmeow/deliver.go conversation/whatsmeow/input.go conversation/whatsmeow/logger.go conversation/whatsmeow/main.go conversation/whatsmeow/policy.go conversation/whatsmeow/status.go conversation/whatsmeow/view.go conversation/whatsmeow/whatsapp.go /src/
+COPY --parents conversation/whatsmeow/go.mod conversation/whatsmeow/go.sum conversation/whatsmeow/*.go ./
+COPY .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/bayt.whatsapp.json ./.bayt/
+EXPOSE 8772
+CMD ["/usr/local/bin/truco-whatsmeow", "--serve", "--listen=0.0.0.0:8772", "--base-path=/whatsapp", "--session=/tmp/truco-whatsmeow"]
+RUN go mod download
+RUN go build -trimpath -o /usr/local/bin/truco-whatsmeow .
+HEALTHCHECK --interval=1s --timeout=5s --retries=30 --start-period=60s CMD ["/usr/local/lib/bayt/http200/busybox","sh","-ec","export CURL_CA_BUNDLE=\"${SSL_CERT_FILE:-/usr/local/lib/bayt/http200/ca.pem}\"; status=$(\"$@\"); [ \"$status\" = 200 ] || { printf 'HTTP status %s, expected 200\\n' \"$status\" >&2; exit 1; }","http200","/usr/local/lib/bayt/http200/curl","--disable","--silent","--show-error","--head","--request","GET","--location","--max-redirs","9","--max-time","5","--proto","=http,https","--proto-redir","=http,https","--output","/dev/null","--write-out","%{http_code}","http://127.0.0.1:8772/whatsapp/health"]
+
+FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS whatsapp_ctxs
+ARG BAYT_DIR
+WORKDIR /monorepo/${BAYT_DIR}
+COPY --parents conversation/whatsmeow/go.mod conversation/whatsmeow/go.sum conversation/whatsmeow/*.go ./
+ARG SOURCE_DATE_EPOCH
+ARG BAYT_CLAMP=1
+RUN if [ "${BAYT_CLAMP:-1}" != 0 ]; then { w=$(pwd); mkdir -p /.bayt-clamp && find "$w" -exec getfattr -dh {} + > /.bayt-clamp/x && if [ ! -s /.bayt-clamp/x ]; then cd / && cp -a "$w" /.bayt-clamp/w && rm -rf "$w" && mv /.bayt-clamp/w "$w"; fi && rm -rf /.bayt-clamp; } && find /monorepo/${BAYT_DIR} -exec touch -hd @${SOURCE_DATE_EPOCH:-0} {} + && { d=$(dirname /monorepo/${BAYT_DIR}); while [ "$d" != / ]; do touch -hd @${SOURCE_DATE_EPOCH:-0} "$d" || exit; d=$(dirname "$d"); done; }; fi
+FROM scratch AS whatsapp_srcs
+COPY --from=whatsapp_ctxs /monorepo /monorepo
+
+FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS whatsapp_bayt_ctxs
+ARG BAYT_DIR
+WORKDIR /monorepo/${BAYT_DIR}
+COPY --parents .bayt/compose.whatsapp.yaml .bayt/Dockerfile.whatsapp .bayt/bayt.whatsapp.json .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/process-compose.yaml ./
+ARG SOURCE_DATE_EPOCH
+ARG BAYT_CLAMP=1
+RUN if [ "${BAYT_CLAMP:-1}" != 0 ]; then { w=$(pwd); mkdir -p /.bayt-clamp && find "$w" -exec getfattr -dh {} + > /.bayt-clamp/x && if [ ! -s /.bayt-clamp/x ]; then cd / && cp -a "$w" /.bayt-clamp/w && rm -rf "$w" && mv /.bayt-clamp/w "$w"; fi && rm -rf /.bayt-clamp; } && find /monorepo/${BAYT_DIR} -exec touch -hd @${SOURCE_DATE_EPOCH:-0} {} + && { d=$(dirname /monorepo/${BAYT_DIR}); while [ "$d" != / ]; do touch -hd @${SOURCE_DATE_EPOCH:-0} "$d" || exit; d=$(dirname "$d"); done; }; fi
+FROM scratch AS whatsapp_bayt
+COPY --from=whatsapp_bayt_ctxs /monorepo /monorepo
+COPY --from=truco-conversation_bayt /monorepo /monorepo

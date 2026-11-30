@@ -776,9 +776,12 @@
   if (playing !== undefined && event.type !== "beat") {
     return {updates: [...(rows.intent ?? []).map(i => ({op: "delete", entity: "intent", id: i.id})), ...draw(seated(playing, picked), true)]};
   }
-  // No game, a game from other rules, or one the picks have moved off: a new
-  // draw. A save from another version of the rules is never resumed.
-  if (game === null || game.version !== machine.spec.version || game.variant !== picked.variant || game.seating !== picked.seating || game.opponent !== picked.opponent) {
+  // No game, a game from other rules or a retired state shape, or one the
+  // picks have moved off: a new draw. A save from another schema is never resumed.
+  const stateFields = Object.keys(machine.spec.state.fields);
+  const savedKeys = game?.state && typeof game.state === "object" ? Object.keys(game.state) : [];
+  const stateMatchesSpec = savedKeys.length === stateFields.length && stateFields.every(k => savedKeys.includes(k));
+  if (game === null || game.version !== machine.spec.version || !stateMatchesSpec || game.variant !== picked.variant || game.seating !== picked.seating || game.opponent !== picked.opponent) {
     return event.type === "mutation" ? {updates: [], then: {type: "dealt", seed: true, with: picked}} : {updates: []};
   }
   // A finished game in a tab that never drew it has nothing left to read: its

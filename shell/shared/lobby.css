@@ -477,7 +477,7 @@
     flex-direction: column;
     gap: 6px;
   }
-  & .modal-sec label {
+  & .modal-sec label:not(.btn-bar) {
     font: 700 0.8125rem/1.3 ui-sans-serif, system-ui, sans-serif;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -640,10 +640,32 @@
   & .reserve-switch[aria-checked="true"] .toggle-thumb { translate: 18px 0; }
   & .incoming-call .call-rules { display: block; color: #E2D3B0; font-size: 0.75rem; }
   & .incoming-call .btn-ghost { border-color: #F0C46A; color: #FFE7B0; }
-  & .chat-channel-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  & .chat-channel-link {
-    display: inline-flex; align-items: center; justify-content: center;
-    flex: 1 1 160px; min-block-size: 40px; text-decoration: none; text-align: center;
+  & .lobby-chat-toggle {
+    position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+  & .chat-open-btn {
+    display: flex; align-items: center; justify-content: center; inline-size: 100%;
+    min-block-size: 44px; text-align: center; cursor: pointer; box-sizing: border-box;
+  }
+  & .boteco-modal:has(.lobby-chat-toggle:checked) {
+    inline-size: min(94vw, 480px);
+    max-inline-size: min(94vw, 480px);
+  }
+  & .boteco-modal-frame:has(.lobby-chat-toggle:checked) {
+    max-block-size: 92dvh;
+    overflow: hidden;
+    padding: 14px 16px;
+    gap: 10px;
+  }
+  & .modal-chat-body { display: none; flex: 1; min-block-size: 0; overflow: hidden; flex-direction: column; gap: 8px; }
+  & .boteco-modal-frame:has(.lobby-chat-toggle:checked) .modal-body { display: none; }
+  & .boteco-modal-frame:has(.lobby-chat-toggle:checked) .modal-chat-body { display: flex; }
+  & .modal-chat-bar { display: flex; align-items: center; flex-shrink: 0; }
+  & .chat-back-btn { cursor: pointer; min-block-size: 36px; }
+  & .chat-embed-frame {
+    inline-size: 100%; block-size: clamp(360px, calc(84dvh - 140px), 580px); border: 0;
+    border-radius: 6px; background: #FBF5E8; display: block;
   }
 }
 

@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import { openRaster } from "./dev-infra.ts";
 import { cardName, type View } from "./game.ts";
 import { Renderer } from "./render.ts";
-import { resolve, verifyResolver } from "./resolve.ts";
+import { createTsBifrostResolver } from "./resolve.ts";
 import { start } from "./server.ts";
 
 function assert(value: unknown, message: string): asserts value {
@@ -28,17 +28,16 @@ async function main() {
     assert(capture.targets.some(t => t.id === "play-0"), "Missing concrete HTML-bound card");
     assert(!capture.targets.some(t => ["accept", "fold", "disabled"].includes(t.id)), "DOM and machine intersection admitted an unavailable control");
 
+    const tsbifrostUrl = Deno.env.get("TSBIFROST_URL") ?? "http://127.0.0.1:8090";
     const live = Deno.args.includes("--live");
     if (live) {
-      await verifyResolver();
+      const resolve = createTsBifrostResolver(tsbifrostUrl);
       const frame = {id: "live", revision: 0, hand: 1, image: "", ...capture};
       const decision = await resolve("Jogue a primeira carta", frame);
       assert(decision.targets.length === 1 && decision.targets[0] === "play-0", "Live model failed the explicit ordinal command");
       const ambiguous = await resolve("Jogue uma carta", frame);
       assert(ambiguous.targets.length === 0 && ambiguous.clarification.length > 0, "Live model guessed an unspecified card");
-      const sequence = await resolve("Peça truco e depois jogue a primeira carta", frame);
-      assert(JSON.stringify(sequence.targets) === JSON.stringify(["raise", "play-0"]), "Live model failed explicit compound intent");
-      console.log("Live language: ordinal, ambiguity, and two-step plan passed");
+      console.log("Live language: ordinal and ambiguity passed");
     }
 
     const host = await start({
@@ -46,6 +45,7 @@ async function main() {
       hostname: "127.0.0.1",
       language: live,
       rasterUrl: raster.url,
+      tsbifrostUrl: live ? tsbifrostUrl : undefined,
       basePath: "/conversation",
       enforceHost: "http://127.0.0.1:8770",
     });

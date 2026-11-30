@@ -408,17 +408,18 @@ Deno.test({ name: "at a table of pairs the felt names an opponent, never your pa
   await sitting.stop();
 } });
 
-Deno.test("online lobby exposes localized conversation links without breaking offline shell markup", async () => {
+Deno.test("online lobby swaps in-place to the embedded conversation panel across all locales", async () => {
   const html = await Deno.readTextFile(new URL("../shell/screens/arena.html", import.meta.url));
   assert(html.includes('<section class="modal-sec play-in-chat">'), "missing .play-in-chat section in arena.html");
-  assert(html.includes('id="link-play-xmpp"') && html.includes('href="../conversation/xmpp/"'), "missing XMPP lobby link");
-  assert(html.includes('id="link-play-channels"') && html.includes('href="../conversation/"'), "missing channels hub lobby link");
-  assertEquals(new URL("../conversation/xmpp/", "https://truco.example/shell/").pathname, "/conversation/xmpp/");
-  assertEquals(new URL("../conversation/", "https://truco.example/shell/").pathname, "/conversation/");
+  assert(html.includes('id="lobby-chat-open"'), "missing lobby chat toggle in arena.html");
+  assert(html.includes('id="btn-open-chat"'), "missing #btn-open-chat trigger in arena.html");
+  assert(html.includes('id="btn-chat-back"'), "missing #btn-chat-back return button in arena.html");
+  assert(html.includes('id="chat-embed-frame"') && html.includes('src="../conversation/embed/"'), "missing embedded chat iframe in arena.html");
+  assertEquals(new URL("../conversation/embed/", "https://truco.example/shell/").pathname, "/conversation/embed/");
 
   for (const locale of ["pt-BR", "es-AR", "es-PY", "es-UY", "ca-ES"]) {
     const messages = JSON.parse(await Deno.readTextFile(new URL(`../messages/${locale}.json`, import.meta.url))) as Record<string, string>;
-    for (const key of ["play_in_chat", "play_in_chat_hint", "open_xmpp_chat", "chat_channels"]) {
+    for (const key of ["play_in_chat", "chat_back_to_bar"]) {
       assert(typeof messages[key] === "string" && messages[key].trim().length > 0, `missing ${key} in messages/${locale}.json`);
     }
   }

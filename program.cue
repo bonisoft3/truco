@@ -479,6 +479,7 @@ code: pronto.#App & {
 		}
 		blobs:  false
 		raster: true
+		ai: text: ["cheap"]
 		hatches: {
 			conversation: {
 				kind: "container"
@@ -491,6 +492,14 @@ code: pronto.#App & {
 				door: {
 					route: "/conversation"
 					port:  8767
+				}
+			}
+			whatsapp: {
+				kind: "container"
+				note: "Personal WhatsApp (whatsmeow) group-vs-bot worker with SQLite session store and in-app QR pairing control plane."
+				door: {
+					route: "/whatsapp"
+					port:  8772
 				}
 			}
 		}
@@ -991,10 +1000,12 @@ cluster: surface: targets: conversation: bayt.healthcheck.http200 & {
 			PORT:                       "8767"
 			DATABASE_URL:               ["postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@", {peer: "database", port: "pg"}, "/${POSTGRES_DB:-truco}?sslmode=disable"]
 			PRONTO_RASTER_URL:          {peer: "raster", port: "http", prefix: "http://"}
-			CONVERSATION_CHANNEL_TOKEN: "${CONVERSATION_CHANNEL_TOKEN:-}"
-			TELEGRAM_BOT_USERNAME:      "${TELEGRAM_BOT_USERNAME:-}"
-			DISCORD_CLIENT_ID:          "${DISCORD_CLIENT_ID:-}"
-			WHATSAPP_BRIDGE_ENABLED:    "${WHATSAPP_BRIDGE_ENABLED:-}"
+			TSBIFROST_URL:              "${TSBIFROST_URL:-}"
+			AI_LOCAL_OLLAMA_HOST:       "${AI_LOCAL_OLLAMA_HOST:-}"
+			OLLAMA_HOST:                "${OLLAMA_HOST:-}"
+			OLLAMA_MODEL:               "${OLLAMA_MODEL:-gemma4:e4b}"
+			CONVERSATION_CHANNEL_TOKEN: "${CONVERSATION_CHANNEL_TOKEN:-dev-conversation-channel-token}"
+			WHATSAPP_BRIDGE_ENABLED:    "${WHATSAPP_BRIDGE_ENABLED:-1}"
 		}
 		after: {
 			database: "healthy"
@@ -1013,8 +1024,12 @@ cluster: surface: targets: conversation: bayt.healthcheck.http200 & {
 				"conversation/host.html",
 				"conversation/host.css",
 				"conversation/host.js",
+				"conversation/embed.html",
+				"conversation/embed.css",
+				"conversation/embed.js",
 				"conversation/oracle.svg",
 				"conversation/xmpp.html",
+				"conversation/xmpp-boteco.css",
 				"conversation/xmpp-client.js",
 				"conversation/db.ts",
 				"conversation/durable.ts",
@@ -1051,8 +1066,12 @@ cluster: surface: targets: conversation: bayt.healthcheck.http200 & {
 		"conversation/host.html",
 		"conversation/host.css",
 		"conversation/host.js",
+		"conversation/embed.html",
+		"conversation/embed.css",
+		"conversation/embed.js",
 		"conversation/oracle.svg",
 		"conversation/xmpp.html",
+		"conversation/xmpp-boteco.css",
 		"conversation/xmpp-client.js",
 		"conversation/db.ts",
 		"conversation/durable.ts",
@@ -1078,7 +1097,72 @@ cluster: surface: targets: conversation: bayt.healthcheck.http200 & {
 			PORT:                       "8767"
 			DATABASE_URL:               "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-truco}"
 			PRONTO_RASTER_URL:          "http://raster:8091"
-			CONVERSATION_CHANNEL_TOKEN: "${CONVERSATION_CHANNEL_TOKEN:-}"
+			TSBIFROST_URL:              "${TSBIFROST_URL:-}"
+			AI_LOCAL_OLLAMA_HOST:       "${AI_LOCAL_OLLAMA_HOST:-}"
+			OLLAMA_HOST:                "${OLLAMA_HOST:-}"
+			OLLAMA_MODEL:               "${OLLAMA_MODEL:-smollm3:latest}"
+			CONVERSATION_CHANNEL_TOKEN: "${CONVERSATION_CHANNEL_TOKEN:-dev-conversation-channel-token}"
+			WHATSAPP_BRIDGE_ENABLED:    "${WHATSAPP_BRIDGE_ENABLED:-1}"
+		}
+		restart: "on-failure"
+	}
+}
+cluster: surface: targets: whatsapp: bayt.healthcheck.http200 & {
+	activate: ""
+	"process-compose": activate: "mise x --"
+	healthcheck: {
+		port:         8772
+		path:         "/whatsapp/health"
+		start_period: "60s"
+	}
+	entrypoint: {
+		shell: "nu"
+		do:    "cd conversation/whatsmeow; ^mise install; ^mise x -- go run . --serve --listen=127.0.0.1:8772 --base-path=/whatsapp --session=.session"
+		env: {
+			TRUCO_CONVERSATION_URL:    "http://127.0.0.1:8767/conversation"
+			CONVERSATION_CHANNEL_TOKEN: "${CONVERSATION_CHANNEL_TOKEN:-dev-conversation-channel-token}"
+			WHATSAPP_OPERATOR_TOKEN:    "${WHATSAPP_OPERATOR_TOKEN:-}"
+		}
+		after: conversation: "healthy"
+	}
+	dockerfile: {
+		from: name: "golang:1.27.1-alpine@sha256:8a5910f31396cd4d89662f56c68b3ae31d374308270a1c3bd96672ee5ed43414"
+		workdir: "/src"
+		copy: [{
+			srcs: [
+				"conversation/whatsmeow/go.mod",
+				"conversation/whatsmeow/go.sum",
+				"conversation/whatsmeow/api.go",
+				"conversation/whatsmeow/channel.go",
+				"conversation/whatsmeow/deliver.go",
+				"conversation/whatsmeow/input.go",
+				"conversation/whatsmeow/logger.go",
+				"conversation/whatsmeow/main.go",
+				"conversation/whatsmeow/policy.go",
+				"conversation/whatsmeow/status.go",
+				"conversation/whatsmeow/view.go",
+				"conversation/whatsmeow/whatsapp.go",
+			]
+			dst: "/src/"
+		}]
+		preamble: ["ENV GOTOOLCHAIN=local CGO_ENABLED=0"]
+		epilogue: [
+			"RUN go mod download",
+			"RUN go build -trimpath -o /usr/local/bin/truco-whatsmeow .",
+		]
+		cmd: ["/usr/local/bin/truco-whatsmeow", "--serve", "--listen=0.0.0.0:8772", "--base-path=/whatsapp", "--session=/tmp/truco-whatsmeow"]
+	}
+	srcs: globs: [
+		"conversation/whatsmeow/go.mod",
+		"conversation/whatsmeow/go.sum",
+		"conversation/whatsmeow/*.go",
+	]
+	compose: {
+		depends_on: conversation: condition: "service_healthy"
+		environment: {
+			TRUCO_CONVERSATION_URL:     "http://conversation:8767/conversation"
+			CONVERSATION_CHANNEL_TOKEN: "${CONVERSATION_CHANNEL_TOKEN:-dev-conversation-channel-token}"
+			WHATSAPP_OPERATOR_TOKEN:    "${WHATSAPP_OPERATOR_TOKEN:-}"
 		}
 		restart: "on-failure"
 	}

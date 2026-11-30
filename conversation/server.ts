@@ -3,7 +3,7 @@ import { DurableRuntime } from "./durable.ts";
 import { createConversationHandler } from "./http.ts";
 import { postgresDb } from "./postgres-db.ts";
 import { Renderer } from "./render.ts";
-import { MODEL, resolve, verifyResolver } from "./resolve.ts";
+import { createOllamaResolver, createTsBifrostResolver, DEFAULT_OLLAMA_MODEL } from "./resolve.ts";
 import { screen } from "./screen.ts";
 
 export type RunningServer = {
@@ -17,6 +17,9 @@ export async function start({
   hostname = "0.0.0.0",
   language = false,
   rasterUrl,
+  tsbifrostUrl,
+  ollamaHost,
+  ollamaModel,
   databaseUrl,
   databaseName,
   basePath = "/conversation",
@@ -28,6 +31,9 @@ export async function start({
   hostname?: string;
   language?: boolean;
   rasterUrl: string;
+  tsbifrostUrl?: string;
+  ollamaHost?: string;
+  ollamaModel?: string;
   databaseUrl?: string;
   databaseName?: string;
   basePath?: string;
@@ -35,7 +41,21 @@ export async function start({
   enforceHost?: string;
   publicOrigin?: string;
 }): Promise<RunningServer> {
-  if (language) await verifyResolver();
+  const aiUrl = tsbifrostUrl?.trim() || undefined;
+  const localOllama = ollamaHost?.trim() || undefined;
+  const resolvedOllamaModel = ollamaModel?.trim() || DEFAULT_OLLAMA_MODEL;
+  const resolver = !language
+    ? undefined
+    : aiUrl
+    ? createTsBifrostResolver(aiUrl)
+    : localOllama
+    ? createOllamaResolver(localOllama, resolvedOllamaModel)
+    : undefined;
+  const resolverModelName = !resolver
+    ? undefined
+    : aiUrl
+    ? "capabilities.ai:text/cheap"
+    : resolvedOllamaModel;
   let ownedDb: { sql: postgres.Sql; close(): Promise<void> } | undefined;
   if (!databaseUrl) {
     const { openDatabase } = await import("./dev-infra.ts");
@@ -43,24 +63,23 @@ export async function start({
   }
   const sql = ownedDb ? ownedDb.sql : postgres(databaseUrl!, {max: 4, onnotice: () => {}});
   const renderer = new Renderer(rasterUrl);
-  const runtime = new DurableRuntime(postgresDb(sql), view => renderer.capture(screen(view), view), language ? resolve : undefined);
+  const runtime = new DurableRuntime(postgresDb(sql), view => renderer.capture(screen(view), view), resolver);
   await runtime.recover();
 
   const envToken = Deno.env.get("CONVERSATION_CHANNEL_TOKEN")?.trim() || undefined;
   const resolvedToken = (channelToken?.trim() || undefined) ?? envToken ?? (databaseUrl ? undefined : crypto.randomUUID());
   const resolvedOrigin = publicOrigin?.trim() || Deno.env.get("PUBLIC_ORIGIN")?.trim() || undefined;
   const whatsappFlag = Deno.env.get("WHATSAPP_BRIDGE_ENABLED")?.trim().toLowerCase();
+  const languageEnabled = Boolean(resolver);
   const fetchHandler = createConversationHandler({
     runtime,
     channelToken: resolvedToken,
-    language,
-    modelName: language ? MODEL : undefined,
+    language: languageEnabled,
+    modelName: resolverModelName,
     basePath,
     enforceHost,
     publicOrigin: resolvedOrigin,
     channels: {
-      telegramBot: Deno.env.get("TELEGRAM_BOT_USERNAME")?.trim() || undefined,
-      discordClientId: Deno.env.get("DISCORD_CLIENT_ID")?.trim() || undefined,
       whatsappEnabled: whatsappFlag === "1" || whatsappFlag === "true",
     },
     upgradeWebSocket: (request, protocol) => Deno.upgradeWebSocket(request, {protocol}),
@@ -115,12 +134,16 @@ if (import.meta.main) {
   const port = Number(Deno.env.get("PORT") ?? "8767");
   const databaseUrl = Deno.env.get("DATABASE_URL");
   const envRaster = Deno.env.get("PRONTO_RASTER_URL");
-  const language = Deno.args.includes("--language");
+  const tsbifrostUrl = Deno.env.get("TSBIFROST_URL")?.trim() || undefined;
+  const ollamaHost = (Deno.env.get("AI_LOCAL_OLLAMA_HOST") || Deno.env.get("OLLAMA_HOST"))?.trim() || undefined;
+  const ollamaModel = Deno.env.get("OLLAMA_MODEL")?.trim() || undefined;
+  const buttonsOnly = Deno.args.includes("--buttons-only");
+  const language = !buttonsOnly && Boolean(tsbifrostUrl || ollamaHost);
 
   if (databaseUrl) {
     const rasterUrl = envRaster ?? "http://raster:8091";
     const channelToken = Deno.env.get("CONVERSATION_CHANNEL_TOKEN")?.trim() || undefined;
-    const running = await start({port, hostname: "0.0.0.0", language, rasterUrl, databaseUrl, channelToken});
+    const running = await start({port, hostname: "0.0.0.0", language, rasterUrl, tsbifrostUrl, ollamaHost, ollamaModel, databaseUrl, channelToken});
     for (const signal of ["SIGINT", "SIGTERM"] as const) {
       Deno.addSignalListener(signal, async () => { await running.close(); Deno.exit(0); });
     }
@@ -132,8 +155,11 @@ if (import.meta.main) {
     const running = await start({
       port,
       hostname: "127.0.0.1",
-      language: !Deno.args.includes("--buttons-only"),
+      language,
       rasterUrl: raster.url,
+      tsbifrostUrl,
+      ollamaHost,
+      ollamaModel,
       databaseName: "truco-conversation",
       basePath: "/conversation",
       enforceHost: `http://127.0.0.1:${port}`,

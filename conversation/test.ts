@@ -1,9 +1,18 @@
-import { assert, assertEquals, assertThrows } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import { normalizeBytes, pgliteDb } from "./db.ts";
 import { DurableRuntime } from "./durable.ts";
 import { targetAllowed, type Target, type View } from "./game.ts";
 import { createConversationHandler } from "./http.ts";
 import { validateDecision } from "./resolve.ts";
+import {
+  choiceSchema,
+  CLARIFY_CHOICE,
+  createCloudflareAiResolver,
+  createOllamaResolver,
+  createTsBifrostResolver,
+  matchDeterministicTarget,
+  parseChoiceResponse,
+} from "./resolve.ts";
 import { screen } from "./screen.ts";
 
 const play = (slot: number, covered = false): Target => ({id: `play-${slot}`, label: "card", event: "play", payload: {slot, covered}});
@@ -198,7 +207,7 @@ Deno.test("HTTP handler resolves reverse-proxied https origin and rate-limits XM
   assertEquals(declaredTooLarge.status, 413);
 });
 
-Deno.test("channels.json exposes ordered channel hub metadata and rejects invalid channel config", async () => {
+Deno.test("channels.json exposes only wired channels and embed routes allow same-origin framing", async () => {
   const runtime = new DurableRuntime(
     pgliteDb({query: async () => ({rows: []}), transaction: async fn => await fn({query: async () => ({rows: []})})}),
     () => Promise.reject(new Error("unused")),
@@ -207,56 +216,139 @@ Deno.test("channels.json exposes ordered channel hub metadata and rejects invali
   const defaultRes = await unconfigured(new Request("https://truco.example/conversation/channels.json"));
   assertEquals(defaultRes.status, 200);
   const defaultBody = await defaultRes.json() as {channels: Array<Record<string, unknown>>};
-  assertEquals(defaultBody.channels.map(c => c.id), ["xmpp", "telegram", "discord", "whatsapp"]);
-  assertEquals(defaultBody.channels[0], {
-    id: "xmpp",
-    name: "XMPP",
-    available: true,
-    modes: ["pvp", "bot"],
-    webUrl: "./xmpp/",
-    wsUrl: "wss://truco.example/conversation/xmpp-ws",
-    domain: "truco.local",
-  });
-  assertEquals(defaultBody.channels[1], {id: "telegram", name: "Telegram", available: false, modes: ["pvp", "bot"]});
-  assertEquals(defaultBody.channels[2], {id: "discord", name: "Discord", available: false, modes: ["pvp", "bot"]});
-  assertEquals(defaultBody.channels[3], {id: "whatsapp", name: "WhatsApp", available: false, modes: ["bot"]});
+  assertEquals(defaultBody.channels, [
+    {
+      id: "xmpp",
+      name: "XMPP",
+      available: true,
+      modes: ["pvp", "bot"],
+      webUrl: "./xmpp/",
+      wsUrl: "wss://truco.example/conversation/xmpp-ws",
+      domain: "truco.local",
+    },
+  ]);
 
   const configured = createConversationHandler({
     runtime,
     language: false,
     basePath: "/conversation",
-    channels: {telegramBot: "truco_bar_bot", discordClientId: "123456789012345678", whatsappEnabled: true},
+    channels: {whatsappEnabled: true},
   });
   const cfgRes = await configured(new Request("http://127.0.0.1:8767/conversation/channels.json"));
   assertEquals(cfgRes.status, 200);
   const cfgBody = await cfgRes.json() as {channels: Array<Record<string, unknown>>};
+  assertEquals(cfgBody.channels.map(c => c.id), ["xmpp", "whatsapp"]);
   assertEquals(cfgBody.channels[1], {
-    id: "telegram",
-    name: "Telegram",
+    id: "whatsapp",
+    name: "WhatsApp",
     available: true,
-    modes: ["pvp", "bot"],
-    botUrl: "https://t.me/truco_bar_bot",
-    groupUrl: "https://t.me/truco_bar_bot?startgroup=truco",
+    modes: ["bot"],
+    statusUrl: "../whatsapp/status",
   });
-  assertEquals(cfgBody.channels[2], {
-    id: "discord",
-    name: "Discord",
-    available: true,
-    modes: ["pvp", "bot"],
-    inviteUrl: "https://discord.com/oauth2/authorize?client_id=123456789012345678&scope=bot%20applications.commands",
-  });
-  assertEquals(cfgBody.channels[3], {id: "whatsapp", name: "WhatsApp", available: true, modes: ["bot"]});
 
-  assertThrows(() => createConversationHandler({
-    runtime,
-    language: false,
-    basePath: "/conversation",
-    channels: {telegramBot: "bad bot!"},
-  }));
-  assertThrows(() => createConversationHandler({
-    runtime,
-    language: false,
-    basePath: "/conversation",
-    channels: {discordClientId: "not-a-snowflake"},
-  }));
+  const embedRes = await configured(new Request("http://127.0.0.1:8767/conversation/embed/"));
+  assertEquals(embedRes.status, 200);
+  assert((embedRes.headers.get("content-security-policy") ?? "").includes("frame-ancestors 'self'"));
+  const xmppRes = await configured(new Request("http://127.0.0.1:8767/conversation/xmpp/"));
+  assertEquals(xmppRes.status, 200);
+  assert((xmppRes.headers.get("content-security-policy") ?? "").includes("frame-ancestors 'self'"));
+});
+
+Deno.test("matchDeterministicTarget resolves exact, unique prefix, and unique word inputs without false positives", () => {
+  const uniqueTargets: Target[] = [
+    {id: "play-0", label: "Jogar 6♣ · carta 1", event: "play", payload: {slot: 0, covered: false}},
+    {id: "play-1", label: "Jogar A♥ · carta 2", event: "play", payload: {slot: 1, covered: false}},
+    {id: "covered-0", label: "Encobrir 6♣ · carta 1", event: "play", payload: {slot: 0, covered: true}},
+    {id: "covered-1", label: "Encobrir A♥ · carta 2", event: "play", payload: {slot: 1, covered: true}},
+    {id: "raise", label: "Pedir truco", event: "raise", payload: {}},
+    {id: "fold", label: "Correr", event: "fold", payload: {}},
+    {id: "next", label: "Próxima mão", event: "next", payload: {}},
+  ];
+
+  // Exact match
+  assertEquals(matchDeterministicTarget("Correr", uniqueTargets)?.id, "fold");
+  assertEquals(matchDeterministicTarget("jogar 6♣ · carta 1", uniqueTargets)?.id, "play-0");
+
+  // Unique bounded prefix match
+  assertEquals(matchDeterministicTarget("jogar 6", uniqueTargets)?.id, "play-0");
+  assertEquals(matchDeterministicTarget("encobrir 6", uniqueTargets)?.id, "covered-0");
+  assertEquals(matchDeterministicTarget("proxima", uniqueTargets)?.id, "next");
+  assertEquals(matchDeterministicTarget("Próxima mão!", uniqueTargets)?.id, "next");
+
+  // Unique single-word non-generic match
+  assertEquals(matchDeterministicTarget("truco", uniqueTargets)?.id, "raise");
+  assertEquals(matchDeterministicTarget("correr?", uniqueTargets)?.id, "fold");
+
+  // False-match and ambiguity resistance
+  for (const rejected of ["oi", "boa", "jogar", "encobrir", "pedir", "carta", "vamos jogar", "6", "jogar 1"]) {
+    assertEquals(matchDeterministicTarget(rejected, uniqueTargets), undefined, `Unexpected match for "${rejected}"`);
+  }
+
+  // Two 6s in hand -> "jogar 6" must refuse as ambiguous
+  const twoSixes: Target[] = [
+    {id: "play-0", label: "Jogar 6♣ · carta 1", event: "play", payload: {slot: 0, covered: false}},
+    {id: "play-1", label: "Jogar 6♦ · carta 2", event: "play", payload: {slot: 1, covered: false}},
+  ];
+  assertEquals(matchDeterministicTarget("jogar 6", twoSixes), undefined);
+});
+
+Deno.test("categorical choice resolvers send json_schema enum constraints to tsbifrost and Workers AI", async () => {
+  const frame = {
+    id: "f1",
+    revision: 1,
+    hand: 1,
+    image: "",
+    description: "Sua mão: 6♣, A♥",
+    targets: [
+      {id: "play-0", label: "Jogar 6♣ · carta 1", event: "play", payload: {slot: 0, covered: false}},
+      {id: "raise", label: "Pedir truco", event: "raise", payload: {}},
+    ] as Target[],
+    primary: ["play-0"],
+  };
+  const schema = choiceSchema(frame);
+  assertEquals(schema.properties.choice.enum, ["play-0", "raise", CLARIFY_CHOICE]);
+  assertEquals(parseChoiceResponse({choice: "play-0"}, frame), {targets: ["play-0"], clarification: ""});
+  assert(parseChoiceResponse('{"choice":"clarify"}', frame).targets.length === 0);
+
+  let seenUrl = "";
+  let seenBody: Record<string, unknown> = {};
+  const bifrostResolve = createTsBifrostResolver("http://tsbifrost:8090/", async (input, init) => {
+    seenUrl = String(input);
+    seenBody = JSON.parse(String(init?.body ?? "{}"));
+    return Response.json({choices: [{message: {content: JSON.stringify({choice: "play-0"})}}]});
+  });
+  const bifrostDecision = await bifrostResolve("joga o seis de paus", frame);
+  assertEquals(seenUrl, "http://tsbifrost:8090/v1/chat/completions");
+  assertEquals(seenBody.tier, "cheap");
+  assertEquals((seenBody.response_format as {type: string}).type, "json_schema");
+  assertEquals(bifrostDecision, {targets: ["play-0"], clarification: ""});
+
+  let cfModel = "";
+  let cfOpts: Record<string, unknown> = {};
+  const cfResolve = createCloudflareAiResolver({
+    run: async (model, input) => {
+      cfModel = model;
+      cfOpts = input;
+      return {response: {choice: CLARIFY_CHOICE}};
+    },
+  });
+  const cfDecision = await cfResolve("joga qualquer uma", frame);
+  assertEquals(cfModel, "@cf/google/gemma-4-26b-a4b-it");
+  assertEquals((cfOpts.response_format as {type: string}).type, "json_schema");
+  assertEquals(cfDecision.targets, []);
+  assert(cfDecision.clarification.length > 0);
+
+  let ollamaUrl = "";
+  let ollamaBody: Record<string, unknown> = {};
+  const ollamaResolve = createOllamaResolver("http://127.0.0.1:11434/", "gemma4:e4b", async (input, init) => {
+    ollamaUrl = String(input);
+    ollamaBody = JSON.parse(String(init?.body ?? "{}"));
+    return Response.json({message: {content: JSON.stringify({choice: "raise"})}});
+  });
+  const ollamaDecision = await ollamaResolve("pede truco aí", frame);
+  assertEquals(ollamaUrl, "http://127.0.0.1:11434/api/chat");
+  assertEquals(ollamaBody.model, "gemma4:e4b");
+  assertEquals((ollamaBody.options as {temperature: number}).temperature, 0);
+  assertEquals((ollamaBody.format as {properties: {choice: {enum: string[]}}}).properties.choice.enum, ["play-0", "raise", CLARIFY_CHOICE]);
+  assertEquals(ollamaDecision, {targets: ["raise"], clarification: ""});
 });

@@ -126,7 +126,7 @@
 # Each upstream's bound is `import bounded-<hop>`, a snippet emitted ahead of
 # this file from plugins/pronto/resilience.
 (app) {
-  @terminal not path /docs/* /conversation /conversation/*
+  @terminal not path /docs/* /conversation /conversation/* /whatsapp /whatsapp/*
   header @terminal Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' {$PRONTO_RELEASE_SCRIPTS} 'unsafe-eval' 'inline-speculation-rules' https://cdn.jsdelivr.net/npm/babylonjs@7.54.3/ https://cdn.jsdelivr.net/npm/babylonjs@9.31.0/ https://cdn.jsdelivr.net/npm/babylonjs-loaders@9.31.0/; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; frame-src 'self'; worker-src 'self' blob:; form-action 'self'; require-trusted-types-for 'script'; trusted-types omnishell-markup omnishell-url default; frame-ancestors 'none'"
   header @terminal X-Frame-Options "DENY"
   @ladder path /docs/*
@@ -397,6 +397,13 @@
   handle @door_conversation {
     reverse_proxy {$PRONTO_UPSTREAM_CONVERSATION:conversation:8767} {
       header_up dapr-app-id conversation
+      import bounded-hatch
+    }
+  }
+  @door_whatsapp path /whatsapp /whatsapp/*
+  handle @door_whatsapp {
+    reverse_proxy {$PRONTO_UPSTREAM_WHATSAPP:whatsapp:8772} {
+      header_up dapr-app-id whatsapp
       import bounded-hatch
     }
   }

@@ -204,6 +204,71 @@ Deno.test("bundled dist/edge.js createHatch enforces channel auth, admission/rev
     assertEquals(status2.status, 200);
     const recoveredCrash = await db.query<{state: string}>("SELECT state FROM conversation.delivery WHERE id = $1", [crashDeliveryId]);
     assertEquals(recoveredCrash.rows[0].state, "uncertain", "edge createHatch fetch() must trigger recover()");
+
+    // Verify `env.AI` enables categorical resolution in dist/edge.js with json_schema constraints,
+    // while hatches without `env.AI` refuse prompt inputs cleanly.
+    const noAiPromptRes = await freshHatch.fetch(new Request("http://internal/conversation/channel/receive", {
+      method: "POST",
+      headers: {"content-type": "application/json", authorization: "Bearer edge-secret-token"},
+      body: JSON.stringify({transport: "whatsapp", conversation: "edge-chat-1", message: "p0", sender: "alice", kind: "prompt", prompt: "truco agora"}),
+    }));
+    assertEquals(noAiPromptRes.status, 409);
+
+    let aiCalls = 0;
+    let aiModel = "";
+    let sawJsonSchema = false;
+    let sawNoThinking = false;
+    const mockAi = {
+      run: async (model: string, input: {response_format?: {type?: string}; chat_template_kwargs?: {enable_thinking?: boolean}}) => {
+        aiCalls++;
+        aiModel = model;
+        sawJsonSchema = input.response_format?.type === "json_schema";
+        sawNoThinking = input.chat_template_kwargs?.enable_thinking === false;
+        return {response: {choice: "clarify"}};
+      },
+    };
+    const aiHatch = createHatch({
+      database: db,
+      env: {CONVERSATION_CHANNEL_TOKEN: "edge-secret-token", AI: mockAi},
+    });
+    const aiProv = await aiHatch.fetch(new Request("https://truco.example/conversation/channel/provision", {
+      method: "POST",
+      headers: {"content-type": "application/json", authorization: "Bearer edge-secret-token"},
+      body: JSON.stringify({transport: "whatsapp", conversation: "wa-ai-1", audience: "private", senders: ["alice"]}),
+    }));
+    assertEquals(aiProv.status, 200);
+    const {binding: aiBinding} = await aiProv.json() as {binding: string};
+    const aiFrameId = crypto.randomUUID();
+    await db.query(
+      `INSERT INTO conversation.frame (id, binding, room, revision, hand, digest, image, description, targets, "primary")
+       VALUES ($1, $2, $3, 1, 1, 'd-ai', '\\x89504e47', 'Mesa de Truco', $4::jsonb, $5::jsonb)`,
+      [
+        aiFrameId,
+        aiBinding,
+        crypto.randomUUID(),
+        JSON.stringify([{id: "play-0", label: "Jogar 4♣ · carta 1", event: "play", payload: {slot: 0, covered: false}}]),
+        JSON.stringify(["play-0"]),
+      ],
+    );
+    await db.query("UPDATE conversation.binding SET frame = $1 WHERE id = $2", [aiFrameId, aiBinding]);
+    await db.query(
+      "INSERT INTO conversation.delivery (id, binding, frame, part, state, provider_id) VALUES ($1, $2, $3, 'image', 'sent', 'wa-img-1')",
+      [crypto.randomUUID(), aiBinding, aiFrameId],
+    );
+
+    const aiRes = await aiHatch.fetch(new Request("https://truco.example/conversation/channel/receive", {
+      method: "POST",
+      headers: {"content-type": "application/json", authorization: "Bearer edge-secret-token"},
+      body: JSON.stringify({transport: "whatsapp", conversation: "wa-ai-1", message: "p2", sender: "alice", kind: "prompt", prompt: "truco agora por favor"}),
+    }));
+    assertEquals(aiRes.status, 200);
+    const aiBody = await aiRes.json() as {outcome: string; notice: string};
+    assertEquals(aiBody.outcome, "clarified");
+    assert(aiBody.notice.length > 0);
+    assertEquals(aiCalls, 1);
+    assertEquals(aiModel, "@cf/google/gemma-4-26b-a4b-it");
+    assert(sawJsonSchema, "Expected Cloudflare env.AI.run to receive response_format json_schema");
+    assert(sawNoThinking, "Expected Cloudflare env.AI.run to disable thinking");
   } finally {
     await db.close();
   }

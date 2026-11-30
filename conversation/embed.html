@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Truco · Chat do Bar</title>
+  <link rel="stylesheet" href="./embed.css">
+</head>
+<body>
+  <main class="hub">
+    <nav id="channel-tabs" class="tabs" role="tablist" aria-label="Canais de conversa" hidden>
+      <button type="button" id="tab-whatsapp" class="tab" role="tab" aria-selected="true" data-tab="whatsapp">WhatsApp · Grupo vs Bot</button>
+      <button type="button" id="tab-xmpp" class="tab" role="tab" aria-selected="false" data-tab="xmpp">XMPP · Chat do Bar</button>
+    </nav>
+    <section id="panel-whatsapp" class="panel" role="tabpanel" aria-labelledby="tab-whatsapp" hidden></section>
+    <section id="panel-xmpp" class="panel panel-xmpp" role="tabpanel" aria-labelledby="tab-xmpp" hidden>
+      <header class="xmpp-bar">
+        <div class="xmpp-contact">
+          <div class="chat-avatar">
+            <span>N</span>
+            <img id="xmpp-avatar-img" class="chat-avatar-img" src="/shell/assets/nezinho.png" alt="Nezinho">
+            <span id="xmpp-dot" class="presence-dot busy" aria-hidden="true"></span>
+          </div>
+          <div class="xmpp-meta">
+            <strong>Nezinho · Boteco</strong>
+            <span id="xmpp-status" class="xmpp-presence">Conectando…</span>
+          </div>
+        </div>
+        <button type="button" id="xmpp-new" class="xmpp-header-btn">Nova mesa</button>
+      </header>
+      <div id="xmpp-feed" class="xmpp-feed" role="log" aria-live="polite"></div>
+      <div id="xmpp-actions" class="xmpp-actions" aria-label="Ações rápidas"></div>
+      <form id="xmpp-form" class="xmpp-composer">
+        <input id="xmpp-input" type="text" autocomplete="off" maxlength="2000" placeholder="Mensagem ou nº da jogada…" />
+        <button type="submit" id="xmpp-send" class="xmpp-send-btn" aria-label="Enviar">
+          <svg class="send-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3.4 20.4 21 12 3.4 3.6 3.3 10l12.2 2-12.2 2z" fill="currentColor" />
+          </svg>
+        </button>
+      </form>
+      <div id="xmpp-lightbox" class="xmpp-lightbox" role="dialog" aria-modal="true" aria-label="Mesa ampliada" hidden>
+        <button type="button" id="xmpp-lightbox-close" class="lightbox-close" aria-label="Fechar ampliação">×</button>
+        <img id="xmpp-lightbox-img" alt="Mesa de Truco ampliada" />
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./embed.js"></script>
+</body>
+</html>

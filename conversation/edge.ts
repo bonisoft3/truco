@@ -2,6 +2,7 @@ import { pgliteDb, type PGliteDatabase } from "./db.ts";
 import { DurableRuntime } from "./durable.ts";
 import { createConversationHandler } from "./http.ts";
 import { Renderer } from "./render.ts";
+import { createCloudflareAiResolver, DEFAULT_CLOUDFLARE_MODEL, type CloudflareAiBinding } from "./resolve.ts";
 import { screen } from "./screen.ts";
 
 type RasterNamespace = {
@@ -16,18 +17,14 @@ export function createHatch({ database, env }: { database: PGliteDatabase; env: 
     const stub = raster.get(raster.idFromName("raster"));
     return stub.fetch(input, init);
   });
-  const runtime = new DurableRuntime(pgliteDb(database), view => renderer.capture(screen(view), view));
+  const ai = env.AI as CloudflareAiBinding | undefined;
+  const resolver = ai && typeof ai.run === "function" ? createCloudflareAiResolver(ai) : undefined;
+  const runtime = new DurableRuntime(pgliteDb(database), view => renderer.capture(screen(view), view), resolver);
   const channelToken = typeof env.CONVERSATION_CHANNEL_TOKEN === "string" && env.CONVERSATION_CHANNEL_TOKEN.trim()
     ? env.CONVERSATION_CHANNEL_TOKEN.trim()
     : undefined;
   const publicOrigin = typeof env.PUBLIC_ORIGIN === "string" && env.PUBLIC_ORIGIN.trim()
     ? env.PUBLIC_ORIGIN.trim()
-    : undefined;
-  const telegramBot = typeof env.TELEGRAM_BOT_USERNAME === "string" && env.TELEGRAM_BOT_USERNAME.trim()
-    ? env.TELEGRAM_BOT_USERNAME.trim()
-    : undefined;
-  const discordClientId = typeof env.DISCORD_CLIENT_ID === "string" && env.DISCORD_CLIENT_ID.trim()
-    ? env.DISCORD_CLIENT_ID.trim()
     : undefined;
   const whatsappFlag = typeof env.WHATSAPP_BRIDGE_ENABLED === "string"
     ? env.WHATSAPP_BRIDGE_ENABLED.trim().toLowerCase()
@@ -43,12 +40,11 @@ export function createHatch({ database, env }: { database: PGliteDatabase; env: 
   const fetchHandler = createConversationHandler({
     runtime,
     channelToken,
-    language: false,
+    language: Boolean(resolver),
+    modelName: resolver ? DEFAULT_CLOUDFLARE_MODEL : undefined,
     basePath: "/conversation",
     publicOrigin,
     channels: {
-      telegramBot,
-      discordClientId,
       whatsappEnabled: whatsappFlag === "1" || whatsappFlag === "true",
     },
     upgradeWebSocket(_request, protocol) {

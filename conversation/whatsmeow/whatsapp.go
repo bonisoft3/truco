@@ -122,7 +122,7 @@ type WhatsApp struct {
 }
 
 func (w WhatsApp) connected() error {
-	if !w.Client.WaitForConnection(w.Connection) {
+	if w.Client == nil || !w.Client.WaitForConnection(w.Connection) {
 		return errors.New("WhatsApp is not connected")
 	}
 	return nil
@@ -165,6 +165,9 @@ func (w WhatsApp) PrepareText(_ context.Context, text string) (Outgoing, error) 
 }
 
 func (w WhatsApp) Send(ctx context.Context, conversation string, outgoing Outgoing) (string, error) {
+	if w.Client == nil {
+		return "", errors.New("WhatsApp is not connected")
+	}
 	to, err := types.ParseJID(conversation)
 	if err != nil {
 		return "", err

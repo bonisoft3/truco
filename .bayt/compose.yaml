@@ -175,6 +175,13 @@ services:
     profiles:
     - conversation
     scale: 1
+  whatsapp:
+    extends:
+      file: ./compose.whatsapp.yaml
+      service: truco-whatsapp
+    profiles:
+    - whatsapp
+    scale: 1
   crud:
     extends:
       file: ./compose.crud.yaml

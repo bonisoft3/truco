@@ -6,8 +6,6 @@ const BROWSER_BINDINGS = 256;
 const GUEST_RATE_WINDOW_MS = 60_000;
 const GUEST_RATE_LIMIT = 20;
 const FORWARDED_HOST_RE = /^[a-z0-9._-]+(?::\d{1,5})?$/i;
-const TELEGRAM_BOT_RE = /^[A-Za-z0-9_]{3,32}$/;
-const DISCORD_CLIENT_ID_RE = /^\d{17,22}$/;
 
 const HEADERS = {
   "cache-control": "no-store",
@@ -15,14 +13,19 @@ const HEADERS = {
 };
 
 const CSP = "default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'";
-const XMPP_CSP = "default-src 'self'; img-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self' data:; frame-ancestors 'none'; base-uri 'none'";
+const EMBED_CSP = "default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'";
+const XMPP_CSP = "default-src 'self'; img-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self' data:; frame-ancestors 'self'; base-uri 'none'";
 
 const STATIC_NAMES: Record<string, { asset: string; csp: string }> = {
   "/": {asset: "host.html", csp: CSP},
   "/host.js": {asset: "host.js", csp: CSP},
   "/host.css": {asset: "host.css", csp: CSP},
+  "/embed/": {asset: "embed.html", csp: EMBED_CSP},
+  "/embed/embed.css": {asset: "embed.css", csp: EMBED_CSP},
+  "/embed/embed.js": {asset: "embed.js", csp: EMBED_CSP},
   "/oracle.svg": {asset: "oracle.svg", csp: CSP},
   "/xmpp/": {asset: "xmpp.html", csp: XMPP_CSP},
+  "/xmpp/xmpp-boteco.css": {asset: "xmpp-boteco.css", csp: XMPP_CSP},
   "/xmpp/xmpp-client.js": {asset: "xmpp-client.js", csp: XMPP_CSP},
 };
 
@@ -122,8 +125,6 @@ function resolvePublicOrigin(request: Request, configuredOrigin?: string): strin
 }
 
 export type ChannelCatalogConfig = {
-  telegramBot?: string;
-  discordClientId?: string;
   whatsappEnabled?: boolean;
 };
 
@@ -140,22 +141,9 @@ export type HandlerOptions = {
   upgradeWebSocket?: (request: Request, protocol: string) => { socket: WebSocket; response: Response };
 };
 
-function validateChannelCatalog(channels?: ChannelCatalogConfig): ChannelCatalogConfig {
-  const telegramBot = channels?.telegramBot;
-  if (telegramBot !== undefined && !TELEGRAM_BOT_RE.test(telegramBot)) {
-    throw new Error(`Invalid Telegram bot username: ${telegramBot}`);
-  }
-  const discordClientId = channels?.discordClientId;
-  if (discordClientId !== undefined && !DISCORD_CLIENT_ID_RE.test(discordClientId)) {
-    throw new Error(`Invalid Discord client ID: ${discordClientId}`);
-  }
-  return {telegramBot, discordClientId, whatsappEnabled: Boolean(channels?.whatsappEnabled)};
-}
-
-function buildChannelCatalog(origin: string, prefix: string, xmppDomain: string, channels: ChannelCatalogConfig) {
+function buildChannelCatalog(origin: string, prefix: string, xmppDomain: string, channels?: ChannelCatalogConfig) {
   const wsOrigin = origin.replace(/^http(s?):\/\//, "ws$1://");
-  const {telegramBot, discordClientId, whatsappEnabled} = channels;
-  return [
+  const out: Array<Record<string, unknown>> = [
     {
       id: "xmpp",
       name: "XMPP",
@@ -165,27 +153,17 @@ function buildChannelCatalog(origin: string, prefix: string, xmppDomain: string,
       wsUrl: `${wsOrigin}${prefix}/xmpp-ws`,
       domain: xmppDomain,
     },
-    {
-      id: "telegram",
-      name: "Telegram",
-      available: Boolean(telegramBot),
-      modes: ["pvp", "bot"],
-      ...(telegramBot ? {botUrl: `https://t.me/${telegramBot}`, groupUrl: `https://t.me/${telegramBot}?startgroup=truco`} : {}),
-    },
-    {
-      id: "discord",
-      name: "Discord",
-      available: Boolean(discordClientId),
-      modes: ["pvp", "bot"],
-      ...(discordClientId ? {inviteUrl: `https://discord.com/oauth2/authorize?client_id=${discordClientId}&scope=bot%20applications.commands`} : {}),
-    },
-    {
+  ];
+  if (channels?.whatsappEnabled) {
+    out.push({
       id: "whatsapp",
       name: "WhatsApp",
-      available: Boolean(whatsappEnabled),
+      available: true,
       modes: ["bot"],
-    },
-  ];
+      statusUrl: "../whatsapp/status",
+    });
+  }
+  return out;
 }
 
 export function createConversationHandler({
@@ -201,7 +179,7 @@ export function createConversationHandler({
   upgradeWebSocket,
 }: HandlerOptions) {
   const prefix = basePath.endsWith("/") ? basePath.slice(0, -1) : basePath;
-  const channelCatalog = validateChannelCatalog(channels);
+  const channelCatalog = {whatsappEnabled: Boolean(channels?.whatsappEnabled)};
   const xmppHub = new XmppHub({runtime, domain: xmppDomain, language});
   const guestHits = new Map<string, number[]>();
   const allowNewGuest = (request: Request): boolean => {
@@ -267,7 +245,7 @@ export function createConversationHandler({
         if (!base.conversation || !base.message || !base.sender) throw new Refusal("Input identity required");
         const typed: Input = kind === "start" ? {...base, kind, scenario: input.scenario === "play" ? "play" : "wager"}
           : kind === "target" ? {...base, kind, frame: string("frame")!, target: string("target")!}
-          : kind === "prompt" && string("prompt", 2000) && string("quoted")
+          : kind === "prompt" && string("prompt", 2000)
             ? (() => {
               if (!language) throw new Refusal("Language is disabled in buttons-only mode");
               return {...base, kind, quoted: string("quoted"), prompt: string("prompt", 2000)!};
@@ -304,7 +282,7 @@ export function createConversationHandler({
     const resolvedOrigin = resolvePublicOrigin(request, publicOrigin);
     if (enforceHost && url.origin !== enforceHost) return new Response("Unexpected host", {status: 403});
 
-    if (prefix && (url.pathname === prefix || url.pathname === `${prefix}/xmpp`) && request.method === "GET") {
+    if (prefix && (url.pathname === prefix || url.pathname === `${prefix}/xmpp` || url.pathname === `${prefix}/embed`) && request.method === "GET") {
       return new Response(null, {status: 302, headers: {location: `${url.pathname}/`, ...HEADERS}});
     }
     const relPath = prefix

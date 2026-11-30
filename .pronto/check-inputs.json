@@ -10142,6 +10142,16 @@
         "port": 8767,
         "publicAttributes": {}
       }
+    },
+    "whatsapp": {
+      "ir": "whatsapp",
+      "kind": "container",
+      "note": "Personal WhatsApp (whatsmeow) group-vs-bot worker with SQLite session store and in-app QR pairing control plane.",
+      "door": {
+        "route": "/whatsapp",
+        "port": 8772,
+        "publicAttributes": {}
+      }
     }
   },
   "rawMigrations": [

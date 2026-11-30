@@ -601,6 +601,7 @@
   <span hidden data-live="lobby_tab" data-filter="id=eq.the" data-on-mutation="arena" data-reads="match,round,play,held,intent,truco_match_seat,truco_match_command,truco_match_open,truco_voice_seat,truco_voice_command,truco_voice_open,truco_voice_public,player,lobby_tab" data-empty=""><template data-item><i></i></template></span>
   <div id="modal-online" popover class="boteco-modal">
     <div class="boteco-modal-frame pad">
+      <input type="checkbox" id="lobby-chat-open" class="lobby-chat-toggle sr-only" />
       <header class="modal-header">
         <span class="avatar" aria-hidden="true">🌐</span>
         <div class="modal-title-wrap">
@@ -782,14 +783,16 @@
         </section>
 
         <section class="modal-sec play-in-chat">
-          <label data-text="{msg.play_in_chat}">Jogar pelo chat</label>
-          <p class="modal-hint" data-text="{msg.play_in_chat_hint}">Jogue Truco por mensagem: abra o chat do bar na hora ou veja os outros canais.</p>
-          <div class="chat-channel-actions">
-            <a id="link-play-xmpp" class="btn-bar chat-channel-link" href="../conversation/xmpp/" target="_blank" rel="noopener" data-text="{msg.open_xmpp_chat}">Abrir chat do bar</a>
-            <a id="link-play-channels" class="btn-ghost chat-channel-link" href="../conversation/" target="_blank" rel="noopener" data-text="{msg.chat_channels}">Todos os canais</a>
-          </div>
+          <label for="lobby-chat-open" id="btn-open-chat" class="btn-bar chat-open-btn" data-text="{msg.play_in_chat}">Jogar pelo chat</label>
         </section>
 
+      </div>
+
+      <div class="modal-chat-body" id="modal-chat-body">
+        <div class="modal-chat-bar">
+          <label for="lobby-chat-open" id="btn-chat-back" class="btn-ghost chat-back-btn" data-text="{msg.chat_back_to_bar}">← Voltar ao bar</label>
+        </div>
+        <iframe id="chat-embed-frame" class="chat-embed-frame" src="../conversation/embed/" title="{msg.play_in_chat}" loading="lazy"></iframe>
       </div>
     </div>
   </div>

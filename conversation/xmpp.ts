@@ -6,14 +6,14 @@ import { child, childrenNamed, el, localName, node, parseXml, textOf, type XmlEl
 export type XmppInput =
   | {kind: "start"; scenario: "play" | "wager"}
   | {kind: "choice"; quoted?: string; number?: number; covered?: boolean; label?: string}
-  | {kind: "prompt"; quoted: string; prompt: string};
+  | {kind: "prompt"; quoted?: string; prompt: string};
 
 const COVERED_CHOICE = /^0\s*([1-9])$/;
 const CHOICE_NUMBER = /^([1-9]|1[0-2])$/;
 const START_COMMAND = /^\/truco(?:\s+(play|wager|aposta))?$/i;
 
 /** Maps a text XMPP message (and optional XEP-0461 reply ID) into a runtime input. */
-export function parseXmppInput(rawBody: string, quotedId: string | undefined, language: boolean): XmppInput | null {
+export function parseXmppInput(rawBody: string, quotedId: string | undefined, language: boolean, direct = false): XmppInput | null {
   let trimmed = rawBody.trim();
   if (!trimmed) return null;
   // Strip XEP-0461 quoted fallback lines (`> ...`) if a reply ID was supplied.
@@ -35,8 +35,8 @@ export function parseXmppInput(rawBody: string, quotedId: string | undefined, la
   if (CHOICE_NUMBER.test(trimmed)) {
     return {kind: "choice", number: Number(trimmed), ...(quotedId ? {quoted: quotedId} : {})};
   }
-  if (quotedId && language && trimmed.length <= 2000) {
-    return {kind: "prompt", quoted: quotedId, prompt: trimmed};
+  if ((quotedId || direct) && language && trimmed.length <= 2000) {
+    return {kind: "prompt", ...(quotedId ? {quoted: quotedId} : {}), prompt: trimmed};
   }
   if (trimmed.length <= 64) {
     return {kind: "choice", label: trimmed, ...(quotedId ? {quoted: quotedId} : {})};
@@ -881,7 +881,7 @@ export class XmppHub {
     }
 
     if (to !== this.botBareJid) return;
-    const parsed = parseXmppInput(bodyText, quotedId, this.#language);
+    const parsed = parseXmppInput(bodyText, quotedId, this.#language, true);
     if (!parsed) return;
     try {
       await this.#runtime.receive({transport: "xmpp", conversation: session.bareJid!, message: msgId, sender: session.bareJid!, ...parsed});

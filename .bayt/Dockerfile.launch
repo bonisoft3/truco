@@ -17,6 +17,7 @@ COPY --from=launch_bayt_ctxs /monorepo /monorepo
 COPY --from=truco-build_bayt /monorepo /monorepo
 COPY --from=truco-raster_bayt /monorepo /monorepo
 COPY --from=truco-conversation_bayt /monorepo /monorepo
+COPY --from=truco-whatsapp_bayt /monorepo /monorepo
 COPY --from=truco-caddy_bayt /monorepo /monorepo
 COPY --from=truco-database_bayt /monorepo /monorepo
 COPY --from=truco-crud_bayt /monorepo /monorepo

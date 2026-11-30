@@ -971,7 +971,7 @@
         "manual": true,
         "build": {
           "additional_contexts": {
-            "libraries_mecha-extensions-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-extensions:0.36.2@sha256:d3fe4b3869ded07a410579c2928f951bb42c3bdc14ada1122b5cf0a7d7c11c9f}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-extensions-image}"
+            "libraries_mecha-extensions-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-extensions:0.37.0@sha256:d3fe4b3869ded07a410579c2928f951bb42c3bdc14ada1122b5cf0a7d7c11c9f}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-extensions-image}"
           },
           "secrets": [],
           "args": {}
@@ -1398,7 +1398,7 @@
         "extra_hosts": [],
         "mounts": [],
         "preamble": [
-          "COPY <<'APPLIANCE' /.bayt/process-compose.appliance.yaml\nversion: \"0.5\"\nprocesses:\n  database:\n    command: '''docker-entrypoint.sh'' ''postgres'' ''-c'' ''session_preload_libraries=pg_ivm'' ''-c'' ''wal_level=logical'' ''-c'' ''max_replication_slots=128'' ''-c'' ''max_wal_senders=128'' ''-c'' ''max_slot_wal_keep_size=1GB'' ''-c'' ''fsync=off'' ''-c'' ''synchronous_commit=off'' ''-c'' ''full_page_writes=off'' ''-c'' ''shared_buffers=32MB'' ''-c'' ''max_connections=200'' ''-c'' ''fsync=on'' ''-c'' ''synchronous_commit=on'' ''-c'' ''full_page_writes=on'' ''-c'' ''shared_buffers=512MB'' ''-c'' ''max_slot_wal_keep_size=${PG_MAX_SLOT_WAL_KEEP_SIZE:-1GB}'''\n  electric:\n    availability:\n      exit_on_end: true\n    command: '''sh'' ''-c'' ''set -eu; lost=$$(psql \"postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-truco}\" -XAt -v ON_ERROR_STOP=1 -c \"SELECT 1 FROM pg_replication_slots WHERE slot_name = ''\\''''electric_slot_default''\\'''' AND wal_status = ''\\''''lost''\\'''';\"); if [ \"$$lost\" = \"1\" ]; then echo ''\\''''electric: slot electric_slot_default was lost; dropping it and clearing shape storage to rebuild''\\'''' >&2; psql \"postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-truco}\" -X -v ON_ERROR_STOP=1 -c \"SELECT pg_drop_replication_slot(''\\''''electric_slot_default''\\'''');\"; rm -rf \"${PGDATA:-/var/lib/pgsql/data}/electric\"; fi; exec env \"DATABASE_URL=postgresql://electric:${ELECTRIC_PASSWORD:-dev-electric-password}@127.0.0.1:5432/${POSTGRES_DB:-truco}?sslmode=disable\" \"ELECTRIC_SECRET=${ELECTRIC_SECRET:-dev-electric-secret}\" ELECTRIC_MANUAL_TABLE_PUBLISHING=true ELECTRIC_PORT=3002 \"ELECTRIC_STORAGE_DIR=${PGDATA:-/var/lib/pgsql/data}/electric\" LD_LIBRARY_PATH=/electric-libs ELIXIR_ERL_OPTIONS=+fnu /electric-app/bin/entrypoint start'''\n  ticker:\n    command: '''ticker-deno'' ''run'' ''--frozen'' ''--allow-net'' ''--allow-env'' ''main.ts'''\n    working_dir: /ticker-app\n    environment:\n      - CRUD_URL=http://crud:3000\n      - CALL_TIMEOUT_MS=35000\n      - SERVICE_JWT=${SERVICE_JWT:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJtZWNoYTpzdGFjayIsInJvbGUiOiJzZXJ2aWNlIiwic3ViIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIiwiZXhwIjoxOTg4MTUwNDAwfQ.K4ZX9EDs-BwPIh3r_ZOKmO9XfrQrEx18rwlw3siXcxs}\n      - DENO_DIR=/ticker-deno-dir\n      - PORT=9998\n      - WAKE_URLS=\n    depends_on:\n      crud:\n        condition: process_healthy\n    readiness_probe:\n      exec:\n        command: portcheck --port 9998\n      period_seconds: 1\n      timeout_seconds: 5\n      failure_threshold: 120\n    availability:\n      restart: on_failure\n      exit_on_end: true\n  clock:\n    command: '''/usr/local/bin/appliance-clock.sh'''\n    environment:\n      - SERVICE_JWT=${SERVICE_JWT:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJtZWNoYTpzdGFjayIsInJvbGUiOiJzZXJ2aWNlIiwic3ViIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIiwiZXhwIjoxOTg4MTUwNDAwfQ.K4ZX9EDs-BwPIh3r_ZOKmO9XfrQrEx18rwlw3siXcxs}\n    depends_on:\n      ticker:\n        condition: process_healthy\n    availability:\n      restart: on_failure\n      exit_on_end: true\n  timer-check:\n    command: '''psql'' ''-X'' ''--set=ON_ERROR_STOP=1'' ''--single-transaction'' ''--file=/timer-check.sql'''\n  raster:\n    availability:\n      exit_on_end: true\n  conversation:\n    availability:\n      exit_on_end: true\nAPPLIANCE",
+          "COPY <<'APPLIANCE' /.bayt/process-compose.appliance.yaml\nversion: \"0.5\"\nprocesses:\n  database:\n    command: '''docker-entrypoint.sh'' ''postgres'' ''-c'' ''session_preload_libraries=pg_ivm'' ''-c'' ''wal_level=logical'' ''-c'' ''max_replication_slots=128'' ''-c'' ''max_wal_senders=128'' ''-c'' ''max_slot_wal_keep_size=1GB'' ''-c'' ''fsync=off'' ''-c'' ''synchronous_commit=off'' ''-c'' ''full_page_writes=off'' ''-c'' ''shared_buffers=32MB'' ''-c'' ''max_connections=200'' ''-c'' ''fsync=on'' ''-c'' ''synchronous_commit=on'' ''-c'' ''full_page_writes=on'' ''-c'' ''shared_buffers=512MB'' ''-c'' ''max_slot_wal_keep_size=${PG_MAX_SLOT_WAL_KEEP_SIZE:-1GB}'''\n  electric:\n    availability:\n      exit_on_end: true\n    command: '''sh'' ''-c'' ''set -eu; lost=$$(psql \"postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-truco}\" -XAt -v ON_ERROR_STOP=1 -c \"SELECT 1 FROM pg_replication_slots WHERE slot_name = ''\\''''electric_slot_default''\\'''' AND wal_status = ''\\''''lost''\\'''';\"); if [ \"$$lost\" = \"1\" ]; then echo ''\\''''electric: slot electric_slot_default was lost; dropping it and clearing shape storage to rebuild''\\'''' >&2; psql \"postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-truco}\" -X -v ON_ERROR_STOP=1 -c \"SELECT pg_drop_replication_slot(''\\''''electric_slot_default''\\'''');\"; rm -rf \"${PGDATA:-/var/lib/pgsql/data}/electric\"; fi; exec env \"DATABASE_URL=postgresql://electric:${ELECTRIC_PASSWORD:-dev-electric-password}@127.0.0.1:5432/${POSTGRES_DB:-truco}?sslmode=disable\" \"ELECTRIC_SECRET=${ELECTRIC_SECRET:-dev-electric-secret}\" ELECTRIC_MANUAL_TABLE_PUBLISHING=true ELECTRIC_PORT=3002 \"ELECTRIC_STORAGE_DIR=${PGDATA:-/var/lib/pgsql/data}/electric\" LD_LIBRARY_PATH=/electric-libs ELIXIR_ERL_OPTIONS=+fnu /electric-app/bin/entrypoint start'''\n  ticker:\n    command: '''ticker-deno'' ''run'' ''--frozen'' ''--allow-net'' ''--allow-env'' ''main.ts'''\n    working_dir: /ticker-app\n    environment:\n      - CRUD_URL=http://crud:3000\n      - CALL_TIMEOUT_MS=35000\n      - SERVICE_JWT=${SERVICE_JWT:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJtZWNoYTpzdGFjayIsInJvbGUiOiJzZXJ2aWNlIiwic3ViIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIiwiZXhwIjoxOTg4MTUwNDAwfQ.K4ZX9EDs-BwPIh3r_ZOKmO9XfrQrEx18rwlw3siXcxs}\n      - DENO_DIR=/ticker-deno-dir\n      - PORT=9998\n      - WAKE_URLS=\n    depends_on:\n      crud:\n        condition: process_healthy\n    readiness_probe:\n      exec:\n        command: portcheck --port 9998\n      period_seconds: 1\n      timeout_seconds: 5\n      failure_threshold: 120\n    availability:\n      restart: on_failure\n      exit_on_end: true\n  clock:\n    command: '''/usr/local/bin/appliance-clock.sh'''\n    environment:\n      - SERVICE_JWT=${SERVICE_JWT:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJtZWNoYTpzdGFjayIsInJvbGUiOiJzZXJ2aWNlIiwic3ViIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIiwiZXhwIjoxOTg4MTUwNDAwfQ.K4ZX9EDs-BwPIh3r_ZOKmO9XfrQrEx18rwlw3siXcxs}\n    depends_on:\n      ticker:\n        condition: process_healthy\n    availability:\n      restart: on_failure\n      exit_on_end: true\n  timer-check:\n    command: '''psql'' ''-X'' ''--set=ON_ERROR_STOP=1'' ''--single-transaction'' ''--file=/timer-check.sql'''\n  raster:\n    availability:\n      exit_on_end: true\n  conversation:\n    availability:\n      exit_on_end: true\n  whatsapp:\n    availability:\n      exit_on_end: true\nAPPLIANCE",
           "RUN printf '%s\\n' '#!/bin/sh' 'set -e' 'while sleep \"${POKE_INTERVAL_SECONDS:-60}\"; do' '  curl -fsS -X POST -H \"Authorization: Bearer ${SERVICE_JWT}\" \"http://ticker:9998/poke?caller=appliance\" >/dev/null || { echo \"clock: the ticker refused its poke\" >&2; exit 1; }' 'done' > /usr/local/bin/appliance-clock.sh && chmod 755 /usr/local/bin/appliance-clock.sh",
           "ENV PATH=/usr/lib/postgresql/18/bin:/usr/local/bin:$PATH",
           "ENV PGDATA=/var/lib/pgsql/data",
@@ -2464,7 +2464,7 @@
           "name": "launch",
           "priority": 0,
           "shell": "nu",
-          "do": "if (($env.SAYT_TASK_VERB? | default \"\") != \"launch\") or (($env.SAYT_PLATFORM? | default \"\") != \"host\") { exit 0 }\ndef dump-logs [work: string] {\n  for f in [\"proc.log\" \"pc.log\"] {\n    let p = ($work | path join $f)\n    if ($p | path exists) {\n      open --raw $p | lines | where (not ($it | str contains \"http.log.access\")) | last 120 | str join (char nl) | print -e $in\n    }\n  }\n}\ndef cleanup-work [w: string] {\n  if ($w | is-empty) or (not ($w | path exists)) { return }\n  let w_fwd = ($w | str replace -a (char -u 5c) \"/\")\n  for pf in (glob $\"($w_fwd)/pg-*/postmaster.pid\") {\n    try { ^mise x -- pg_ctl -D ($pf | path dirname) -m immediate -w stop | ignore } catch { }\n  }\n  try {\n    ps -l | where ((($it.command? | default \"\") | str contains $w) or (($it.command? | default \"\") | str contains $w_fwd)) and ($it.pid != $nu.pid) and ($it.name =~ '(?i)(postgres|caddy|postgrest|deno|daprd|conduit|redis-server|rclone|imgproxy|redpanda-connect|mailpit|hydra)') | each {|p| try { kill -f $p.pid } catch { } } | ignore\n  } catch { }\n  try { rm -rf $w } catch { }\n}\nload-env { MISE_ENV: \"host\" }\nlet pc_bin = (^mise which process-compose | str trim)\nlet arguments = (if (($env.SAYT_TASK_ARGS? | default \"\") != \"\") { $env.SAYT_TASK_ARGS | from json } else { [] })\nif (\"--watch\" in $arguments) or (\"-w\" in $arguments) { error make {msg: \"Native watch is disabled; use sayt launch --watch for Docker\"} }\nlet os = (match $nu.os-info.name { \"macos\" => \"macos\", \"windows\" => \"windows\", _ => \"linux\" })\nlet h = (pwd | hash sha256)\nlet sock = ($nu.temp-dir | path join $\"bayt-launch-($h | str substring 0..12).sock\")\nlet def_port = (28000 + (($h | str substring 0..6 | into int -r 16) mod 9000) | into string)\nlet state_file = ($nu.temp-dir | path join $\"bayt-launch-($h | str substring 0..12).work\")\nmut prev_work = \"\"\nmut prev_port = $def_port\nif ($state_file | path exists) {\n  let raw_st = (open --raw $state_file | str trim)\n  if ($raw_st | str starts-with \"{\") {\n    let parsed = ($raw_st | from json)\n    $prev_work = ($parsed.work? | default \"\")\n    $prev_port = ($parsed.port? | default $def_port)\n  } else {\n    $prev_work = $raw_st\n  }\n}\nif $os == \"windows\" or ($sock | path exists) {\n  let prev_conn = (if $os == \"windows\" { [\"-p\" $prev_port] } else { [\"-U\" \"-u\" $sock] })\n  try { ^$pc_bin ...$prev_conn down } catch { }\n  if ($sock | path exists) { rm -f $sock }\n}\nif ($prev_work | is-not-empty) {\n  cleanup-work $prev_work\n}\nif ($state_file | path exists) { rm -f $state_file }\nlet work = ($nu.temp-dir | path join $\"bayt-lw-(random chars -l 8)\")\nlet work_fwd = ($work | str replace -a (char -u 5c) \"/\")\nlet wbin = ($work | path join \"bin\")\nmkdir $wbin\nif $os == \"windows\" {\n  ([\"@echo off\" \"exit /b 0\" \"\"] | str join (char crlf)) | save -f ($wbin | path join \"task.cmd\")\n} else {\n  ([\"#!/bin/sh\" \"exit 0\" \"\"] | str join (char nl)) | save -f ($wbin | path join \"task\")\n  ^chmod +x ($wbin | path join \"task\")\n}\nlet subs = (if (\"shell/shell.json\" | path exists) { open shell/shell.json | get -o units | default {} | values | get -o subdomain | where ($it != null and $it != \"\") | uniq | each {|s| [$\"($s).localhost\" $\"($s).caddy\"] } | flatten } else { [] })\nlet dns_hosts = ([\"localhost\" \"caddy\"] | append $subs)\nlet san = (if (\".certs/localhost.pem\" | path exists) { try { ^openssl x509 -in .certs/localhost.pem -noout -ext subjectAltName } catch { \"\" } } else { \"\" })\nif (not (\".certs/localhost.pem\" | path exists)) or (not (\".certs/localhost-key.pem\" | path exists)) or ($dns_hosts | any {|h| not ($san | str contains $\"DNS:($h)\") }) {\n  mkdir .certs\n  with-env { CAROOT: (\".certs\" | path expand) } {\n    ^mise x -- mkcert -cert-file .certs/localhost.pem -key-file .certs/localhost-key.pem ...$dns_hosts 127.0.0.1 ::1\n  }\n}\nlet caroot_ca = ((^mise x -- mkcert -CAROOT | str trim) | path join \"rootCA.pem\")\nlet cert_p = ($work | path join \"ca.pem\")\n([\".certs/localhost.pem\" \".certs/rootCA.pem\" $caroot_ca] | where ($it | path exists) | each {|p| open --raw $p } | str join (char nl)) | save -f $cert_p\nlet served_dir = ($work | path join \"served\")\nif (\".bayt/bayt.served.json\" | path exists) {\n  let omnishell = (if (($env.OMNISHELL_DIR? | default \"\") != \"\") { $env.OMNISHELL_DIR } else { (^mise where github:bonisoft3/omnishell | str trim) })\n  let tree_dir = ($served_dir | path join \"tree\")\n  let caddy_dir = ($served_dir | path join \"caddy\")\n  let srv_dir = ($served_dir | path join \"srv\")\n  let omni_dir = ($served_dir | path join \"omnishell\")\n  let scripts_out = ($caddy_dir | path join \"release-scripts\")\n  mkdir $tree_dir $caddy_dir $srv_dir\n  let ep = (open .bayt/bayt.served.json | get dockerfile.epilogue.0)\n  $ep | parse -r 'install -D -m 644 \\x27(?<src>[^\\x27]+)\\x27 \\x27(?<dst>[^\\x27]+)\\x27' | each {|p|\n    let s = (if ($p.src | str starts-with \"/omnishell/\") { ($omnishell | path join ($p.src | str replace \"/omnishell/\" \"\")) } else { ($p.src | str replace \"/app/\" \"\") })\n    let d = ($tree_dir | path join ($p.dst | str replace \"/served/\" \"\"))\n    mkdir ($d | path dirname)\n    cp -f $s $d\n  } | ignore\n  for d in ($ep | parse -r 'grep -rqE \\x27\\[\\[:space:\\]\\](?<k>[^=]+)=\\x22(?<v>[^\\x22]*)\\x22\\x27 \\x27[^\\x27]+\\x27 --include=\\x27\\*\\.html\\x27 \\|\\| \\{ echo \\x27(?<msg>[^\\x27]+)\\x27') {\n    mut matched = false\n    for f in (glob ($tree_dir | path join \"**/*.html\" | str replace -a (char -u 5c) \"/\")) {\n      let raw = (open --raw $f)\n      let pat = ('(\\s' + $d.k + '=)\\x22[^\\x22]*\\x22')\n      let rep = ('$1' + (char dquote) + $d.v + (char dquote))\n      let next = ($raw | str replace -a -r $pat $rep)\n      if $next != $raw { $next | save --raw -f $f }\n      if ($next =~ ('[\\s]' + $d.k + '=' + (char dquote) + $d.v + (char dquote))) { $matched = true }\n    }\n    if not $matched { error make { msg: $d.msg } }\n  }\n  let frames = ($ep | parse -r '--frames \\x27(?<f>[^\\x27]+)\\x27' | get f)\n  ^mise x -- deno run --config ($omnishell | path join \"server/deno.json\") $\"--allow-read=($tree_dir)\" $\"--allow-write=($tree_dir),($scripts_out)\" ($omnishell | path join \"server/address.ts\") $tree_dir $scripts_out ...($frames | each {|f| [\"--frames\" $f] } | flatten)\n  glob ($tree_dir | path join \"*\" | str replace -a (char -u 5c) \"/\") | each {|item| cp -rf $item $srv_dir } | ignore\n  if (($tree_dir | path join \"omnishell\") | path exists) { cp -rf ($tree_dir | path join \"omnishell\") $omni_dir }\n  for rdir in [$srv_dir $omni_dir] {\n    if ($rdir | path exists) {\n      glob ($rdir | path join \"**/*\" | str replace -a (char -u 5c) \"/\") | where ($it | path type) == \"file\" and (not ($it | str ends-with \".etag\")) | each {|f|\n        let h = (open --raw $f | hash sha256)\n        ((char dquote) + $h + (char dquote)) | save --raw -f $\"($f).etag\"\n      } | ignore\n    }\n  }\n}\n$\"log_location: ($work_fwd)/proc.log\n\" | save -f ($work | path join \"pc-logs.yaml\")\nlet pvars = (open --raw .bayt/process-compose.yaml | lines | parse -r '(?<var>[A-Z0-9_]+_PORT):-(?<def>[0-9]+)' | where (($it.def | into int) >= 10000) and ($it.var != \"CADDY_TLS_HOST_PORT\") | get var | uniq | sort | append (if $os == \"windows\" { [\"_PC_PORT\"] } else { [] }))\nlet start_p = (20000 + (($h | str substring 0..6 | into int -r 16) mod 7000))\nlet alloc = (^mise x -- deno eval --no-config 'const vars = JSON.parse(Deno.args[0]); let p = Number(Deno.args[1]); const out = {}; for (const k of vars) { while (true) { try { const l = Deno.listen({ hostname: \"127.0.0.1\", port: p }); l.close(); break; } catch { p++; } } out[k] = String(p++); } console.log(JSON.stringify(out));' ($pvars | to json -r) ($start_p | into string) | from json)\nlet port = ($alloc._PC_PORT? | default $def_port)\nlet pc_conn = (if $os == \"windows\" { [\"-p\" $port] } else { [\"-U\" \"-u\" $sock] })\n({ work: $work, port: $port } | to json -r) | save -f $state_file\nlet path_key = (if (\"PATH\" in $env) { \"PATH\" } else { \"Path\" })\nlet bins = [$wbin ((^mise where github:bonisoft3/bayt | str trim) | path join \"bin\")]\nlet raw_p = ($env | get -o $path_key | default [])\nlet cur_p = (if (($raw_p | describe) == \"string\") { $raw_p | split row (char esep) } else { $raw_p })\nlet val_p = (if $os == \"windows\" { ($bins | append $cur_p) | str join (char esep) } else { $bins | append $cur_p })\nlet pc_env = (($alloc | reject -o _PC_PORT) | merge {\n  MISE_ENV: \"host\"\n  BAYT_LOCAL_WORK_DIR: $work\n  BAYT_LOCAL_SERVED_DIR: $served_dir\n  BAYT_LOCAL_MOCK_AI: ($env.BAYT_LOCAL_MOCK_AI? | default \"1\")\n  SAYT_PLATFORM: \"host\"\n  PC_DISABLE_TUI: \"true\"\n  DENO_NO_PROMPT: \"1\"\n  DENO_CERT: $cert_p\n} | insert $path_key $val_p)\ntry {\n  with-env $pc_env {\n    ^$pc_bin ...$pc_conn -D -L ($work | path join \"pc.log\") -f .bayt/process-compose.yaml -f ($work | path join \"pc-logs.yaml\") up launch\n  }\n} catch {|e|\n  dump-logs $work\n  cleanup-work $work\n  rm -f $sock $state_file\n  error make {msg: ($e.msg? | default ($e | to text))}\n}\nmut ready = false\nfor _ in 1..600 {\n  sleep 500ms\n  if $os != \"windows\" and not ($sock | path exists) { continue }\n  let res = (do { ^$pc_bin ...$pc_conn process get launch -o json } | complete)\n  if $res.exit_code != 0 { continue }\n  let proc = (try { $res.stdout | from json | get -o 0 } catch { null })\n  if $proc == null { continue }\n  let st = ($proc.status? | default \"\")\n  let rdy = ($proc.is_ready? | default \"\")\n  if $st == \"Running\" and $rdy == \"Ready\" {\n    $ready = true\n    break\n  }\n  if $st in [\"Skipped\" \"Error\" \"Completed\" \"Disabled\"] { break }\n}\nif not $ready {\n  dump-logs $work\n  do { ^$pc_bin ...$pc_conn down } | complete\n  cleanup-work $work\n  rm -f $sock $state_file\n  error make {msg: \"launch@host failed to become ready\"}\n}\nif ($env.SAYT_LAUNCH_ONCE? | default \"\") == \"1\" {\n  do { ^$pc_bin ...$pc_conn down } | complete\n  cleanup-work $work\n  rm -f $sock $state_file\n}",
+          "do": "if (($env.SAYT_TASK_VERB? | default \"\") != \"launch\") or (($env.SAYT_PLATFORM? | default \"\") != \"host\") { exit 0 }\ndef dump-logs [work: string] {\n  let pc = ($work | path join \"pc.log\")\n  if ($pc | path exists) { open --raw $pc | lines | last 60 | str join (char nl) | print -e $in }\n  let p = ($work | path join \"proc.log\")\n  if ($p | path exists) {\n    let rows = (open --raw $p | lines | where (not ($it | str contains \"http.log.access\")) | each {|l| try { $l | from json } catch { {process: \"\", message: $l} } })\n    for name in ($rows | get -o process | compact | uniq) {\n      print -e $\"--- ($name)\"\n      $rows | where process? == $name | get -o message | compact | last 40 | str join (char nl) | print -e $in\n    }\n  }\n}\ndef cleanup-work [w: string] {\n  if ($w | is-empty) or (not ($w | path exists)) { return }\n  let w_fwd = ($w | str replace -a (char -u 5c) \"/\")\n  for pf in (glob $\"($w_fwd)/pg-*/postmaster.pid\") {\n    try { ^mise x -- pg_ctl -D ($pf | path dirname) -m immediate -w stop | ignore } catch { }\n  }\n  try {\n    ps -l | where ((($it.command? | default \"\") | str contains $w) or (($it.command? | default \"\") | str contains $w_fwd)) and ($it.pid != $nu.pid) and ($it.name =~ '(?i)(postgres|caddy|postgrest|deno|daprd|conduit|redis-server|rclone|imgproxy|redpanda-connect|mailpit|hydra)') | each {|p| try { kill -f $p.pid } catch { } } | ignore\n  } catch { }\n  try { rm -rf $w } catch { }\n}\nload-env { MISE_ENV: \"host\" }\nlet pc_bin = (^mise which process-compose | str trim)\nlet arguments = (if (($env.SAYT_TASK_ARGS? | default \"\") != \"\") { $env.SAYT_TASK_ARGS | from json } else { [] })\nif (\"--watch\" in $arguments) or (\"-w\" in $arguments) { error make {msg: \"Native watch is disabled; use sayt launch --watch for Docker\"} }\nlet os = (match $nu.os-info.name { \"macos\" => \"macos\", \"windows\" => \"windows\", _ => \"linux\" })\nlet h = (pwd | hash sha256)\nlet sock = ($nu.temp-dir | path join $\"bayt-launch-($h | str substring 0..12).sock\")\nlet def_port = (28000 + (($h | str substring 0..6 | into int -r 16) mod 9000) | into string)\nlet state_file = ($nu.temp-dir | path join $\"bayt-launch-($h | str substring 0..12).work\")\nmut prev_work = \"\"\nmut prev_port = $def_port\nif ($state_file | path exists) {\n  let raw_st = (open --raw $state_file | str trim)\n  if ($raw_st | str starts-with \"{\") {\n    let parsed = ($raw_st | from json)\n    $prev_work = ($parsed.work? | default \"\")\n    $prev_port = ($parsed.port? | default $def_port)\n  } else {\n    $prev_work = $raw_st\n  }\n}\nif $os == \"windows\" or ($sock | path exists) {\n  let prev_conn = (if $os == \"windows\" { [\"-p\" $prev_port] } else { [\"-U\" \"-u\" $sock] })\n  try { ^$pc_bin ...$prev_conn down } catch { }\n  if ($sock | path exists) { rm -f $sock }\n}\nif ($prev_work | is-not-empty) {\n  cleanup-work $prev_work\n}\nif ($state_file | path exists) { rm -f $state_file }\nlet work = ($nu.temp-dir | path join $\"bayt-lw-(random chars -l 8)\")\nlet work_fwd = ($work | str replace -a (char -u 5c) \"/\")\nlet wbin = ($work | path join \"bin\")\nmkdir $wbin\nif $os == \"windows\" {\n  ([\"@echo off\" \"exit /b 0\" \"\"] | str join (char crlf)) | save -f ($wbin | path join \"task.cmd\")\n} else {\n  ([\"#!/bin/sh\" \"exit 0\" \"\"] | str join (char nl)) | save -f ($wbin | path join \"task\")\n  ^chmod +x ($wbin | path join \"task\")\n}\nlet subs = (if (\"shell/shell.json\" | path exists) { open shell/shell.json | get -o units | default {} | values | get -o subdomain | where ($it != null and $it != \"\") | uniq | each {|s| [$\"($s).localhost\" $\"($s).caddy\"] } | flatten } else { [] })\nlet dns_hosts = ([\"localhost\" \"caddy\"] | append $subs)\nlet san = (if (\".certs/localhost.pem\" | path exists) { try { ^openssl x509 -in .certs/localhost.pem -noout -ext subjectAltName } catch { \"\" } } else { \"\" })\nif (not (\".certs/localhost.pem\" | path exists)) or (not (\".certs/localhost-key.pem\" | path exists)) or ($dns_hosts | any {|h| not ($san | str contains $\"DNS:($h)\") }) {\n  mkdir .certs\n  with-env { CAROOT: (\".certs\" | path expand) } {\n    ^mise x -- mkcert -cert-file .certs/localhost.pem -key-file .certs/localhost-key.pem ...$dns_hosts 127.0.0.1 ::1\n  }\n}\nlet caroot_ca = ((^mise x -- mkcert -CAROOT | str trim) | path join \"rootCA.pem\")\nlet cert_p = ($work | path join \"ca.pem\")\n([\".certs/localhost.pem\" \".certs/rootCA.pem\" $caroot_ca] | where ($it | path exists) | each {|p| open --raw $p } | str join (char nl)) | save -f $cert_p\nlet served_dir = ($work | path join \"served\")\nif (\".bayt/bayt.served.json\" | path exists) {\n  let omnishell = (if (($env.OMNISHELL_DIR? | default \"\") != \"\") { $env.OMNISHELL_DIR } else { (^mise where github:bonisoft3/omnishell | str trim) })\n  let tree_dir = ($served_dir | path join \"tree\")\n  let caddy_dir = ($served_dir | path join \"caddy\")\n  let srv_dir = ($served_dir | path join \"srv\")\n  let omni_dir = ($served_dir | path join \"omnishell\")\n  let scripts_out = ($caddy_dir | path join \"release-scripts\")\n  mkdir $tree_dir $caddy_dir $srv_dir\n  let ep = (open .bayt/bayt.served.json | get dockerfile.epilogue.0)\n  $ep | parse -r 'install -D -m 644 \\x27(?<src>[^\\x27]+)\\x27 \\x27(?<dst>[^\\x27]+)\\x27' | each {|p|\n    let s = (if ($p.src | str starts-with \"/omnishell/\") { ($omnishell | path join ($p.src | str replace \"/omnishell/\" \"\")) } else { ($p.src | str replace \"/app/\" \"\") })\n    let d = ($tree_dir | path join ($p.dst | str replace \"/served/\" \"\"))\n    mkdir ($d | path dirname)\n    cp -f $s $d\n  } | ignore\n  for d in ($ep | parse -r 'grep -rqE \\x27\\[\\[:space:\\]\\](?<k>[^=]+)=\\x22(?<v>[^\\x22]*)\\x22\\x27 \\x27[^\\x27]+\\x27 --include=\\x27\\*\\.html\\x27 \\|\\| \\{ echo \\x27(?<msg>[^\\x27]+)\\x27') {\n    mut matched = false\n    for f in (glob ($tree_dir | path join \"**/*.html\" | str replace -a (char -u 5c) \"/\")) {\n      let raw = (open --raw $f)\n      let pat = ('(\\s' + $d.k + '=)\\x22[^\\x22]*\\x22')\n      let rep = ('$1' + (char dquote) + $d.v + (char dquote))\n      let next = ($raw | str replace -a -r $pat $rep)\n      if $next != $raw { $next | save --raw -f $f }\n      if ($next =~ ('[\\s]' + $d.k + '=' + (char dquote) + $d.v + (char dquote))) { $matched = true }\n    }\n    if not $matched { error make { msg: $d.msg } }\n  }\n  let frames = ($ep | parse -r '--frames \\x27(?<f>[^\\x27]+)\\x27' | get f)\n  ^mise x -- deno run --config ($omnishell | path join \"server/deno.json\") $\"--allow-read=($tree_dir)\" $\"--allow-write=($tree_dir),($scripts_out)\" ($omnishell | path join \"server/address.ts\") $tree_dir $scripts_out ...($frames | each {|f| [\"--frames\" $f] } | flatten)\n  glob ($tree_dir | path join \"*\" | str replace -a (char -u 5c) \"/\") | each {|item| cp -rf $item $srv_dir } | ignore\n  if (($tree_dir | path join \"omnishell\") | path exists) { cp -rf ($tree_dir | path join \"omnishell\") $omni_dir }\n  for rdir in [$srv_dir $omni_dir] {\n    if ($rdir | path exists) {\n      glob ($rdir | path join \"**/*\" | str replace -a (char -u 5c) \"/\") | where ($it | path type) == \"file\" and (not ($it | str ends-with \".etag\")) | each {|f|\n        let h = (open --raw $f | hash sha256)\n        ((char dquote) + $h + (char dquote)) | save --raw -f $\"($f).etag\"\n      } | ignore\n    }\n  }\n}\n$\"log_location: ($work_fwd)/proc.log\n\" | save -f ($work | path join \"pc-logs.yaml\")\nlet pvars = (open --raw .bayt/process-compose.yaml | lines | parse -r '(?<var>[A-Z0-9_]+_PORT):-(?<def>[0-9]+)' | where (($it.def | into int) >= 10000) and ($it.var != \"CADDY_TLS_HOST_PORT\") | get var | uniq | sort | append (if $os == \"windows\" { [\"_PC_PORT\"] } else { [] }))\nlet start_p = (20000 + (($h | str substring 0..6 | into int -r 16) mod 7000))\nlet alloc = (^mise x -- deno eval --no-config 'const vars = JSON.parse(Deno.args[0]); let p = Number(Deno.args[1]); const out = {}; for (const k of vars) { while (true) { try { const l = Deno.listen({ hostname: \"127.0.0.1\", port: p }); l.close(); break; } catch { p++; } } out[k] = String(p++); } console.log(JSON.stringify(out));' ($pvars | to json -r) ($start_p | into string) | from json)\nlet port = ($alloc._PC_PORT? | default $def_port)\nlet pc_conn = (if $os == \"windows\" { [\"-p\" $port] } else { [\"-U\" \"-u\" $sock] })\n({ work: $work, port: $port } | to json -r) | save -f $state_file\nlet path_key = (if (\"PATH\" in $env) { \"PATH\" } else { \"Path\" })\nlet bins = [$wbin ((^mise where github:bonisoft3/bayt | str trim) | path join \"bin\")]\nlet raw_p = ($env | get -o $path_key | default [])\nlet cur_p = (if (($raw_p | describe) == \"string\") { $raw_p | split row (char esep) } else { $raw_p })\nlet val_p = (if $os == \"windows\" { ($bins | append $cur_p) | str join (char esep) } else { $bins | append $cur_p })\nlet pc_env = (($alloc | reject -o _PC_PORT) | merge {\n  MISE_ENV: \"host\"\n  BAYT_LOCAL_WORK_DIR: $work\n  BAYT_LOCAL_SERVED_DIR: $served_dir\n  BAYT_LOCAL_MOCK_AI: ($env.BAYT_LOCAL_MOCK_AI? | default \"1\")\n  SAYT_PLATFORM: \"host\"\n  PC_DISABLE_TUI: \"true\"\n  DENO_NO_PROMPT: \"1\"\n  DENO_CERT: $cert_p\n} | insert $path_key $val_p)\ntry {\n  with-env $pc_env {\n    ^$pc_bin ...$pc_conn -D -L ($work | path join \"pc.log\") -f .bayt/process-compose.yaml -f ($work | path join \"pc-logs.yaml\") up launch\n  }\n} catch {|e|\n  dump-logs $work\n  cleanup-work $work\n  rm -f $sock $state_file\n  error make {msg: ($e.msg? | default ($e | to text))}\n}\nmut ready = false\nmut listened = false\nfor _ in 1..600 {\n  sleep 500ms\n  if $os != \"windows\" {\n    if ($sock | path exists) {\n      $listened = true\n    } else if $listened or (ps -l | where (($it.command? | default \"\") | str contains $sock) | is-empty) {\n      break\n    } else {\n      continue\n    }\n  }\n  let res = (do { ^$pc_bin ...$pc_conn process get launch -o json } | complete)\n  if $res.exit_code != 0 { continue }\n  let proc = (try { $res.stdout | from json | get -o 0 } catch { null })\n  if $proc == null { continue }\n  let st = ($proc.status? | default \"\")\n  let rdy = ($proc.is_ready? | default \"\")\n  if $st == \"Running\" and $rdy == \"Ready\" {\n    $ready = true\n    break\n  }\n  if $st in [\"Skipped\" \"Error\" \"Completed\" \"Disabled\"] { break }\n}\nif not $ready {\n  dump-logs $work\n  do { ^$pc_bin ...$pc_conn down } | complete\n  cleanup-work $work\n  rm -f $sock $state_file\n  error make {msg: \"launch@host failed to become ready\"}\n}\nif ($env.SAYT_LAUNCH_ONCE? | default \"\") == \"1\" {\n  do { ^$pc_bin ...$pc_conn down } | complete\n  cleanup-work $work\n  rm -f $sock $state_file\n} else {\n  let door_defaults = (open --raw .bayt/process-compose.yaml | parse -r 'CADDY_TLS_HOST_PORT:-(?<p>[0-9]+)' | get p | uniq)\n  if ($door_defaults | length) != 1 { error make {msg: $\"launch@host: .bayt/process-compose.yaml gives CADDY_TLS_HOST_PORT ($door_defaults | length) defaults, not one\"} }\n  let door_set = ($env | get -o \"CADDY_TLS_HOST_PORT\" | default \"\")\n  let door_port = (if ($door_set | is-empty) { $door_defaults | first } else { $door_set })\n  let origin_set = ($env.ORIGIN? | default \"\")\n  let origin = (if ($origin_set | is-empty) { $\"https://localhost:($door_port)\" } else { $origin_set })\n  let sub_origins = (if ($origin_set | is-empty) { $subs | where ($it | str ends-with \".localhost\") | each {|s| $\"https://($s):($door_port)\" } } else { [] })\n  for o in ([$origin] | append $sub_origins) { print $\"launch@host: serving ($o)/\" }\n  let pc_cmd = $\"MISE_ENV=host mise x -- process-compose ($pc_conn | str join ' ')\"\n  print $\"launch@host: processes: ($pc_cmd) process list\"\n  print $\"launch@host: logs: ($pc_cmd) process logs <process> -n 100\"\n  print $\"launch@host: stop: ($pc_cmd) down\"\n}",
           "dockerfile": null,
           "srcs": {
             "globs": [],
@@ -2486,6 +2486,9 @@
             "condition": "service_healthy"
           },
           "truco-conversation": {
+            "condition": "service_healthy"
+          },
+          "truco-whatsapp": {
             "condition": "service_healthy"
           },
           "truco-caddy": {
@@ -2529,6 +2532,7 @@
         ":build:outs",
         ":raster:outs",
         ":conversation:outs",
+        ":whatsapp:outs",
         ":caddy:outs",
         ":database:outs",
         ":crud:outs",
@@ -2631,6 +2635,7 @@
         "after": {
           "raster": "healthy",
           "conversation": "healthy",
+          "whatsapp": "healthy",
           "caddy": "healthy",
           "database": "healthy",
           "crud": "healthy",
@@ -2645,7 +2650,7 @@
           "name": "launch",
           "shell": "nu",
           "dockerfile": null,
-          "do": "if (($env.SAYT_TASK_VERB? | default \"\") != \"launch\") or (($env.SAYT_PLATFORM? | default \"\") != \"host\") { exit 0 }\ndef dump-logs [work: string] {\n  for f in [\"proc.log\" \"pc.log\"] {\n    let p = ($work | path join $f)\n    if ($p | path exists) {\n      open --raw $p | lines | where (not ($it | str contains \"http.log.access\")) | last 120 | str join (char nl) | print -e $in\n    }\n  }\n}\ndef cleanup-work [w: string] {\n  if ($w | is-empty) or (not ($w | path exists)) { return }\n  let w_fwd = ($w | str replace -a (char -u 5c) \"/\")\n  for pf in (glob $\"($w_fwd)/pg-*/postmaster.pid\") {\n    try { ^mise x -- pg_ctl -D ($pf | path dirname) -m immediate -w stop | ignore } catch { }\n  }\n  try {\n    ps -l | where ((($it.command? | default \"\") | str contains $w) or (($it.command? | default \"\") | str contains $w_fwd)) and ($it.pid != $nu.pid) and ($it.name =~ '(?i)(postgres|caddy|postgrest|deno|daprd|conduit|redis-server|rclone|imgproxy|redpanda-connect|mailpit|hydra)') | each {|p| try { kill -f $p.pid } catch { } } | ignore\n  } catch { }\n  try { rm -rf $w } catch { }\n}\nload-env { MISE_ENV: \"host\" }\nlet pc_bin = (^mise which process-compose | str trim)\nlet arguments = (if (($env.SAYT_TASK_ARGS? | default \"\") != \"\") { $env.SAYT_TASK_ARGS | from json } else { [] })\nif (\"--watch\" in $arguments) or (\"-w\" in $arguments) { error make {msg: \"Native watch is disabled; use sayt launch --watch for Docker\"} }\nlet os = (match $nu.os-info.name { \"macos\" => \"macos\", \"windows\" => \"windows\", _ => \"linux\" })\nlet h = (pwd | hash sha256)\nlet sock = ($nu.temp-dir | path join $\"bayt-launch-($h | str substring 0..12).sock\")\nlet def_port = (28000 + (($h | str substring 0..6 | into int -r 16) mod 9000) | into string)\nlet state_file = ($nu.temp-dir | path join $\"bayt-launch-($h | str substring 0..12).work\")\nmut prev_work = \"\"\nmut prev_port = $def_port\nif ($state_file | path exists) {\n  let raw_st = (open --raw $state_file | str trim)\n  if ($raw_st | str starts-with \"{\") {\n    let parsed = ($raw_st | from json)\n    $prev_work = ($parsed.work? | default \"\")\n    $prev_port = ($parsed.port? | default $def_port)\n  } else {\n    $prev_work = $raw_st\n  }\n}\nif $os == \"windows\" or ($sock | path exists) {\n  let prev_conn = (if $os == \"windows\" { [\"-p\" $prev_port] } else { [\"-U\" \"-u\" $sock] })\n  try { ^$pc_bin ...$prev_conn down } catch { }\n  if ($sock | path exists) { rm -f $sock }\n}\nif ($prev_work | is-not-empty) {\n  cleanup-work $prev_work\n}\nif ($state_file | path exists) { rm -f $state_file }\nlet work = ($nu.temp-dir | path join $\"bayt-lw-(random chars -l 8)\")\nlet work_fwd = ($work | str replace -a (char -u 5c) \"/\")\nlet wbin = ($work | path join \"bin\")\nmkdir $wbin\nif $os == \"windows\" {\n  ([\"@echo off\" \"exit /b 0\" \"\"] | str join (char crlf)) | save -f ($wbin | path join \"task.cmd\")\n} else {\n  ([\"#!/bin/sh\" \"exit 0\" \"\"] | str join (char nl)) | save -f ($wbin | path join \"task\")\n  ^chmod +x ($wbin | path join \"task\")\n}\nlet subs = (if (\"shell/shell.json\" | path exists) { open shell/shell.json | get -o units | default {} | values | get -o subdomain | where ($it != null and $it != \"\") | uniq | each {|s| [$\"($s).localhost\" $\"($s).caddy\"] } | flatten } else { [] })\nlet dns_hosts = ([\"localhost\" \"caddy\"] | append $subs)\nlet san = (if (\".certs/localhost.pem\" | path exists) { try { ^openssl x509 -in .certs/localhost.pem -noout -ext subjectAltName } catch { \"\" } } else { \"\" })\nif (not (\".certs/localhost.pem\" | path exists)) or (not (\".certs/localhost-key.pem\" | path exists)) or ($dns_hosts | any {|h| not ($san | str contains $\"DNS:($h)\") }) {\n  mkdir .certs\n  with-env { CAROOT: (\".certs\" | path expand) } {\n    ^mise x -- mkcert -cert-file .certs/localhost.pem -key-file .certs/localhost-key.pem ...$dns_hosts 127.0.0.1 ::1\n  }\n}\nlet caroot_ca = ((^mise x -- mkcert -CAROOT | str trim) | path join \"rootCA.pem\")\nlet cert_p = ($work | path join \"ca.pem\")\n([\".certs/localhost.pem\" \".certs/rootCA.pem\" $caroot_ca] | where ($it | path exists) | each {|p| open --raw $p } | str join (char nl)) | save -f $cert_p\nlet served_dir = ($work | path join \"served\")\nif (\".bayt/bayt.served.json\" | path exists) {\n  let omnishell = (if (($env.OMNISHELL_DIR? | default \"\") != \"\") { $env.OMNISHELL_DIR } else { (^mise where github:bonisoft3/omnishell | str trim) })\n  let tree_dir = ($served_dir | path join \"tree\")\n  let caddy_dir = ($served_dir | path join \"caddy\")\n  let srv_dir = ($served_dir | path join \"srv\")\n  let omni_dir = ($served_dir | path join \"omnishell\")\n  let scripts_out = ($caddy_dir | path join \"release-scripts\")\n  mkdir $tree_dir $caddy_dir $srv_dir\n  let ep = (open .bayt/bayt.served.json | get dockerfile.epilogue.0)\n  $ep | parse -r 'install -D -m 644 \\x27(?<src>[^\\x27]+)\\x27 \\x27(?<dst>[^\\x27]+)\\x27' | each {|p|\n    let s = (if ($p.src | str starts-with \"/omnishell/\") { ($omnishell | path join ($p.src | str replace \"/omnishell/\" \"\")) } else { ($p.src | str replace \"/app/\" \"\") })\n    let d = ($tree_dir | path join ($p.dst | str replace \"/served/\" \"\"))\n    mkdir ($d | path dirname)\n    cp -f $s $d\n  } | ignore\n  for d in ($ep | parse -r 'grep -rqE \\x27\\[\\[:space:\\]\\](?<k>[^=]+)=\\x22(?<v>[^\\x22]*)\\x22\\x27 \\x27[^\\x27]+\\x27 --include=\\x27\\*\\.html\\x27 \\|\\| \\{ echo \\x27(?<msg>[^\\x27]+)\\x27') {\n    mut matched = false\n    for f in (glob ($tree_dir | path join \"**/*.html\" | str replace -a (char -u 5c) \"/\")) {\n      let raw = (open --raw $f)\n      let pat = ('(\\s' + $d.k + '=)\\x22[^\\x22]*\\x22')\n      let rep = ('$1' + (char dquote) + $d.v + (char dquote))\n      let next = ($raw | str replace -a -r $pat $rep)\n      if $next != $raw { $next | save --raw -f $f }\n      if ($next =~ ('[\\s]' + $d.k + '=' + (char dquote) + $d.v + (char dquote))) { $matched = true }\n    }\n    if not $matched { error make { msg: $d.msg } }\n  }\n  let frames = ($ep | parse -r '--frames \\x27(?<f>[^\\x27]+)\\x27' | get f)\n  ^mise x -- deno run --config ($omnishell | path join \"server/deno.json\") $\"--allow-read=($tree_dir)\" $\"--allow-write=($tree_dir),($scripts_out)\" ($omnishell | path join \"server/address.ts\") $tree_dir $scripts_out ...($frames | each {|f| [\"--frames\" $f] } | flatten)\n  glob ($tree_dir | path join \"*\" | str replace -a (char -u 5c) \"/\") | each {|item| cp -rf $item $srv_dir } | ignore\n  if (($tree_dir | path join \"omnishell\") | path exists) { cp -rf ($tree_dir | path join \"omnishell\") $omni_dir }\n  for rdir in [$srv_dir $omni_dir] {\n    if ($rdir | path exists) {\n      glob ($rdir | path join \"**/*\" | str replace -a (char -u 5c) \"/\") | where ($it | path type) == \"file\" and (not ($it | str ends-with \".etag\")) | each {|f|\n        let h = (open --raw $f | hash sha256)\n        ((char dquote) + $h + (char dquote)) | save --raw -f $\"($f).etag\"\n      } | ignore\n    }\n  }\n}\n$\"log_location: ($work_fwd)/proc.log\n\" | save -f ($work | path join \"pc-logs.yaml\")\nlet pvars = (open --raw .bayt/process-compose.yaml | lines | parse -r '(?<var>[A-Z0-9_]+_PORT):-(?<def>[0-9]+)' | where (($it.def | into int) >= 10000) and ($it.var != \"CADDY_TLS_HOST_PORT\") | get var | uniq | sort | append (if $os == \"windows\" { [\"_PC_PORT\"] } else { [] }))\nlet start_p = (20000 + (($h | str substring 0..6 | into int -r 16) mod 7000))\nlet alloc = (^mise x -- deno eval --no-config 'const vars = JSON.parse(Deno.args[0]); let p = Number(Deno.args[1]); const out = {}; for (const k of vars) { while (true) { try { const l = Deno.listen({ hostname: \"127.0.0.1\", port: p }); l.close(); break; } catch { p++; } } out[k] = String(p++); } console.log(JSON.stringify(out));' ($pvars | to json -r) ($start_p | into string) | from json)\nlet port = ($alloc._PC_PORT? | default $def_port)\nlet pc_conn = (if $os == \"windows\" { [\"-p\" $port] } else { [\"-U\" \"-u\" $sock] })\n({ work: $work, port: $port } | to json -r) | save -f $state_file\nlet path_key = (if (\"PATH\" in $env) { \"PATH\" } else { \"Path\" })\nlet bins = [$wbin ((^mise where github:bonisoft3/bayt | str trim) | path join \"bin\")]\nlet raw_p = ($env | get -o $path_key | default [])\nlet cur_p = (if (($raw_p | describe) == \"string\") { $raw_p | split row (char esep) } else { $raw_p })\nlet val_p = (if $os == \"windows\" { ($bins | append $cur_p) | str join (char esep) } else { $bins | append $cur_p })\nlet pc_env = (($alloc | reject -o _PC_PORT) | merge {\n  MISE_ENV: \"host\"\n  BAYT_LOCAL_WORK_DIR: $work\n  BAYT_LOCAL_SERVED_DIR: $served_dir\n  BAYT_LOCAL_MOCK_AI: ($env.BAYT_LOCAL_MOCK_AI? | default \"1\")\n  SAYT_PLATFORM: \"host\"\n  PC_DISABLE_TUI: \"true\"\n  DENO_NO_PROMPT: \"1\"\n  DENO_CERT: $cert_p\n} | insert $path_key $val_p)\ntry {\n  with-env $pc_env {\n    ^$pc_bin ...$pc_conn -D -L ($work | path join \"pc.log\") -f .bayt/process-compose.yaml -f ($work | path join \"pc-logs.yaml\") up launch\n  }\n} catch {|e|\n  dump-logs $work\n  cleanup-work $work\n  rm -f $sock $state_file\n  error make {msg: ($e.msg? | default ($e | to text))}\n}\nmut ready = false\nfor _ in 1..600 {\n  sleep 500ms\n  if $os != \"windows\" and not ($sock | path exists) { continue }\n  let res = (do { ^$pc_bin ...$pc_conn process get launch -o json } | complete)\n  if $res.exit_code != 0 { continue }\n  let proc = (try { $res.stdout | from json | get -o 0 } catch { null })\n  if $proc == null { continue }\n  let st = ($proc.status? | default \"\")\n  let rdy = ($proc.is_ready? | default \"\")\n  if $st == \"Running\" and $rdy == \"Ready\" {\n    $ready = true\n    break\n  }\n  if $st in [\"Skipped\" \"Error\" \"Completed\" \"Disabled\"] { break }\n}\nif not $ready {\n  dump-logs $work\n  do { ^$pc_bin ...$pc_conn down } | complete\n  cleanup-work $work\n  rm -f $sock $state_file\n  error make {msg: \"launch@host failed to become ready\"}\n}\nif ($env.SAYT_LAUNCH_ONCE? | default \"\") == \"1\" {\n  do { ^$pc_bin ...$pc_conn down } | complete\n  cleanup-work $work\n  rm -f $sock $state_file\n}",
+          "do": "if (($env.SAYT_TASK_VERB? | default \"\") != \"launch\") or (($env.SAYT_PLATFORM? | default \"\") != \"host\") { exit 0 }\ndef dump-logs [work: string] {\n  let pc = ($work | path join \"pc.log\")\n  if ($pc | path exists) { open --raw $pc | lines | last 60 | str join (char nl) | print -e $in }\n  let p = ($work | path join \"proc.log\")\n  if ($p | path exists) {\n    let rows = (open --raw $p | lines | where (not ($it | str contains \"http.log.access\")) | each {|l| try { $l | from json } catch { {process: \"\", message: $l} } })\n    for name in ($rows | get -o process | compact | uniq) {\n      print -e $\"--- ($name)\"\n      $rows | where process? == $name | get -o message | compact | last 40 | str join (char nl) | print -e $in\n    }\n  }\n}\ndef cleanup-work [w: string] {\n  if ($w | is-empty) or (not ($w | path exists)) { return }\n  let w_fwd = ($w | str replace -a (char -u 5c) \"/\")\n  for pf in (glob $\"($w_fwd)/pg-*/postmaster.pid\") {\n    try { ^mise x -- pg_ctl -D ($pf | path dirname) -m immediate -w stop | ignore } catch { }\n  }\n  try {\n    ps -l | where ((($it.command? | default \"\") | str contains $w) or (($it.command? | default \"\") | str contains $w_fwd)) and ($it.pid != $nu.pid) and ($it.name =~ '(?i)(postgres|caddy|postgrest|deno|daprd|conduit|redis-server|rclone|imgproxy|redpanda-connect|mailpit|hydra)') | each {|p| try { kill -f $p.pid } catch { } } | ignore\n  } catch { }\n  try { rm -rf $w } catch { }\n}\nload-env { MISE_ENV: \"host\" }\nlet pc_bin = (^mise which process-compose | str trim)\nlet arguments = (if (($env.SAYT_TASK_ARGS? | default \"\") != \"\") { $env.SAYT_TASK_ARGS | from json } else { [] })\nif (\"--watch\" in $arguments) or (\"-w\" in $arguments) { error make {msg: \"Native watch is disabled; use sayt launch --watch for Docker\"} }\nlet os = (match $nu.os-info.name { \"macos\" => \"macos\", \"windows\" => \"windows\", _ => \"linux\" })\nlet h = (pwd | hash sha256)\nlet sock = ($nu.temp-dir | path join $\"bayt-launch-($h | str substring 0..12).sock\")\nlet def_port = (28000 + (($h | str substring 0..6 | into int -r 16) mod 9000) | into string)\nlet state_file = ($nu.temp-dir | path join $\"bayt-launch-($h | str substring 0..12).work\")\nmut prev_work = \"\"\nmut prev_port = $def_port\nif ($state_file | path exists) {\n  let raw_st = (open --raw $state_file | str trim)\n  if ($raw_st | str starts-with \"{\") {\n    let parsed = ($raw_st | from json)\n    $prev_work = ($parsed.work? | default \"\")\n    $prev_port = ($parsed.port? | default $def_port)\n  } else {\n    $prev_work = $raw_st\n  }\n}\nif $os == \"windows\" or ($sock | path exists) {\n  let prev_conn = (if $os == \"windows\" { [\"-p\" $prev_port] } else { [\"-U\" \"-u\" $sock] })\n  try { ^$pc_bin ...$prev_conn down } catch { }\n  if ($sock | path exists) { rm -f $sock }\n}\nif ($prev_work | is-not-empty) {\n  cleanup-work $prev_work\n}\nif ($state_file | path exists) { rm -f $state_file }\nlet work = ($nu.temp-dir | path join $\"bayt-lw-(random chars -l 8)\")\nlet work_fwd = ($work | str replace -a (char -u 5c) \"/\")\nlet wbin = ($work | path join \"bin\")\nmkdir $wbin\nif $os == \"windows\" {\n  ([\"@echo off\" \"exit /b 0\" \"\"] | str join (char crlf)) | save -f ($wbin | path join \"task.cmd\")\n} else {\n  ([\"#!/bin/sh\" \"exit 0\" \"\"] | str join (char nl)) | save -f ($wbin | path join \"task\")\n  ^chmod +x ($wbin | path join \"task\")\n}\nlet subs = (if (\"shell/shell.json\" | path exists) { open shell/shell.json | get -o units | default {} | values | get -o subdomain | where ($it != null and $it != \"\") | uniq | each {|s| [$\"($s).localhost\" $\"($s).caddy\"] } | flatten } else { [] })\nlet dns_hosts = ([\"localhost\" \"caddy\"] | append $subs)\nlet san = (if (\".certs/localhost.pem\" | path exists) { try { ^openssl x509 -in .certs/localhost.pem -noout -ext subjectAltName } catch { \"\" } } else { \"\" })\nif (not (\".certs/localhost.pem\" | path exists)) or (not (\".certs/localhost-key.pem\" | path exists)) or ($dns_hosts | any {|h| not ($san | str contains $\"DNS:($h)\") }) {\n  mkdir .certs\n  with-env { CAROOT: (\".certs\" | path expand) } {\n    ^mise x -- mkcert -cert-file .certs/localhost.pem -key-file .certs/localhost-key.pem ...$dns_hosts 127.0.0.1 ::1\n  }\n}\nlet caroot_ca = ((^mise x -- mkcert -CAROOT | str trim) | path join \"rootCA.pem\")\nlet cert_p = ($work | path join \"ca.pem\")\n([\".certs/localhost.pem\" \".certs/rootCA.pem\" $caroot_ca] | where ($it | path exists) | each {|p| open --raw $p } | str join (char nl)) | save -f $cert_p\nlet served_dir = ($work | path join \"served\")\nif (\".bayt/bayt.served.json\" | path exists) {\n  let omnishell = (if (($env.OMNISHELL_DIR? | default \"\") != \"\") { $env.OMNISHELL_DIR } else { (^mise where github:bonisoft3/omnishell | str trim) })\n  let tree_dir = ($served_dir | path join \"tree\")\n  let caddy_dir = ($served_dir | path join \"caddy\")\n  let srv_dir = ($served_dir | path join \"srv\")\n  let omni_dir = ($served_dir | path join \"omnishell\")\n  let scripts_out = ($caddy_dir | path join \"release-scripts\")\n  mkdir $tree_dir $caddy_dir $srv_dir\n  let ep = (open .bayt/bayt.served.json | get dockerfile.epilogue.0)\n  $ep | parse -r 'install -D -m 644 \\x27(?<src>[^\\x27]+)\\x27 \\x27(?<dst>[^\\x27]+)\\x27' | each {|p|\n    let s = (if ($p.src | str starts-with \"/omnishell/\") { ($omnishell | path join ($p.src | str replace \"/omnishell/\" \"\")) } else { ($p.src | str replace \"/app/\" \"\") })\n    let d = ($tree_dir | path join ($p.dst | str replace \"/served/\" \"\"))\n    mkdir ($d | path dirname)\n    cp -f $s $d\n  } | ignore\n  for d in ($ep | parse -r 'grep -rqE \\x27\\[\\[:space:\\]\\](?<k>[^=]+)=\\x22(?<v>[^\\x22]*)\\x22\\x27 \\x27[^\\x27]+\\x27 --include=\\x27\\*\\.html\\x27 \\|\\| \\{ echo \\x27(?<msg>[^\\x27]+)\\x27') {\n    mut matched = false\n    for f in (glob ($tree_dir | path join \"**/*.html\" | str replace -a (char -u 5c) \"/\")) {\n      let raw = (open --raw $f)\n      let pat = ('(\\s' + $d.k + '=)\\x22[^\\x22]*\\x22')\n      let rep = ('$1' + (char dquote) + $d.v + (char dquote))\n      let next = ($raw | str replace -a -r $pat $rep)\n      if $next != $raw { $next | save --raw -f $f }\n      if ($next =~ ('[\\s]' + $d.k + '=' + (char dquote) + $d.v + (char dquote))) { $matched = true }\n    }\n    if not $matched { error make { msg: $d.msg } }\n  }\n  let frames = ($ep | parse -r '--frames \\x27(?<f>[^\\x27]+)\\x27' | get f)\n  ^mise x -- deno run --config ($omnishell | path join \"server/deno.json\") $\"--allow-read=($tree_dir)\" $\"--allow-write=($tree_dir),($scripts_out)\" ($omnishell | path join \"server/address.ts\") $tree_dir $scripts_out ...($frames | each {|f| [\"--frames\" $f] } | flatten)\n  glob ($tree_dir | path join \"*\" | str replace -a (char -u 5c) \"/\") | each {|item| cp -rf $item $srv_dir } | ignore\n  if (($tree_dir | path join \"omnishell\") | path exists) { cp -rf ($tree_dir | path join \"omnishell\") $omni_dir }\n  for rdir in [$srv_dir $omni_dir] {\n    if ($rdir | path exists) {\n      glob ($rdir | path join \"**/*\" | str replace -a (char -u 5c) \"/\") | where ($it | path type) == \"file\" and (not ($it | str ends-with \".etag\")) | each {|f|\n        let h = (open --raw $f | hash sha256)\n        ((char dquote) + $h + (char dquote)) | save --raw -f $\"($f).etag\"\n      } | ignore\n    }\n  }\n}\n$\"log_location: ($work_fwd)/proc.log\n\" | save -f ($work | path join \"pc-logs.yaml\")\nlet pvars = (open --raw .bayt/process-compose.yaml | lines | parse -r '(?<var>[A-Z0-9_]+_PORT):-(?<def>[0-9]+)' | where (($it.def | into int) >= 10000) and ($it.var != \"CADDY_TLS_HOST_PORT\") | get var | uniq | sort | append (if $os == \"windows\" { [\"_PC_PORT\"] } else { [] }))\nlet start_p = (20000 + (($h | str substring 0..6 | into int -r 16) mod 7000))\nlet alloc = (^mise x -- deno eval --no-config 'const vars = JSON.parse(Deno.args[0]); let p = Number(Deno.args[1]); const out = {}; for (const k of vars) { while (true) { try { const l = Deno.listen({ hostname: \"127.0.0.1\", port: p }); l.close(); break; } catch { p++; } } out[k] = String(p++); } console.log(JSON.stringify(out));' ($pvars | to json -r) ($start_p | into string) | from json)\nlet port = ($alloc._PC_PORT? | default $def_port)\nlet pc_conn = (if $os == \"windows\" { [\"-p\" $port] } else { [\"-U\" \"-u\" $sock] })\n({ work: $work, port: $port } | to json -r) | save -f $state_file\nlet path_key = (if (\"PATH\" in $env) { \"PATH\" } else { \"Path\" })\nlet bins = [$wbin ((^mise where github:bonisoft3/bayt | str trim) | path join \"bin\")]\nlet raw_p = ($env | get -o $path_key | default [])\nlet cur_p = (if (($raw_p | describe) == \"string\") { $raw_p | split row (char esep) } else { $raw_p })\nlet val_p = (if $os == \"windows\" { ($bins | append $cur_p) | str join (char esep) } else { $bins | append $cur_p })\nlet pc_env = (($alloc | reject -o _PC_PORT) | merge {\n  MISE_ENV: \"host\"\n  BAYT_LOCAL_WORK_DIR: $work\n  BAYT_LOCAL_SERVED_DIR: $served_dir\n  BAYT_LOCAL_MOCK_AI: ($env.BAYT_LOCAL_MOCK_AI? | default \"1\")\n  SAYT_PLATFORM: \"host\"\n  PC_DISABLE_TUI: \"true\"\n  DENO_NO_PROMPT: \"1\"\n  DENO_CERT: $cert_p\n} | insert $path_key $val_p)\ntry {\n  with-env $pc_env {\n    ^$pc_bin ...$pc_conn -D -L ($work | path join \"pc.log\") -f .bayt/process-compose.yaml -f ($work | path join \"pc-logs.yaml\") up launch\n  }\n} catch {|e|\n  dump-logs $work\n  cleanup-work $work\n  rm -f $sock $state_file\n  error make {msg: ($e.msg? | default ($e | to text))}\n}\nmut ready = false\nmut listened = false\nfor _ in 1..600 {\n  sleep 500ms\n  if $os != \"windows\" {\n    if ($sock | path exists) {\n      $listened = true\n    } else if $listened or (ps -l | where (($it.command? | default \"\") | str contains $sock) | is-empty) {\n      break\n    } else {\n      continue\n    }\n  }\n  let res = (do { ^$pc_bin ...$pc_conn process get launch -o json } | complete)\n  if $res.exit_code != 0 { continue }\n  let proc = (try { $res.stdout | from json | get -o 0 } catch { null })\n  if $proc == null { continue }\n  let st = ($proc.status? | default \"\")\n  let rdy = ($proc.is_ready? | default \"\")\n  if $st == \"Running\" and $rdy == \"Ready\" {\n    $ready = true\n    break\n  }\n  if $st in [\"Skipped\" \"Error\" \"Completed\" \"Disabled\"] { break }\n}\nif not $ready {\n  dump-logs $work\n  do { ^$pc_bin ...$pc_conn down } | complete\n  cleanup-work $work\n  rm -f $sock $state_file\n  error make {msg: \"launch@host failed to become ready\"}\n}\nif ($env.SAYT_LAUNCH_ONCE? | default \"\") == \"1\" {\n  do { ^$pc_bin ...$pc_conn down } | complete\n  cleanup-work $work\n  rm -f $sock $state_file\n} else {\n  let door_defaults = (open --raw .bayt/process-compose.yaml | parse -r 'CADDY_TLS_HOST_PORT:-(?<p>[0-9]+)' | get p | uniq)\n  if ($door_defaults | length) != 1 { error make {msg: $\"launch@host: .bayt/process-compose.yaml gives CADDY_TLS_HOST_PORT ($door_defaults | length) defaults, not one\"} }\n  let door_set = ($env | get -o \"CADDY_TLS_HOST_PORT\" | default \"\")\n  let door_port = (if ($door_set | is-empty) { $door_defaults | first } else { $door_set })\n  let origin_set = ($env.ORIGIN? | default \"\")\n  let origin = (if ($origin_set | is-empty) { $\"https://localhost:($door_port)\" } else { $origin_set })\n  let sub_origins = (if ($origin_set | is-empty) { $subs | where ($it | str ends-with \".localhost\") | each {|s| $\"https://($s):($door_port)\" } } else { [] })\n  for o in ([$origin] | append $sub_origins) { print $\"launch@host: serving ($o)/\" }\n  let pc_cmd = $\"MISE_ENV=host mise x -- process-compose ($pc_conn | str join ' ')\"\n  print $\"launch@host: processes: ($pc_cmd) process list\"\n  print $\"launch@host: logs: ($pc_cmd) process logs <process> -n 100\"\n  print $\"launch@host: stop: ($pc_cmd) down\"\n}",
           "stop": false,
           "srcs": {
             "globs": [],
@@ -2771,7 +2776,7 @@
         "manual": true,
         "build": {
           "additional_contexts": {
-            "plugins_omnishell-runtime-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/omnishell:0.38.2@sha256:e07e94876db31a3fb3aaf77cadb1d6f7bfed7a41051e1a942b3c8c64e7d74b16}${MONOREPO_COMPOSE_MODE:+:plugins_omnishell-runtime-image}"
+            "plugins_omnishell-runtime-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/omnishell:0.40.0@sha256:9843df4acb0c7538f2ef6f20f6f2e27d907264e95e7d59f082b347c8af4ee46e}${MONOREPO_COMPOSE_MODE:+:plugins_omnishell-runtime-image}"
           },
           "secrets": [],
           "args": {}
@@ -3123,6 +3128,7 @@
         ":served:srcs",
         ":served-release:srcs",
         ":conversation:srcs",
+        ":whatsapp:srcs",
         ":database:srcs",
         ":migrate:srcs"
       ],
@@ -4752,7 +4758,7 @@
         "manual": false,
         "build": {
           "additional_contexts": {
-            "libraries_mecha-database-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-database:0.36.2@sha256:85aa9cd6aa1124570b33e2138fd7f505ea0189592bb7de8f9dcb14c1e3101f58}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-database-image}"
+            "libraries_mecha-database-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-database:0.37.0@sha256:40a92d385259c82108de4c56d819b3846eedc6047f135e6d20add650468c42e5}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-database-image}"
           },
           "secrets": [],
           "args": {}
@@ -5068,7 +5074,7 @@
         "manual": false,
         "build": {
           "additional_contexts": {
-            "libraries_mecha-database-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-database:0.36.2@sha256:85aa9cd6aa1124570b33e2138fd7f505ea0189592bb7de8f9dcb14c1e3101f58}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-database-image}"
+            "libraries_mecha-database-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-database:0.37.0@sha256:40a92d385259c82108de4c56d819b3846eedc6047f135e6d20add650468c42e5}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-database-image}"
           },
           "secrets": [],
           "args": {}
@@ -5190,7 +5196,7 @@
         "manual": false,
         "build": {
           "additional_contexts": {
-            "libraries_mecha-database-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-database:0.36.2@sha256:85aa9cd6aa1124570b33e2138fd7f505ea0189592bb7de8f9dcb14c1e3101f58}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-database-image}"
+            "libraries_mecha-database-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-database:0.37.0@sha256:40a92d385259c82108de4c56d819b3846eedc6047f135e6d20add650468c42e5}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-database-image}"
           },
           "secrets": [],
           "args": {}
@@ -5322,7 +5328,7 @@
         "manual": false,
         "build": {
           "additional_contexts": {
-            "libraries_mecha-auth-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-auth:0.36.2@sha256:00662d4310b4e2db872623f8ecee766590dd9ee86c3a28f7494702bee666c47b}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-auth-image}"
+            "libraries_mecha-auth-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-auth:0.37.0@sha256:0ca9b174ddcb658be6b08965b845544c1d3f98ae33e80fc78970bbec73a9a9c1}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-auth-image}"
           },
           "secrets": [],
           "args": {}
@@ -5495,7 +5501,7 @@
         "manual": false,
         "build": {
           "additional_contexts": {
-            "libraries_mecha-ticker-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-ticker:0.36.2@sha256:b3b1265d28fb34b66f91a56b35451a2a94ce7d1295e3404b358a4bf3e61ac757}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-ticker-image}"
+            "libraries_mecha-ticker-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-ticker:0.37.0@sha256:7c2efa4231119d8613b8a4420b13de3c80d3c9ba16eabfee499eb3fd1b6ac8f8}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-ticker-image}"
           },
           "secrets": [],
           "args": {}
@@ -5622,7 +5628,7 @@
         "manual": false,
         "build": {
           "additional_contexts": {
-            "libraries_mecha-clock-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-clock:0.36.2@sha256:9d8cdaca612d880a4de4ab3176f80a1e7acdb38b10295f9aa5990217dcb3317f}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-clock-image}"
+            "libraries_mecha-clock-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-clock:0.37.0@sha256:9d8cdaca612d880a4de4ab3176f80a1e7acdb38b10295f9aa5990217dcb3317f}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-clock-image}"
           },
           "secrets": [],
           "args": {}
@@ -5705,7 +5711,7 @@
         "manual": true,
         "build": {
           "additional_contexts": {
-            "plugins_omnishell-runtime-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/omnishell:0.38.2@sha256:e07e94876db31a3fb3aaf77cadb1d6f7bfed7a41051e1a942b3c8c64e7d74b16}${MONOREPO_COMPOSE_MODE:+:plugins_omnishell-runtime-image}"
+            "plugins_omnishell-runtime-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/omnishell:0.40.0@sha256:9843df4acb0c7538f2ef6f20f6f2e27d907264e95e7d59f082b347c8af4ee46e}${MONOREPO_COMPOSE_MODE:+:plugins_omnishell-runtime-image}"
           },
           "secrets": [],
           "args": {}
@@ -6064,6 +6070,7 @@
         ":served:srcs",
         ":served-release:srcs",
         ":conversation:srcs",
+        ":whatsapp:srcs",
         ":database:srcs",
         ":migrate:srcs"
       ],
@@ -7031,7 +7038,8 @@
           "PRONTO_UPSTREAM_ELECTRIC": "electric:3000",
           "PRONTO_UPSTREAM_AUTH": "auth:9999",
           "PRONTO_UPSTREAM_TICKER": "ticker:9998",
-          "PRONTO_UPSTREAM_CONVERSATION": "conversation:8767"
+          "PRONTO_UPSTREAM_CONVERSATION": "conversation:8767",
+          "PRONTO_UPSTREAM_WHATSAPP": "whatsapp:8772"
         },
         "ports": [],
         "volumes": [],
@@ -7424,6 +7432,13 @@
             "part": "addr",
             "prefix": "",
             "suffix": ""
+          },
+          "PRONTO_UPSTREAM_WHATSAPP": {
+            "peer": "whatsapp",
+            "port": "http",
+            "part": "addr",
+            "prefix": "",
+            "suffix": ""
           }
         },
         "after": {
@@ -7587,7 +7602,7 @@
         "manual": false,
         "build": {
           "additional_contexts": {
-            "plugins_omnishell-runtime-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/omnishell:0.38.2@sha256:e07e94876db31a3fb3aaf77cadb1d6f7bfed7a41051e1a942b3c8c64e7d74b16}${MONOREPO_COMPOSE_MODE:+:plugins_omnishell-runtime-image}"
+            "plugins_omnishell-runtime-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/omnishell:0.40.0@sha256:9843df4acb0c7538f2ef6f20f6f2e27d907264e95e7d59f082b347c8af4ee46e}${MONOREPO_COMPOSE_MODE:+:plugins_omnishell-runtime-image}"
           },
           "secrets": [],
           "args": {}
@@ -7743,7 +7758,7 @@
         "manual": true,
         "build": {
           "additional_contexts": {
-            "plugins_omnishell-runtime-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/omnishell:0.38.2@sha256:e07e94876db31a3fb3aaf77cadb1d6f7bfed7a41051e1a942b3c8c64e7d74b16}${MONOREPO_COMPOSE_MODE:+:plugins_omnishell-runtime-image}"
+            "plugins_omnishell-runtime-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/omnishell:0.40.0@sha256:9843df4acb0c7538f2ef6f20f6f2e27d907264e95e7d59f082b347c8af4ee46e}${MONOREPO_COMPOSE_MODE:+:plugins_omnishell-runtime-image}"
           },
           "secrets": [],
           "args": {}
@@ -7937,7 +7952,7 @@
         "manual": false,
         "build": {
           "additional_contexts": {
-            "plugins_omnishell-runtime-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/omnishell:0.38.2@sha256:e07e94876db31a3fb3aaf77cadb1d6f7bfed7a41051e1a942b3c8c64e7d74b16}${MONOREPO_COMPOSE_MODE:+:plugins_omnishell-runtime-image}"
+            "plugins_omnishell-runtime-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/omnishell:0.40.0@sha256:9843df4acb0c7538f2ef6f20f6f2e27d907264e95e7d59f082b347c8af4ee46e}${MONOREPO_COMPOSE_MODE:+:plugins_omnishell-runtime-image}"
           },
           "secrets": [],
           "args": {}
@@ -8055,8 +8070,12 @@
           "conversation/host.html",
           "conversation/host.css",
           "conversation/host.js",
+          "conversation/embed.html",
+          "conversation/embed.css",
+          "conversation/embed.js",
           "conversation/oracle.svg",
           "conversation/xmpp.html",
+          "conversation/xmpp-boteco.css",
           "conversation/xmpp-client.js",
           "conversation/db.ts",
           "conversation/durable.ts",
@@ -8108,8 +8127,12 @@
               "conversation/host.html",
               "conversation/host.css",
               "conversation/host.js",
+              "conversation/embed.html",
+              "conversation/embed.css",
+              "conversation/embed.js",
               "conversation/oracle.svg",
               "conversation/xmpp.html",
+              "conversation/xmpp-boteco.css",
               "conversation/xmpp-client.js",
               "conversation/db.ts",
               "conversation/durable.ts",
@@ -8263,7 +8286,12 @@
           "PORT": "8767",
           "DATABASE_URL": "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-truco}",
           "PRONTO_RASTER_URL": "http://raster:8091",
-          "CONVERSATION_CHANNEL_TOKEN": "${CONVERSATION_CHANNEL_TOKEN:-}"
+          "TSBIFROST_URL": "${TSBIFROST_URL:-}",
+          "AI_LOCAL_OLLAMA_HOST": "${AI_LOCAL_OLLAMA_HOST:-}",
+          "OLLAMA_HOST": "${OLLAMA_HOST:-}",
+          "OLLAMA_MODEL": "${OLLAMA_MODEL:-smollm3:latest}",
+          "CONVERSATION_CHANNEL_TOKEN": "${CONVERSATION_CHANNEL_TOKEN:-dev-conversation-channel-token}",
+          "WHATSAPP_BRIDGE_ENABLED": "${WHATSAPP_BRIDGE_ENABLED:-1}"
         },
         "ports": [],
         "volumes": [],
@@ -8377,10 +8405,12 @@
             "prefix": "http://",
             "suffix": ""
           },
-          "CONVERSATION_CHANNEL_TOKEN": "${CONVERSATION_CHANNEL_TOKEN:-}",
-          "TELEGRAM_BOT_USERNAME": "${TELEGRAM_BOT_USERNAME:-}",
-          "DISCORD_CLIENT_ID": "${DISCORD_CLIENT_ID:-}",
-          "WHATSAPP_BRIDGE_ENABLED": "${WHATSAPP_BRIDGE_ENABLED:-}"
+          "TSBIFROST_URL": "${TSBIFROST_URL:-}",
+          "AI_LOCAL_OLLAMA_HOST": "${AI_LOCAL_OLLAMA_HOST:-}",
+          "OLLAMA_HOST": "${OLLAMA_HOST:-}",
+          "OLLAMA_MODEL": "${OLLAMA_MODEL:-gemma4:e4b}",
+          "CONVERSATION_CHANNEL_TOKEN": "${CONVERSATION_CHANNEL_TOKEN:-dev-conversation-channel-token}",
+          "WHATSAPP_BRIDGE_ENABLED": "${WHATSAPP_BRIDGE_ENABLED:-1}"
         },
         "after": {
           "database": "healthy",
@@ -8392,6 +8422,278 @@
       "expose": {
         "http": {
           "port": 8767
+        }
+      },
+      "cmds": [],
+      "cache": {
+        "full": false,
+        "similar": false
+      }
+    },
+    "whatsapp": {
+      "name": "whatsapp",
+      "project": "truco",
+      "dir": ".",
+      "srcs": {
+        "globs": [
+          "conversation/whatsmeow/go.mod",
+          "conversation/whatsmeow/go.sum",
+          "conversation/whatsmeow/*.go"
+        ],
+        "defaultGlobs": null,
+        "exclude": [],
+        "defaultExclude": null
+      },
+      "outs": {
+        "globs": [],
+        "exclude": []
+      },
+      "state": {
+        "globs": []
+      },
+      "visibility": "internal",
+      "activate": "",
+      "cmd": {},
+      "env": {},
+      "deps": [
+        ":conversation:outs"
+      ],
+      "dockerfile": {
+        "from": {
+          "name": "golang:1.27.1-alpine@sha256:8a5910f31396cd4d89662f56c68b3ae31d374308270a1c3bd96672ee5ed43414"
+        },
+        "workdir": "/src",
+        "add": [],
+        "copy": [
+          {
+            "from": null,
+            "srcs": [
+              "conversation/whatsmeow/go.mod",
+              "conversation/whatsmeow/go.sum",
+              "conversation/whatsmeow/api.go",
+              "conversation/whatsmeow/channel.go",
+              "conversation/whatsmeow/deliver.go",
+              "conversation/whatsmeow/input.go",
+              "conversation/whatsmeow/logger.go",
+              "conversation/whatsmeow/main.go",
+              "conversation/whatsmeow/policy.go",
+              "conversation/whatsmeow/status.go",
+              "conversation/whatsmeow/view.go",
+              "conversation/whatsmeow/whatsapp.go"
+            ],
+            "dst": "/src/",
+            "link": true,
+            "parents": false,
+            "exclude": []
+          }
+        ],
+        "defaultPreamble": null,
+        "epilogue": [
+          "RUN go mod download",
+          "RUN go build -trimpath -o /usr/local/bin/truco-whatsmeow ."
+        ],
+        "extra_hosts": [],
+        "mounts": [],
+        "preamble": [
+          "ENV GOTOOLCHAIN=local CGO_ENABLED=0"
+        ],
+        "secrets": {},
+        "defaultCopy": {
+          "http200-curl": {
+            "from": {
+              "name": "bonitao/lazybox:0.8.6@sha256:0f30c48513fac757f844f02c864802991dec045f9c4189e3db2ae4ac297544df"
+            },
+            "name": "http200-curl",
+            "srcs": [
+              "/lazybox/libexec/static-curl"
+            ],
+            "dst": "/usr/local/lib/bayt/http200/curl",
+            "chmod": "755",
+            "link": true,
+            "parents": false,
+            "exclude": []
+          },
+          "http200-ca": {
+            "from": {
+              "name": "bonitao/lazybox:0.8.6@sha256:0f30c48513fac757f844f02c864802991dec045f9c4189e3db2ae4ac297544df"
+            },
+            "name": "http200-ca",
+            "srcs": [
+              "/lazybox/share/ca-certificates/ca-certificates.crt"
+            ],
+            "dst": "/usr/local/lib/bayt/http200/ca.pem",
+            "link": true,
+            "parents": false,
+            "exclude": []
+          },
+          "http200-shell": {
+            "from": {
+              "name": "busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223"
+            },
+            "name": "http200-shell",
+            "srcs": [
+              "/bin/busybox"
+            ],
+            "dst": "/usr/local/lib/bayt/http200/busybox",
+            "chmod": "755",
+            "link": true,
+            "parents": false,
+            "exclude": []
+          }
+        },
+        "healthcheck": {
+          "test": [
+            "CMD",
+            "/usr/local/lib/bayt/http200/busybox",
+            "sh",
+            "-ec",
+            "export CURL_CA_BUNDLE=\"${SSL_CERT_FILE:-/usr/local/lib/bayt/http200/ca.pem}\"; status=$(\"$@\"); [ \"$status\" = 200 ] || { printf 'HTTP status %s, expected 200\\n' \"$status\" >&2; exit 1; }",
+            "http200",
+            "/usr/local/lib/bayt/http200/curl",
+            "--disable",
+            "--silent",
+            "--show-error",
+            "--head",
+            "--request",
+            "GET",
+            "--location",
+            "--max-redirs",
+            "9",
+            "--max-time",
+            "5",
+            "--proto",
+            "=http,https",
+            "--proto-redir",
+            "=http,https",
+            "--output",
+            "/dev/null",
+            "--write-out",
+            "%{http_code}",
+            "http://127.0.0.1:8772/whatsapp/health"
+          ],
+          "interval": "1s",
+          "timeout": "5s",
+          "retries": 30,
+          "start_period": "60s"
+        },
+        "expose": [],
+        "entrypoint": null,
+        "incremental": false,
+        "cmd": [
+          "/usr/local/bin/truco-whatsmeow",
+          "--serve",
+          "--listen=0.0.0.0:8772",
+          "--base-path=/whatsapp",
+          "--session=/tmp/truco-whatsmeow"
+        ]
+      },
+      "compose": {
+        "up": false,
+        "manual": false,
+        "environment": {
+          "TRUCO_CONVERSATION_URL": "http://conversation:8767/conversation",
+          "CONVERSATION_CHANNEL_TOKEN": "${CONVERSATION_CHANNEL_TOKEN:-dev-conversation-channel-token}",
+          "WHATSAPP_OPERATOR_TOKEN": "${WHATSAPP_OPERATOR_TOKEN:-}"
+        },
+        "ports": [],
+        "volumes": [],
+        "depends_on": {
+          "truco-conversation": {
+            "condition": "service_healthy"
+          }
+        },
+        "networks": {
+          "default": {
+            "aliases": [
+              "whatsapp"
+            ]
+          }
+        },
+        "restart": "on-failure",
+        "healthcheck": {
+          "test": [
+            "CMD",
+            "/usr/local/lib/bayt/http200/busybox",
+            "sh",
+            "-ec",
+            "export CURL_CA_BUNDLE=\"$${SSL_CERT_FILE:-/usr/local/lib/bayt/http200/ca.pem}\"; status=$$(\"$$@\"); [ \"$$status\" = 200 ] || { printf 'HTTP status %s, expected 200\\n' \"$$status\" >&2; exit 1; }",
+            "http200",
+            "/usr/local/lib/bayt/http200/curl",
+            "--disable",
+            "--silent",
+            "--show-error",
+            "--head",
+            "--request",
+            "GET",
+            "--location",
+            "--max-redirs",
+            "9",
+            "--max-time",
+            "5",
+            "--proto",
+            "=http,https",
+            "--proto-redir",
+            "=http,https",
+            "--output",
+            "/dev/null",
+            "--write-out",
+            "%{http_code}",
+            "http://127.0.0.1:8772/whatsapp/health"
+          ],
+          "interval": "1s",
+          "timeout": "5s",
+          "retries": 30,
+          "start_period": "60s",
+          "start_interval": "200ms"
+        }
+      },
+      "process-compose": {
+        "activate": "mise x --",
+        "availability": {
+          "restart": "on_failure",
+          "backoff_seconds": 1,
+          "max_restarts": 15
+        }
+      },
+      "healthcheck": {
+        "template": "http200",
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 8772,
+        "path": "/whatsapp/health",
+        "url": "http://127.0.0.1:8772/whatsapp/health",
+        "headers": {},
+        "start_interval": "200ms",
+        "interval": "1s",
+        "timeout": "5s",
+        "retries": 30,
+        "start_period": "60s"
+      },
+      "entrypoint": {
+        "name": "entrypoint",
+        "do": "cd conversation/whatsmeow; ^mise install; ^mise x -- go run . --serve --listen=127.0.0.1:8772 --base-path=/whatsapp --session=.session",
+        "priority": 0,
+        "shell": "nu",
+        "stop": false,
+        "srcs": {
+          "globs": [],
+          "defaultGlobs": null,
+          "exclude": [],
+          "defaultExclude": null
+        },
+        "env": {
+          "TRUCO_CONVERSATION_URL": "http://127.0.0.1:8767/conversation",
+          "CONVERSATION_CHANNEL_TOKEN": "${CONVERSATION_CHANNEL_TOKEN:-dev-conversation-channel-token}",
+          "WHATSAPP_OPERATOR_TOKEN": "${WHATSAPP_OPERATOR_TOKEN:-}"
+        },
+        "after": {
+          "conversation": "healthy"
+        },
+        "host": true
+      },
+      "expose": {
+        "http": {
+          "port": 8772
         }
       },
       "cmds": [],

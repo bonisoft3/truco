@@ -52,12 +52,27 @@ const ladders = Object.fromEntries(
 );
 if (!Object.keys(ladders).length) throw new Error("No stake ladders extracted from machines/match.js");
 
-const [hostHtml, hostCss, hostJs, oracleSvg, xmppHtml, xmppClientJs] = await Promise.all([
+const [
+  hostHtml,
+  hostCss,
+  hostJs,
+  embedHtml,
+  embedCss,
+  embedJs,
+  oracleSvg,
+  xmppHtml,
+  xmppBotecoCss,
+  xmppClientJs,
+] = await Promise.all([
   Deno.readTextFile(new URL("host.html", here)),
   Deno.readTextFile(new URL("host.css", here)),
   Deno.readTextFile(new URL("host.js", here)),
+  Deno.readTextFile(new URL("embed.html", here)),
+  Deno.readTextFile(new URL("embed.css", here)),
+  Deno.readTextFile(new URL("embed.js", here)),
   Deno.readTextFile(new URL("oracle.svg", here)),
   Deno.readTextFile(new URL("xmpp.html", here)),
+  Deno.readTextFile(new URL("xmpp-boteco.css", here)),
   Deno.readTextFile(new URL("xmpp-client.js", here)),
 ]);
 
@@ -68,8 +83,12 @@ export const HOST_ASSETS: Record<string, { body: string; type: string }> = {
   "host.html": { body: ${JSON.stringify(hostHtml)}, type: "text/html" },
   "host.js": { body: ${JSON.stringify(hostJs)}, type: "text/javascript" },
   "host.css": { body: ${JSON.stringify(hostCss)}, type: "text/css" },
+  "embed.html": { body: ${JSON.stringify(embedHtml)}, type: "text/html" },
+  "embed.css": { body: ${JSON.stringify(embedCss)}, type: "text/css" },
+  "embed.js": { body: ${JSON.stringify(embedJs)}, type: "text/javascript" },
   "oracle.svg": { body: ${JSON.stringify(oracleSvg)}, type: "image/svg+xml" },
   "xmpp.html": { body: ${JSON.stringify(xmppHtml)}, type: "text/html" },
+  "xmpp-boteco.css": { body: ${JSON.stringify(xmppBotecoCss)}, type: "text/css" },
   "xmpp-client.js": { body: ${JSON.stringify(xmppClientJs)}, type: "text/javascript" },
 };
 `;

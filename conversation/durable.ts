@@ -1,7 +1,7 @@
 import { normalizeBytes, type ConversationDb, type ConversationTx } from "./db.ts";
 import { isCoveredPlay, targetAllowed, type Target, type View } from "./game.ts";
 import type { Capture, Frame } from "./render.ts";
-import type { Decision } from "./resolve.ts";
+import { matchDeterministicTarget, type Decision } from "./resolve.ts";
 
 export type Transport = "browser" | "whatsapp" | "xmpp";
 export type Audience = "private" | "shared-hand";
@@ -30,6 +30,7 @@ const notices = {
   stale: "A imagem mudou. Use a mesa mais recente.",
   quote: "Responda com um dos números indicados na imagem da mesa.",
   unknown: "Essa jogada não está nesta imagem.",
+  unrecognized: "Não entendi. Mande o número da jogada ou toque num botão.",
   hand: "A mão mudou; a sequência parou antes da próxima ação.",
   gone: "A sequência parou: a próxima ação não está mais disponível.",
 };
@@ -406,7 +407,7 @@ export class DurableRuntime {
         const targets = shown.part === "controls" && binding.transport === "whatsapp"
           ? frame.primary.map(id => frame.targets.find(t => t.id === id)!)
           : frame.targets;
-        const label = (input.body.label as string | null)?.trim().toLocaleLowerCase("pt-BR");
+        const label = (input.body.label as string | null)?.trim() ?? "";
         const option = input.body.option as string | null | undefined;
         let numericTarget: Target | undefined;
         if (!option && !label && (shown.part === "image" || binding.transport === "xmpp")) {
@@ -426,9 +427,12 @@ export class DurableRuntime {
         targetId = (option
           ? (await Promise.all(targets.map(async t => [t, await sha256(t.label)] as const))).find(([, digest]) => digest === option)?.[0]
           : label
-          ? targets.find(t => t.label.toLocaleLowerCase("pt-BR") === label)
+          ? matchDeterministicTarget(label, targets)
           : numericTarget)?.id;
-        if (!targetId) return await this.#finish(tx, binding, input, "refused", quoted ? notices.quote : "");
+        if (!targetId) {
+          const notice = quoted ? notices.quote : (binding.audience === "private" ? notices.unrecognized : "");
+          return await this.#finish(tx, binding, input, "refused", notice);
+        }
       }
       if (!source || source !== binding.frame) return await this.#finish(tx, binding, input, "stale", notices.stale);
       const frame = await this.#frame(tx, source, binding.id);
@@ -489,7 +493,6 @@ export class DurableRuntime {
 
   async #prompt(input: InputRow) {
     if (input.outcome === "received") {
-      if (!this.resolver) throw new Error("Prompt received without a language resolver");
       const binding = await this.#binding(this.db, input.binding);
       if (binding.revoked_at !== null) {
         await this.db.transact(async tx => {
@@ -498,17 +501,30 @@ export class DurableRuntime {
         return;
       }
       if (!input.source) {
-        const [shown] = await this.db.query<{frame: string}>(
-          "SELECT frame FROM conversation.delivery WHERE binding = $1 AND part = 'image' AND provider_id = $2",
-          [input.binding, input.body.quoted as string],
-        );
-        if (!shown) {
+        if (input.body.quoted) {
+          const [shown] = await this.db.query<{frame: string}>(
+            "SELECT frame FROM conversation.delivery WHERE binding = $1 AND part = 'image' AND provider_id = $2",
+            [input.binding, input.body.quoted as string],
+          );
+          if (!shown) {
+            await this.db.transact(async tx => {
+              if (await this.#pending(tx, input, "received")) {
+                await this.#finish(tx, binding, input, "refused", binding.audience === "private" ? notices.unrecognized : "");
+              }
+            });
+            return;
+          }
+          input.source = shown.frame;
+        } else if (binding.audience === "private" && binding.frame) {
+          input.source = binding.frame;
+        } else {
           await this.db.transact(async tx => {
-            if (await this.#pending(tx, input, "received")) await this.#finish(tx, binding, input, "refused");
+            if (await this.#pending(tx, input, "received")) {
+              await this.#finish(tx, binding, input, "refused", binding.audience === "private" ? notices.unrecognized : "");
+            }
           });
           return;
         }
-        input.source = shown.frame;
       }
       const sourceRow = await this.#frame(this.db, input.source, binding.id);
       if (!sourceRow || input.source !== binding.frame) {
@@ -517,7 +533,11 @@ export class DurableRuntime {
         });
         return;
       }
-      const decision = await this.resolver(input.body.prompt as string, this.#public(sourceRow));
+      const deterministic = matchDeterministicTarget(input.body.prompt as string, sourceRow.targets);
+      if (!deterministic && !this.resolver) throw new Error("Prompt received without a language resolver");
+      const decision = deterministic
+        ? { targets: [deterministic.id], clarification: "" }
+        : await this.resolver!(input.body.prompt as string, this.#public(sourceRow));
       const moved = await this.db.transact(async tx => {
         if (!await this.#pending(tx, input, "received")) return true;
         const current = await this.#binding(tx, input.binding, true);

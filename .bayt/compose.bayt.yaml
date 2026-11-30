@@ -50,6 +50,8 @@ include:
   required: false
 - path: ./compose.conversation.yaml
   required: false
+- path: ./compose.whatsapp.yaml
+  required: false
 - path: ./compose.crud.yaml
   required: false
 - path: ./compose.electric.yaml
