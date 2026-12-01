@@ -59,9 +59,7 @@ body:has([data-screen="regras"]) {
   }
 
   & .rules-head .now {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+    display: inline-block;
     margin: 4px 0 0;
     font-size: 0.75rem;
     font-weight: 700;
@@ -77,8 +75,10 @@ body:has([data-screen="regras"]) {
   & .rules-head .now::before {
     content: "";
     display: inline-block;
+    vertical-align: middle;
     width: 7px;
     height: 7px;
+    margin-inline-end: 6px;
     border-radius: 50%;
     background: #10b981;
     box-shadow: 0 0 6px #10b981;
@@ -93,7 +93,7 @@ body:has([data-screen="regras"]) {
   &:has([data-variant="uruguayo"]) .by-variant i[data-t="uruguayo"],
   &:has([data-variant="paraguayo"]) .by-variant i[data-t="paraguayo"],
   &:has([data-variant="truc"]) .by-variant i[data-t="truc"] { display: inline; }
-  &:not(:has([data-variant="paulista"]):not(:has([data-variant="mineiro"])):not(:has([data-variant="douradinha"])):not(:has([data-variant="douradao"])):not(:has([data-variant="gaucho"])):not(:has([data-variant="argentino"])):not(:has([data-variant="uruguayo"])):not(:has([data-variant="paraguayo"])):not(:has([data-variant="truc"]))) .by-variant i[data-t="mineiro"] { display: inline; }
+  &:not(:has([data-variant="paulista"], [data-variant="mineiro"], [data-variant="douradinha"], [data-variant="douradao"], [data-variant="gaucho"], [data-variant="argentino"], [data-variant="uruguayo"], [data-variant="paraguayo"], [data-variant="truc"])) .by-variant i[data-t="mineiro"] { display: inline; }
 
   & .rules-head .back {
     display: inline-flex;

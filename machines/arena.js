@@ -308,10 +308,11 @@
 
     // The one line the table says, as a message key; a line the dealer says
     // over it — a tell, a persona's call, a retort — stands for its revision.
+    const resignedYou = finished && result === "them" && ![view.score_a, view.score_b, view.score_c].includes(view.goal);
     const line = () => {
       if (told) return told.startsWith("call_") ? `call_${VOICE_OF[variant]}_${told.slice(5)}` : told;
       if (view.phase === "waiting") return "waiting_opponent";
-      if (finished && result === "them" && ![view.score_a, view.score_b, view.score_c].includes(view.goal)) return "resigned_you";
+      if (resignedYou) return "resigned_you";
       if (result !== "") return unpaid !== null ? (brinkHand ? `brink_ran_${side(fold.seat)}` : "ran")
         : result === "draw" ? "draw_hand" : result === "us" ? "you_won_hand" : "they_won_hand";
       if (view.phase === "brink") return `brink_${variant}_${relOf(view.brink) ?? view.brink}`;
@@ -337,7 +338,11 @@
     };
     // What the table shouts; a new word is a new shout.
     const shout = (() => {
-      if (finished) return {word: winner === "us" ? voice.we_won : voice.they_won, from: winner || "them", kind: "close", state: "live", seat: ""};
+      if (finished) {
+        return resignedYou
+          ? {word: voice.ran, from: "us", kind: "close", state: "live", seat: ""}
+          : {word: winner === "us" ? voice.we_won : voice.they_won, from: winner || "them", kind: "close", state: "live", seat: ""};
+      }
       // A shout heard across an online table is the other seat's, said from where it sits.
       if (face.quick !== null && face.quick.live) {
         const theirs = face.quick.from === "them";
@@ -376,7 +381,7 @@
       name_handle: g.online ? g.opponent_name : "", worth: txt(asked ? rung : view.stake),
       opponent_name: matchRow.opponent_name, opponent_handle: matchRow.opponent_handle, opponent: g.opponent,
       dialogue_key: quick && shout.from === "them" ? shout.word : g.online ? "" : /^(tell_|call_|retort_)/.test(said) || told || (view.phase === "envido" && side(call.seat) === "them") ? said : `idle_${g.opponent}`,
-      dialogue_state: !g.online || quick && shout.from === "them" ? "live" : "gone",
+      dialogue_state: finished ? "gone" : (!g.online || quick && shout.from === "them" ? "live" : "gone"),
       player_shout_state: quick && shout.seat === "you" ? "yes" : "no",
       over_key: finished ? winner === "us" ? "felt_match_yours" : "felt_match_theirs" : "",
       tell: said.startsWith("tell_") ? g.opponent : peek,

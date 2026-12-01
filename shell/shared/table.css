@@ -164,17 +164,14 @@ body > nav, nav:has(.shell-me), nav:has(.shell-signout), nav.shell-strip, .shell
     6px calc(100% - 6px), calc(100% - 6px) calc(100% - 6px);
 }
 
-/* The cloth: a check printed slightly off-register, dimming toward the edges
-   where the bulb stops reaching. */
+/* The cloth: a check printed slightly off-register, dimming gently toward the rim. */
 .mat {
   position: relative;
   border-radius: 6px;
   padding: var(--sp-md);
   color: var(--on-cloth);
-  /* Gingham checked vinyl with overhead tungsten lamp cone:
-     warm golden core falling off into ambient tavern vignette */
   background:
-    radial-gradient(circle 280px at 50% 48%, rgba(255, 238, 175, 0.28) 0%, rgba(240, 190, 80, 0.12) 45%, rgba(18, 11, 7, 0.82) 85%, rgba(10, 6, 4, 0.96) 100%),
+    radial-gradient(ellipse 85% 80% at 50% 48%, rgba(255, 238, 175, 0.20) 0%, rgba(240, 190, 80, 0.06) 52%, rgba(14, 9, 5, 0.36) 86%, rgba(10, 6, 4, 0.54) 100%),
     repeating-linear-gradient(90deg,
       color-mix(in oklch, var(--cloth) 52%, transparent) 0 var(--check), transparent var(--check) calc(var(--check) * 2)),
     repeating-linear-gradient(0deg,
@@ -186,29 +183,21 @@ body > nav, nav:has(.shell-me), nav:has(.shell-signout), nav.shell-strip, .shell
     0 2px 0 color-mix(in oklch, var(--cloth-edge) 80%, transparent),
     0 6px 14px -6px color-mix(in oklch, #000 65%, transparent);
 }
-
-/* Atmospheric stains & beer condensation glass rings on vinyl */
-.beer-ring {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  border: 3px solid rgba(139, 90, 43, 0.38);
-  box-shadow: inset 0 0 5px rgba(110, 65, 20, 0.28), 0 0 3px rgba(255, 255, 255, 0.15);
+.screen:has([data-theme="formica"]) .mat {
+  background:
+    radial-gradient(ellipse 85% 80% at 50% 46%, rgba(234, 244, 248, 0.22) 0%, rgba(234, 244, 248, 0.05) 52%, rgba(12, 32, 40, 0.38) 88%, rgba(8, 22, 28, 0.54) 100%),
+    linear-gradient(165deg, #3A829D 0%, #2B657B 55%, #1E495A 100%);
 }
-.beer-ring-1 {
-  inline-size: clamp(54px, 13vw, 76px);
-  block-size: clamp(54px, 13vw, 76px);
-  inset-block-start: 10%;
-  inset-inline-end: 5%;
-  opacity: 0.42;
-  transform: rotate(18deg);
+.screen:has([data-theme="neon"]) .mat {
+  background:
+    radial-gradient(ellipse 80% 75% at 50% 46%, rgba(53, 224, 216, 0.14) 0%, rgba(160, 110, 255, 0.10) 48%, rgba(14, 7, 26, 0.44) 86%, rgba(9, 4, 18, 0.62) 100%),
+    linear-gradient(165deg, #3D2266 0%, #2B174A 55%, #1A0D30 100%);
 }
-.beer-ring-2 {
-  inline-size: clamp(42px, 10vw, 56px);
-  block-size: clamp(42px, 10vw, 56px);
-  inset-block-start: 54%;
-  inset-inline-start: 4%;
-  opacity: 0.32;
+.screen:has([data-theme="madeira"]) .mat {
+  background:
+    radial-gradient(ellipse 85% 80% at 50% 48%, rgba(255, 224, 150, 0.22) 0%, rgba(212, 160, 60, 0.07) 52%, rgba(22, 13, 6, 0.42) 86%, rgba(14, 8, 4, 0.60) 100%),
+    repeating-linear-gradient(92deg, rgba(24, 14, 7, 0.24) 0 2px, transparent 2px 28px),
+    linear-gradient(175deg, #7A4A22 0%, #5C3517 45%, #3B210E 100%);
 }
 .ash-speck-1 {
   position: absolute;
@@ -230,18 +219,6 @@ body > nav, nav:has(.shell-me), nav:has(.shell-signout), nav.shell-strip, .shell
   border-radius: 50%;
   background: #453629;
   opacity: 0.4;
-  pointer-events: none;
-}
-
-/* The crease where it was folded in the drawer. */
-.mat::after {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 38%;
-  inline-size: 2px;
-  background: linear-gradient(180deg,
-    transparent, color-mix(in oklch, #fff 14%, transparent) 40%, transparent);
   pointer-events: none;
 }
 
@@ -524,9 +501,8 @@ body > nav, nav:has(.shell-me), nav:has(.shell-signout), nav.shell-strip, .shell
   font-family: var(--shout-font);
   font-size: clamp(0.75rem, 1.8vw, 0.9375rem);
   letter-spacing: 0.08em;
-  color: #d4af37;
+  color: var(--pad-ink);
   text-transform: uppercase;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
   white-space: nowrap;
 }
 
@@ -567,6 +543,10 @@ body > nav, nav:has(.shell-me), nav:has(.shell-signout), nav.shell-strip, .shell
   align-items: flex-start;
   min-inline-size: 0;
   gap: 1px;
+  padding: 3px 10px;
+  border-radius: var(--r-sm);
+  background: rgba(20, 14, 10, 0.72);
+  border: 1px solid rgba(212, 175, 55, 0.28);
 }
 
 .opponent-name-line {
@@ -936,25 +916,7 @@ body > nav, nav:has(.shell-me), nav:has(.shell-signout), nav.shell-strip, .shell
    Regional Table Environments & Atmospheric Props (Stitch Design Specification)
    ========================================================================== */
 
-/* --- 1. Paulista: Boteco do Seu Nezinho (Vinyl Checkered Tablecloth, Beer Rings, Ash, Feijão/Tampinhas) --- */
-.screen[data-variant="paulista"] .mat,
-.screen:has([data-variant="paulista"]) .mat {
-  background:
-    radial-gradient(circle 280px at 50% 48%, rgba(255, 238, 175, 0.28) 0%, rgba(240, 190, 80, 0.12) 45%, rgba(18, 11, 7, 0.82) 85%, rgba(10, 6, 4, 0.96) 100%),
-    repeating-linear-gradient(90deg, color-mix(in oklch, #9E2A24 52%, transparent) 0 var(--check), transparent var(--check) calc(var(--check) * 2)),
-    repeating-linear-gradient(0deg, color-mix(in oklch, #9E2A24 52%, transparent) 0 var(--check), transparent var(--check) calc(var(--check) * 2)),
-    linear-gradient(170deg, #F2E7D6 0%, color-mix(in oklch, #F2E7D6 88%, #000) 100%);
-}
-.screen[data-variant="paulista"] .beer-ring-1,
-.screen:has([data-variant="paulista"]) .beer-ring-1 {
-  border: 3px solid rgba(139, 90, 43, 0.38);
-  box-shadow: inset 0 0 5px rgba(110, 65, 20, 0.28), 0 0 3px rgba(255, 255, 255, 0.15);
-}
-.screen[data-variant="paulista"] .beer-ring-2,
-.screen:has([data-variant="paulista"]) .beer-ring-2 {
-  border: 2px solid rgba(139, 90, 43, 0.3);
-  box-shadow: inset 0 0 4px rgba(110, 65, 20, 0.2);
-}
+/* --- 1. Paulista: Feijão/Tampinhas --- */
 .screen[data-variant="paulista"] .score.us .tento,
 .screen:has([data-variant="paulista"]) .score.us .tento {
   inline-size: clamp(12px, 2.2vw, 15px);
@@ -973,36 +935,7 @@ body > nav, nav:has(.shell-me), nav:has(.shell-signout), nav.shell-strip, .shell
   border: 1px dashed rgba(255, 255, 255, 0.35);
 }
 
-/* --- 2. Mineiro: Bar do Lúcio (Pranchão de Peroba, Cachaça Salinas, Grãos de Milho, Fósforos Queimados) --- */
-.screen[data-variant="mineiro"] .mat,
-.screen:has([data-variant="mineiro"]) .mat,
-.screen[data-variant="douradinha"] .mat,
-.screen:has([data-variant="douradinha"]) .mat,
-.screen[data-variant="douradao"] .mat,
-.screen:has([data-variant="douradao"]) .mat {
-  background:
-    radial-gradient(circle 320px at 50% 48%, rgba(255, 220, 140, 0.32) 0%, rgba(212, 160, 60, 0.15) 45%, rgba(24, 15, 8, 0.85) 85%, rgba(14, 8, 4, 0.98) 100%),
-    repeating-linear-gradient(92deg, rgba(30, 18, 10, 0.28) 0 2px, transparent 2px 28px),
-    linear-gradient(175deg, #7A4A22 0%, #5C3517 40%, #33200D 100%);
-}
-.screen[data-variant="mineiro"] .beer-ring-1,
-.screen:has([data-variant="mineiro"]) .beer-ring-1,
-.screen[data-variant="douradinha"] .beer-ring-1,
-.screen:has([data-variant="douradinha"]) .beer-ring-1,
-.screen[data-variant="douradao"] .beer-ring-1,
-.screen:has([data-variant="douradao"]) .beer-ring-1 {
-  border: 2.5px solid rgba(212, 175, 55, 0.45);
-  box-shadow: inset 0 0 8px rgba(160, 110, 30, 0.32), 0 0 4px rgba(255, 235, 170, 0.2);
-}
-.screen[data-variant="mineiro"] .beer-ring-2,
-.screen:has([data-variant="mineiro"]) .beer-ring-2,
-.screen[data-variant="douradinha"] .beer-ring-2,
-.screen:has([data-variant="douradinha"]) .beer-ring-2,
-.screen[data-variant="douradao"] .beer-ring-2,
-.screen:has([data-variant="douradao"]) .beer-ring-2 {
-  border: 1.5px solid rgba(200, 150, 50, 0.28);
-  box-shadow: inset 0 0 4px rgba(140, 90, 20, 0.2);
-}
+/* --- 2. Mineiro: Milho Crioulo & Fósforos Queimados --- */
 /* Milho Crioulo para NÓS em Minas */
 .screen[data-variant="mineiro"] .score.us .tento,
 .screen:has([data-variant="mineiro"]) .score.us .tento,
@@ -1030,24 +963,7 @@ body > nav, nav:has(.shell-me), nav:has(.shell-signout), nav.shell-strip, .shell
   box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
 }
 
-/* --- 3. Gaúcho: Galpão da Querência (Angico Rústico, Lampião, Cuia de Chimarrão, Tentos de Osso) --- */
-.screen[data-variant="gaucho"] .mat,
-.screen:has([data-variant="gaucho"]) .mat {
-  background:
-    radial-gradient(circle 300px at 50% 46%, rgba(255, 210, 110, 0.3) 0%, rgba(200, 130, 40, 0.12) 48%, rgba(18, 10, 5, 0.88) 85%, rgba(8, 4, 2, 0.98) 100%),
-    repeating-linear-gradient(88deg, rgba(15, 8, 4, 0.35) 0 3px, transparent 3px 22px),
-    linear-gradient(172deg, #5A351A 0%, #3D2210 45%, #1F1007 100%);
-}
-.screen[data-variant="gaucho"] .beer-ring-1,
-.screen:has([data-variant="gaucho"]) .beer-ring-1 {
-  border: 3.5px solid rgba(48, 74, 38, 0.48);
-  box-shadow: inset 0 0 10px rgba(32, 54, 25, 0.35), 0 0 3px rgba(120, 160, 100, 0.15);
-}
-.screen[data-variant="gaucho"] .beer-ring-2,
-.screen:has([data-variant="gaucho"]) .beer-ring-2 {
-  border: 1.5px solid rgba(70, 95, 60, 0.25);
-  box-shadow: inset 0 0 4px rgba(40, 60, 30, 0.2);
-}
+/* --- 3. Gaúcho: Tentos de Osso --- */
 /* Tentos de Osso talhado para NÓS */
 .screen[data-variant="gaucho"] .score.us .tento,
 .screen:has([data-variant="gaucho"]) .score.us .tento {
@@ -1067,29 +983,7 @@ body > nav, nav:has(.shell-me), nav:has(.shell-signout), nav.shell-strip, .shell
   box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.6);
 }
 
-/* --- 4. Argentino: Bodegón de San Telmo (Mármore Carrara Bistro, Café Cortado, Malbec Pingüino, Porotos) --- */
-.screen[data-variant="argentino"] .mat,
-.screen:has([data-variant="argentino"]) .mat,
-.screen[data-variant="paraguayo"] .mat,
-.screen:has([data-variant="paraguayo"]) .mat {
-  background:
-    radial-gradient(circle 320px at 50% 48%, rgba(255, 238, 190, 0.3) 0%, rgba(220, 185, 120, 0.12) 50%, rgba(28, 20, 14, 0.8) 85%, rgba(14, 10, 6, 0.95) 100%),
-    linear-gradient(135deg, rgba(230, 222, 208, 0.85) 0%, rgba(215, 205, 188, 0.88) 50%, rgba(200, 188, 170, 0.92) 100%);
-}
-.screen[data-variant="argentino"] .beer-ring-1,
-.screen:has([data-variant="argentino"]) .beer-ring-1,
-.screen[data-variant="paraguayo"] .beer-ring-1,
-.screen:has([data-variant="paraguayo"]) .beer-ring-1 {
-  border: 2.5px solid rgba(92, 58, 33, 0.42);
-  box-shadow: inset 0 0 6px rgba(61, 33, 15, 0.3), 0 0 2px rgba(255, 255, 255, 0.2);
-}
-.screen[data-variant="argentino"] .beer-ring-2,
-.screen:has([data-variant="argentino"]) .beer-ring-2,
-.screen[data-variant="paraguayo"] .beer-ring-2,
-.screen:has([data-variant="paraguayo"]) .beer-ring-2 {
-  border: 3px solid rgba(104, 19, 41, 0.48);
-  box-shadow: inset 0 0 10px rgba(64, 10, 24, 0.35), 0 0 3px rgba(180, 50, 80, 0.2);
-}
+/* --- 4. Argentino & Paraguayo: Porotos --- */
 /* Porotos brancos para NÓS e ELES no Bodegón */
 .screen[data-variant="argentino"] .score .tento,
 .screen:has([data-variant="argentino"]) .score .tento,
@@ -1102,24 +996,7 @@ body > nav, nav:has(.shell-me), nav:has(.shell-signout), nav.shell-strip, .shell
   box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.6);
 }
 
-/* --- 5. Uruguayo: Boliche Oriental (Madeira Boliche, Grapamiel, Mate Oriental, Porotos) --- */
-.screen[data-variant="uruguayo"] .mat,
-.screen:has([data-variant="uruguayo"]) .mat {
-  background:
-    radial-gradient(ellipse 70% 60% at 50% 44%, rgba(212, 175, 55, 0.25) 0%, rgba(232, 145, 58, 0.12) 40%, rgba(18, 12, 8, 0.85) 85%, rgba(10, 6, 4, 0.98) 100%),
-    repeating-linear-gradient(90deg, rgba(20, 12, 6, 0.3) 0 2px, transparent 2px 18px),
-    linear-gradient(170deg, #4A2E16 0%, #331C0B 50%, #1A0D05 100%);
-}
-.screen[data-variant="uruguayo"] .beer-ring-1,
-.screen:has([data-variant="uruguayo"]) .beer-ring-1 {
-  border: 3px solid rgba(193, 101, 27, 0.42);
-  box-shadow: inset 0 0 8px rgba(140, 65, 15, 0.3), 0 0 3px rgba(240, 160, 60, 0.15);
-}
-.screen[data-variant="uruguayo"] .beer-ring-2,
-.screen:has([data-variant="uruguayo"]) .beer-ring-2 {
-  border: 2px solid rgba(75, 90, 50, 0.35);
-  box-shadow: inset 0 0 6px rgba(45, 60, 30, 0.25);
-}
+/* --- 5. Uruguayo: Porotos & Moedas --- */
 .screen[data-variant="uruguayo"] .score.us .tento,
 .screen:has([data-variant="uruguayo"]) .score.us .tento {
   inline-size: clamp(12px, 2.2vw, 15px);
@@ -1137,24 +1014,7 @@ body > nav, nav:has(.shell-me), nav:has(.shell-signout), nav.shell-strip, .shell
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(200, 170, 130, 0.3);
 }
 
-/* --- 6. Català: Taverna de Gràcia (Roble Vell, Porró de Vi Negre, Monedes de Coure, Pedretes) --- */
-.screen[data-variant="truc"] .mat,
-.screen:has([data-variant="truc"]) .mat {
-  background:
-    radial-gradient(circle 280px at 50% 48%, rgba(255, 215, 120, 0.28) 0%, rgba(180, 110, 40, 0.12) 45%, rgba(22, 14, 8, 0.88) 85%, rgba(12, 7, 4, 0.98) 100%),
-    repeating-linear-gradient(91deg, rgba(20, 10, 5, 0.3) 0 3px, transparent 3px 26px),
-    linear-gradient(175deg, #2A1C12 0%, #21160D 45%, #140C07 100%);
-}
-.screen[data-variant="truc"] .beer-ring-1,
-.screen:has([data-variant="truc"]) .beer-ring-1 {
-  border: 2.5px solid rgba(158, 43, 37, 0.45);
-  box-shadow: inset 0 0 8px rgba(110, 25, 20, 0.35), 0 0 3px rgba(220, 70, 60, 0.15);
-}
-.screen[data-variant="truc"] .beer-ring-2,
-.screen:has([data-variant="truc"]) .beer-ring-2 {
-  border: 1.5px solid rgba(158, 43, 37, 0.25);
-  box-shadow: inset 0 0 4px rgba(90, 20, 15, 0.2);
-}
+/* --- 6. Català: Monedes de Coure & Pedretes --- */
 /* Monedes de coure (3 punts) per a NOSALTRES */
 .screen[data-variant="truc"] .score.us .tento,
 .screen:has([data-variant="truc"]) .score.us .tento {
@@ -1265,33 +1125,32 @@ body > nav, nav:has(.shell-me), nav:has(.shell-signout), nav.shell-strip, .shell
 /* Quick Boteco Shouts Rail */
 .boteco-shouts {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 4px;
+  justify-content: center;
+  gap: 6px;
   margin-block-start: 6px;
   padding-block-start: 5px;
   border-top: 1px solid rgba(69, 51, 35, 0.6);
 }
 
 .btn-quick-shout {
-  flex: 1;
+  flex: 0 1 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   background: #221812;
-  color: #d4c3ad;
+  color: #dfd1bf;
   border: 1px solid #3e2c1e;
   box-sizing: border-box;
   min-inline-size: 24px;
   min-block-size: 24px;
   block-size: 24px;
-  padding: 2px 6px;
+  padding: 2px 10px;
   border-radius: var(--r-sm);
-  font-size: clamp(9px, 1.8vw, 10px);
+  font-size: clamp(10px, 1.8vw, 11px);
   font-weight: 600;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   cursor: pointer;
   transition: all 100ms ease;
 }

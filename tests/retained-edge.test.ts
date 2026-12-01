@@ -14,6 +14,8 @@ Deno.test("a retained edge directory carries its baseline and actors through the
   const afterTimers = { name: "022_after_timers", sql: await Deno.readTextFile(new URL("../services/database/sql/022_after_timers.sql", import.meta.url)) };
   const dayClock = { name: "023_day_clock", sql: await Deno.readTextFile(new URL("../services/database/sql/023_day_clock.sql", import.meta.url)) };
   const conversation = { name: "024_conversation", sql: await Deno.readTextFile(new URL("../services/database/sql/024_conversation.sql", import.meta.url)) };
+  const strict = { name: "025_strict_engines", sql: await Deno.readTextFile(new URL("../services/database/sql/025_strict_engines.sql", import.meta.url)) };
+  const sesEngines = { name: "026_ses_engines", sql: await Deno.readTextFile(new URL("../services/database/sql/026_ses_engines.sql", import.meta.url)) };
   const db = await PGlite.create();
   try {
     const names: string[] = [];
@@ -41,7 +43,11 @@ Deno.test("a retained edge directory carries its baseline and actors through the
     assert.deepEqual((await snapshot()).rows, before);
     assert.deepEqual(await applyScripts(db, [...baseline, upgrade, mecha, rule, transition, afterTimers, dayClock, conversation], () => {}), [conversation.name]);
     assert.deepEqual((await snapshot()).rows, before);
-    assert.deepEqual(await applyScripts(db, [...baseline, upgrade, mecha, rule, transition, afterTimers, dayClock, conversation], () => {}), []);
+    assert.deepEqual(await applyScripts(db, [...baseline, upgrade, mecha, rule, transition, afterTimers, dayClock, conversation, strict], () => {}), [strict.name]);
+    assert.deepEqual((await snapshot()).rows, before);
+    assert.deepEqual(await applyScripts(db, [...baseline, upgrade, mecha, rule, transition, afterTimers, dayClock, conversation, strict, sesEngines], () => {}), [sesEngines.name]);
+    assert.deepEqual((await snapshot()).rows, before);
+    assert.deepEqual(await applyScripts(db, [...baseline, upgrade, mecha, rule, transition, afterTimers, dayClock, conversation, strict, sesEngines], () => {}), []);
     assert.deepEqual((await db.query("SELECT to_regclass('conversation.binding') AS b, to_regclass('conversation.member') AS m, to_regclass('conversation.xmpp_account') AS x")).rows, [{ b: "conversation.binding", m: "conversation.member", x: "conversation.xmpp_account" }]);
     assert.deepEqual((await db.query("SELECT to_regprocedure('hybrid_truco_match.engine(jsonb)') AS engine")).rows, [{ engine: null }]);
   } finally {

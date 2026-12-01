@@ -7,7 +7,7 @@ export type CloudflareAiBinding = { run(model: string, input: Record<string, unk
 export const CLARIFY_CHOICE = "clarify";
 export const DEFAULT_OLLAMA_MODEL = "gemma4:e4b";
 export const DEFAULT_CLOUDFLARE_MODEL = "@cf/google/gemma-4-26b-a4b-it";
-export const DEFAULT_CLARIFICATION = "Não entendi qual jogada você quis fazer. Mande o número da jogada ou toque num botão.";
+export const DEFAULT_CLARIFICATION = "Não entendi qual jogada você quis fazer. Mande o número da jogada.";
 
 const GENERIC_STOPWORDS = new Set([
   "jogar",

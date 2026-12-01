@@ -29,6 +29,8 @@ export function createHatch({ database, env }: { database: PGliteDatabase; env: 
   const whatsappFlag = typeof env.WHATSAPP_BRIDGE_ENABLED === "string"
     ? env.WHATSAPP_BRIDGE_ENABLED.trim().toLowerCase()
     : "";
+  const whatsappEnabled = whatsappFlag === "1" || whatsappFlag === "true"
+    || (whatsappFlag === "" && Boolean(env.HATCH_WHATSAPP));
   let recovery: Promise<void> | undefined;
   const ensureRecovered = () => {
     recovery ??= runtime.recover().catch(error => {
@@ -45,7 +47,7 @@ export function createHatch({ database, env }: { database: PGliteDatabase; env: 
     basePath: "/conversation",
     publicOrigin,
     channels: {
-      whatsappEnabled: whatsappFlag === "1" || whatsappFlag === "true",
+      whatsappEnabled,
     },
     upgradeWebSocket(_request, protocol) {
       const Pair = (globalThis as unknown as { WebSocketPair?: new () => [WebSocket, WebSocket] }).WebSocketPair;

@@ -297,10 +297,7 @@ func run() error {
 	if channelPort == "" {
 		channelPort = "8767"
 	}
-	defaultRuntime := os.Getenv("TRUCO_CONVERSATION_URL")
-	if defaultRuntime == "" {
-		defaultRuntime = "http://127.0.0.1:" + channelPort + "/conversation"
-	}
+	defaultRuntime := resolveRuntimeOrigin(os.Getenv("TRUCO_CONVERSATION_URL"), os.Getenv("PUBLIC_ORIGIN"), channelPort)
 	runtimeOrigin := flag.String("runtime", defaultRuntime, "conversation runtime base URL (e.g. http://127.0.0.1:8767/conversation or https://<worker>.workers.dev/conversation)")
 	tokenFile := flag.String("channel-token", "../.channel-token-"+channelPort, "the runtime's channel credential file (falls back to CONVERSATION_CHANNEL_TOKEN env var)")
 	flag.Parse()
@@ -403,6 +400,16 @@ func run() error {
 	case err := <-serverFailed:
 		return err
 	}
+}
+
+func resolveRuntimeOrigin(envRuntime, publicOrigin, channelPort string) string {
+	if trimmed := strings.TrimSpace(envRuntime); trimmed != "" {
+		return trimmed
+	}
+	if pub := strings.TrimRight(strings.TrimSpace(publicOrigin), "/"); pub != "" {
+		return pub + "/conversation"
+	}
+	return "http://127.0.0.1:" + channelPort + "/conversation"
 }
 
 func main() {

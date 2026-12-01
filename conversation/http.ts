@@ -253,7 +253,7 @@ export function createConversationHandler({
           : kind === "poll" && string("poll") && /^[0-9a-f]{64}$/.test(string("option", 64) ?? "")
             ? {...base, kind: "choice", quoted: string("poll"), option: string("option", 64)}
           : kind === "choice" && (Number.isInteger(input.number) || string("label", 64))
-            ? {...base, kind, quoted: string("quoted"), ...(Number.isInteger(input.number) ? {number: input.number as number} : {label: string("label", 64)!})}
+            ? {...base, kind, quoted: string("quoted"), ...(Number.isInteger(input.number) ? {number: input.number as number, ...(input.covered === true ? {covered: true} : {})} : {label: string("label", 64)!})}
           : (() => { throw new Refusal("Unknown input kind"); })();
         const {outcome, notice, input: received} = await runtime.receive(typed);
         return {outcome, notice, input: received};

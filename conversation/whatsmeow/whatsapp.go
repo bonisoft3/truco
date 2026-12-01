@@ -1,9 +1,13 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
+	"image"
+	"image/jpeg"
+	"image/png"
 	"strings"
 	"time"
 
@@ -128,8 +132,45 @@ func (w WhatsApp) connected() error {
 	return nil
 }
 
+func imageMetadata(raw []byte) (uint32, uint32, []byte, error) {
+	src, err := png.Decode(bytes.NewReader(raw))
+	if err != nil {
+		return 0, 0, nil, fmt.Errorf("decode image: %w", err)
+	}
+	b := src.Bounds()
+	w, h := b.Dx(), b.Dy()
+	if w <= 0 || h <= 0 {
+		return 0, 0, nil, fmt.Errorf("invalid image dimensions %dx%d", w, h)
+	}
+	const maxSide = 160
+	tw, th := w, h
+	if w >= h && w > maxSide {
+		tw = maxSide
+		th = max(1, (h*maxSide+w/2)/w)
+	} else if h > maxSide {
+		th = maxSide
+		tw = max(1, (w*maxSide+h/2)/h)
+	}
+	dst := image.NewRGBA(image.Rect(0, 0, tw, th))
+	for y := range th {
+		sy := b.Min.Y + y*h/th
+		for x := range tw {
+			dst.Set(x, y, src.At(b.Min.X+x*w/tw, sy))
+		}
+	}
+	var buf bytes.Buffer
+	if err := jpeg.Encode(&buf, dst, &jpeg.Options{Quality: 60}); err != nil {
+		return 0, 0, nil, fmt.Errorf("encode thumbnail: %w", err)
+	}
+	return uint32(w), uint32(h), buf.Bytes(), nil
+}
+
 func (w WhatsApp) PrepareImage(ctx context.Context, png []byte, caption string) (Outgoing, error) {
 	if err := w.connected(); err != nil {
+		return nil, err
+	}
+	width, height, thumb, err := imageMetadata(png)
+	if err != nil {
 		return nil, err
 	}
 	upload, err := w.Client.Upload(ctx, png, whatsmeow.MediaImage)
@@ -139,6 +180,9 @@ func (w WhatsApp) PrepareImage(ctx context.Context, png []byte, caption string) 
 	return &waE2E.Message{ImageMessage: &waE2E.ImageMessage{
 		Caption:       proto.String(caption),
 		Mimetype:      proto.String("image/png"),
+		Width:         proto.Uint32(width),
+		Height:        proto.Uint32(height),
+		JPEGThumbnail: thumb,
 		URL:           proto.String(upload.URL),
 		DirectPath:    proto.String(upload.DirectPath),
 		MediaKey:      upload.MediaKey,
@@ -164,11 +208,25 @@ func (w WhatsApp) PrepareText(_ context.Context, text string) (Outgoing, error) 
 	return &waE2E.Message{Conversation: proto.String(text)}, nil
 }
 
+func NamespaceConversation(scope, chatJID string) string {
+	if scope == "" {
+		return chatJID
+	}
+	return scope + "|" + chatJID
+}
+
+func ExtractChatJID(conversation string) string {
+	if _, jid, ok := strings.Cut(conversation, "|"); ok {
+		return jid
+	}
+	return conversation
+}
+
 func (w WhatsApp) Send(ctx context.Context, conversation string, outgoing Outgoing) (string, error) {
 	if w.Client == nil {
 		return "", errors.New("WhatsApp is not connected")
 	}
-	to, err := types.ParseJID(conversation)
+	to, err := types.ParseJID(ExtractChatJID(conversation))
 	if err != nil {
 		return "", err
 	}

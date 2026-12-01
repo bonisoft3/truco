@@ -3,13 +3,33 @@
     "name": "conversation",
     "edge": {
       "kind": "worker",
-      "src": "conversation/dist/edge.js",
       "route": "/conversation",
       "environment": [],
       "secrets": [
         "CONVERSATION_CHANNEL_TOKEN"
       ],
-      "publicAttributes": {}
+      "publicAttributes": {},
+      "src": "conversation/dist/edge.js"
+    }
+  },
+  {
+    "name": "whatsapp",
+    "edge": {
+      "kind": "container",
+      "port": 8772,
+      "instanceType": "basic",
+      "route": "/whatsapp",
+      "environment": [],
+      "secrets": [
+        "CONVERSATION_CHANNEL_TOKEN"
+      ],
+      "publicAttributes": {},
+      "sleepAfter": "65m",
+      "internet": true,
+      "vars": {
+        "WHATSAPP_MAX_TABLES": "10",
+        "WHATSAPP_SESSION_TTL": "1h"
+      }
     }
   }
 ]

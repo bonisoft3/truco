@@ -3,16 +3,19 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"go.mau.fi/whatsmeow"
 	"go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/types"
 	"go.mau.fi/whatsmeow/types/events"
+	"google.golang.org/protobuf/proto"
 )
 
 type fakeControlSession struct {
@@ -56,6 +59,17 @@ func (f *fakeControlSession) JoinedGroups(context.Context) ([]*types.GroupInfo, 
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return f.groups, nil
+}
+
+func (f *fakeControlSession) GroupInfo(_ context.Context, jid types.JID) (*types.GroupInfo, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, g := range f.groups {
+		if g != nil && g.JID.ToNonAD() == jid.ToNonAD() {
+			return g, nil
+		}
+	}
+	return nil, errors.New("group not found")
 }
 
 func (f *fakeControlSession) LIDLookup() LIDLookup { return nil }
@@ -163,6 +177,7 @@ func TestControlHandlerLifecycleAndSecurityGates(t *testing.T) {
 		noopSender{},
 		"",
 		"test-operator-token",
+		0,
 	)
 	if err != nil {
 		t.Fatalf("NewController: %v", err)
@@ -381,5 +396,347 @@ func TestDynamicSenderResolvesCreatedAndUnlinkedClient(t *testing.T) {
 	}
 	if _, err := dyn.current(); err == nil || !strings.Contains(err.Error(), "not connected") {
 		t.Fatalf("dynamic sender after Unlink = %v, want not connected error", err)
+	}
+}
+
+type sentText struct {
+	conversation string
+	text         string
+}
+
+type recordingTextSender struct {
+	mu   sync.Mutex
+	sent []sentText
+}
+
+func (r *recordingTextSender) PrepareImage(context.Context, []byte, string) (Outgoing, error) {
+	return "img", nil
+}
+func (r *recordingTextSender) PreparePoll(context.Context, string, []string) (Outgoing, error) {
+	return "poll", nil
+}
+func (r *recordingTextSender) PrepareText(_ context.Context, text string) (Outgoing, error) {
+	return text, nil
+}
+func (r *recordingTextSender) Send(_ context.Context, conversation string, outgoing Outgoing) (string, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if text, ok := outgoing.(string); ok {
+		r.sent = append(r.sent, sentText{conversation: conversation, text: text})
+	}
+	return "wa-sent", nil
+}
+
+func (r *recordingTextSender) texts() []sentText {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return append([]sentText(nil), r.sent...)
+}
+
+func TestOnDemandDMAndGroupPlayAndStop(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	var mu sync.Mutex
+	var channelCalls []map[string]any
+	runtimeSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Fatalf("decode %s: %v", r.URL.Path, err)
+		}
+		body["_path"] = r.URL.Path
+		mu.Lock()
+		channelCalls = append(channelCalls, body)
+		mu.Unlock()
+		switch r.URL.Path {
+		case "/conversation/channel/interrupted":
+			_, _ = w.Write([]byte(`{"uncertain":0}`))
+		case "/conversation/channel/receive":
+			_, _ = w.Write([]byte(`{"outcome":"applied","notice":"","input":"ok"}`))
+		case "/conversation/channel/deliveries":
+			_, _ = w.Write([]byte(`{"deliveries":[]}`))
+		default:
+			_, _ = w.Write([]byte(`{}`))
+		}
+	}))
+	defer runtimeSrv.Close()
+
+	db, container, err := openStore(ctx, t.TempDir())
+	if err != nil {
+		t.Fatalf("openStore: %v", err)
+	}
+	defer db.Close()
+	defer container.Close()
+
+	stateStore, err := newActiveGroupStore(ctx, db)
+	if err != nil {
+		t.Fatalf("newActiveGroupStore: %v", err)
+	}
+
+	selfJID := types.NewJID("5511999999999", types.DefaultUserServer)
+	friendPN := types.NewJID("5511777777777", types.DefaultUserServer)
+	strangerPN := types.NewJID("5511666666666", types.DefaultUserServer)
+	groupJID := types.NewJID("120363000000000009", types.GroupServer)
+	sender := &recordingTextSender{}
+
+	fake := &fakeControlSession{
+		hasDev:   true,
+		identity: Identity{PN: selfJID},
+		groups: []*types.GroupInfo{
+			{
+				JID:       groupJID,
+				GroupName: types.GroupName{Name: "Mesa Livre"},
+				Participants: []types.GroupParticipant{
+					{JID: friendPN, PhoneNumber: friendPN},
+				},
+			},
+		},
+	}
+
+	ctrl, err := NewController(
+		ctx,
+		fake,
+		stateStore,
+		NewChannel(runtimeSrv.URL+"/conversation", "", "test-token"),
+		&Status{},
+		sender,
+		"",
+		"test-operator-token",
+		time.Hour,
+	)
+	if err != nil {
+		t.Fatalf("NewController: %v", err)
+	}
+	ctrl.onConnected()
+
+	waitForCalls := func(pred func([]map[string]any) bool) []map[string]any {
+		t.Helper()
+		deadline := time.Now().Add(2 * time.Second)
+		for time.Now().Before(deadline) {
+			mu.Lock()
+			snap := append([]map[string]any(nil), channelCalls...)
+			mu.Unlock()
+			if pred(snap) {
+				return snap
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		t.Fatalf("timed out waiting for expected calls; got %+v", channelCalls)
+		return nil
+	}
+
+	// Non-owner in an un-admitted DM cannot start a table.
+	ctrl.receiveMessage(ctx, &events.Message{
+		Info: types.MessageInfo{
+			MessageSource: types.MessageSource{Chat: strangerPN, Sender: strangerPN, IsFromMe: false},
+			ID:            "stranger-1",
+		},
+		Message: &waE2E.Message{Conversation: proto.String("/truco play")},
+	})
+	if len(ctrl.Snapshot().ActiveChats) != 0 {
+		t.Fatalf("un-admitted stranger DM must not activate: %+v", ctrl.Snapshot().ActiveChats)
+	}
+
+	// Owner typing /truco play in a 1:1 friend DM admits shared-hand and deals.
+	ctrl.receiveMessage(ctx, &events.Message{
+		Info: types.MessageInfo{
+			MessageSource: types.MessageSource{Chat: friendPN, Sender: selfJID, IsFromMe: true},
+			ID:            "dm-start-1",
+		},
+		Message: &waE2E.Message{Conversation: proto.String("/truco play")},
+	})
+	calls := waitForCalls(func(c []map[string]any) bool {
+		for _, item := range c {
+			if item["_path"] == "/conversation/channel/receive" && item["conversation"] == friendPN.String() && item["kind"] == "start" {
+				return true
+			}
+		}
+		return false
+	})
+	_ = calls
+	snap := ctrl.Snapshot()
+	if snap.ExpiresAt == 0 || len(snap.ActiveChats) != 1 || snap.ActiveChats[0].Kind != "dm" || snap.ActiveChats[0].JID != friendPN.String() {
+		t.Fatalf("unexpected snapshot after DM /truco play: %+v", snap)
+	}
+
+	// Friend's non-quoted word in admitted DM runs deterministic choice (no LLM prompt).
+	ctrl.receiveMessage(ctx, &events.Message{
+		Info: types.MessageInfo{
+			MessageSource: types.MessageSource{Chat: friendPN, Sender: friendPN, IsFromMe: false},
+			ID:            "dm-choice-1",
+		},
+		Message: &waE2E.Message{Conversation: proto.String("truco")},
+	})
+	waitForCalls(func(c []map[string]any) bool {
+		for _, item := range c {
+			if item["message"] == "dm-choice-1" && item["kind"] == "choice" && item["label"] == "truco" && item["sender"] == friendPN.String() {
+				return true
+			}
+		}
+		return false
+	})
+
+	// Friend quote-replying an image runs prompt resolution with quoted ID.
+	ctrl.receiveMessage(ctx, &events.Message{
+		Info: types.MessageInfo{
+			MessageSource: types.MessageSource{Chat: friendPN, Sender: friendPN, IsFromMe: false},
+			ID:            "dm-quote-1",
+		},
+		Message: &waE2E.Message{
+			ExtendedTextMessage: &waE2E.ExtendedTextMessage{
+				Text:        proto.String("manda a primeira"),
+				ContextInfo: &waE2E.ContextInfo{StanzaID: proto.String("img-1")},
+			},
+		},
+	})
+	waitForCalls(func(c []map[string]any) bool {
+		for _, item := range c {
+			if item["message"] == "dm-quote-1" && item["kind"] == "prompt" && item["quoted"] == "img-1" && item["prompt"] == "manda a primeira" {
+				return true
+			}
+		}
+		return false
+	})
+
+	// Owner typing /truco play in a group admits that group via GroupInfo without UI pre-selection.
+	ctrl.receiveMessage(ctx, &events.Message{
+		Info: types.MessageInfo{
+			MessageSource: types.MessageSource{Chat: groupJID, Sender: selfJID, IsFromMe: true},
+			ID:            "grp-start-1",
+		},
+		Message: &waE2E.Message{Conversation: proto.String("/truco play")},
+	})
+	waitForCalls(func(c []map[string]any) bool {
+		for _, item := range c {
+			if item["_path"] == "/conversation/channel/receive" && item["conversation"] == groupJID.String() && item["kind"] == "start" {
+				return true
+			}
+		}
+		return false
+	})
+	if len(ctrl.Snapshot().ActiveChats) != 2 {
+		t.Fatalf("expected 2 active chats (dm + group), got %+v", ctrl.Snapshot().ActiveChats)
+	}
+
+	// Owner typing /truco parar closes the DM, sends closing text, and revokes binding.
+	ctrl.receiveMessage(ctx, &events.Message{
+		Info: types.MessageInfo{
+			MessageSource: types.MessageSource{Chat: friendPN, Sender: selfJID, IsFromMe: true},
+			ID:            "dm-stop-1",
+		},
+		Message: &waE2E.Message{Conversation: proto.String("/truco parar")},
+	})
+	waitForCalls(func(c []map[string]any) bool {
+		for _, item := range c {
+			if item["_path"] == "/conversation/channel/revoke" && item["conversation"] == friendPN.String() {
+				return true
+			}
+		}
+		return false
+	})
+	if chats := ctrl.Snapshot().ActiveChats; len(chats) != 1 || chats[0].JID != groupJID.String() {
+		t.Fatalf("expected only group remaining after DM stop, got %+v", chats)
+	}
+	if sent := sender.texts(); len(sent) == 0 || sent[len(sent)-1].conversation != friendPN.String() || sent[len(sent)-1].text != chatStoppedText {
+		t.Fatalf("expected closing message on DM stop, got %+v", sent)
+	}
+}
+
+func TestSessionTTLSendsGoodbyeAndUnlinks(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	var mu sync.Mutex
+	var revoked []string
+	runtimeSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		switch r.URL.Path {
+		case "/conversation/channel/revoke":
+			if conv, ok := body["conversation"].(string); ok {
+				mu.Lock()
+				revoked = append(revoked, conv)
+				mu.Unlock()
+			}
+			_, _ = w.Write([]byte(`{}`))
+		case "/conversation/channel/interrupted":
+			_, _ = w.Write([]byte(`{"uncertain":0}`))
+		case "/conversation/channel/deliveries":
+			_, _ = w.Write([]byte(`{"deliveries":[]}`))
+		default:
+			_, _ = w.Write([]byte(`{}`))
+		}
+	}))
+	defer runtimeSrv.Close()
+
+	db, container, err := openStore(ctx, t.TempDir())
+	if err != nil {
+		t.Fatalf("openStore: %v", err)
+	}
+	defer db.Close()
+	defer container.Close()
+
+	stateStore, err := newActiveGroupStore(ctx, db)
+	if err != nil {
+		t.Fatalf("newActiveGroupStore: %v", err)
+	}
+
+	selfJID := types.NewJID("5511999999999", types.DefaultUserServer)
+	friendPN := types.NewJID("5511777777777", types.DefaultUserServer)
+	sender := &recordingTextSender{}
+	fake := &fakeControlSession{hasDev: true, identity: Identity{PN: selfJID}}
+
+	ctrl, err := NewController(
+		ctx,
+		fake,
+		stateStore,
+		NewChannel(runtimeSrv.URL+"/conversation", "", "test-token"),
+		&Status{},
+		sender,
+		"",
+		"test-operator-token",
+		80*time.Millisecond,
+	)
+	if err != nil {
+		t.Fatalf("NewController: %v", err)
+	}
+	ctrl.onConnected()
+	if _, err := ctrl.admitDirectChat(ctx, friendPN); err != nil {
+		t.Fatalf("admitDirectChat: %v", err)
+	}
+
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		if ctrl.Snapshot().State == StateUnpaired {
+			break
+		}
+		time.Sleep(15 * time.Millisecond)
+	}
+	if ctrl.Snapshot().State != StateUnpaired {
+		t.Fatalf("expected TTL expiry to unlink session, still %+v", ctrl.Snapshot())
+	}
+	sent := sender.texts()
+	if len(sent) != 1 || sent[0].conversation != friendPN.String() || sent[0].text != sessionGoodbyeText {
+		t.Fatalf("expected Nezinho goodbye message in active DM, got %+v", sent)
+	}
+	mu.Lock()
+	gotRevoked := strings.Join(revoked, ",")
+	mu.Unlock()
+	if !strings.Contains(gotRevoked, friendPN.String()) || !strings.Contains(gotRevoked, selfJID.String()) {
+		t.Fatalf("expected both DM and self-chat revoked on TTL expiry, got %q", gotRevoked)
+	}
+}
+
+func TestResolveRuntimeOrigin(t *testing.T) {
+	if got := resolveRuntimeOrigin("http://conversation:8767/conversation", "https://truco.bonisoft3.com", "8767"); got != "http://conversation:8767/conversation" {
+		t.Fatalf("explicit envRuntime = %q", got)
+	}
+	if got := resolveRuntimeOrigin("", "https://truco.bonisoft3.com/", "8767"); got != "https://truco.bonisoft3.com/conversation" {
+		t.Fatalf("PUBLIC_ORIGIN fallback = %q", got)
+	}
+	if got := resolveRuntimeOrigin("", "", "8767"); got != "http://127.0.0.1:8767/conversation" {
+		t.Fatalf("local port default = %q", got)
 	}
 }

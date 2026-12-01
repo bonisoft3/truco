@@ -422,11 +422,15 @@ body:has([data-screen="arena"]) > nav a {
      the final word on every trick of it. A word beside the epithet, not a
      control: pressing it never did anything. */
   & .seat-role {
-    font: 700 clamp(0.5rem, 1.15dvh, 0.6875rem)/1.6 ui-sans-serif, system-ui, sans-serif;
+    font: 700 clamp(0.5rem, 1.15dvh, 0.6875rem)/1.4 ui-sans-serif, system-ui, sans-serif;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     white-space: nowrap;
     color: var(--pad-ink);
+    padding: 1px 6px;
+    border-radius: var(--r-full);
+    background: color-mix(in oklch, var(--pad-ink) 10%, transparent);
+    border: 1px solid color-mix(in oklch, var(--pad-ink) 22%, transparent);
   }
 
   /* Mão plays first and pé plays last. Which you hold follows from who led the
@@ -2041,6 +2045,10 @@ body:has([data-screen="arena"]) > nav a {
     block-size: auto;
     min-block-size: auto;
     margin-block: 6px;
+    padding: 8px 18px;
+    border-radius: var(--r-md);
+    background: rgba(20, 14, 10, 0.78);
+    border: 1px solid color-mix(in oklch, var(--rim) 40%, transparent);
     text-align: center;
   }
   & .over #over-line {
@@ -2157,7 +2165,7 @@ body:has([data-screen="arena"]) > nav a {
       background: linear-gradient(180deg, #241812 0%, #160f0b 100%);
       border: 1px solid #4a3424;
       border-radius: var(--r-sm);
-      color: #b8a48e;
+      color: #dfd1bf;
       font: 700 0.6875rem/1 ui-sans-serif, system-ui, sans-serif;
       letter-spacing: 0.08em;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
@@ -2617,7 +2625,7 @@ body:has([data-screen="arena"]) > nav a {
   padding: 0 clamp(6px, 1.4vw, 10px);
   background: linear-gradient(180deg, #241812 0%, #160f0b 100%);
   border: 1px solid #4a3424;
-  color: #a8947e;
+  color: #dfd1bf;
   border-radius: var(--r-md);
   font-size: 0.8125rem;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
@@ -2643,10 +2651,10 @@ body:has([data-screen="arena"]) > nav a {
   border-radius: var(--radius-2);
   color: var(--primary);
 }
-.screen .act.wager { border-color: var(--accent); color: var(--accent); }
+.screen .act.wager { border-color: color-mix(in oklch, var(--rim) 65%, #000); color: #1A1008; }
 .screen .act.wager.hot { border-color: var(--attention); color: #fff; }
 .screen .act.wager.risk { border-color: color-mix(in oklch, var(--danger) 65%, #000); color: #FFF7F3; }
-.screen .act.bloom { border-color: var(--attention); color: var(--attention); }
+.screen .act.bloom { border-color: color-mix(in oklch, var(--attention) 75%, #000); color: #1A1008; }
 
 /* Nothing of the second wager is drawn unless the dealer says this seat can
    say it. Which tables deal an envido, which deal a flor, when the window is

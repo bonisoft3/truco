@@ -38,6 +38,9 @@ _afterTimers: _ @embed(file="services/database/sql/022_after_timers.sql", type=t
 _dayClock: _ @embed(file="services/database/sql/023_day_clock.sql", type=text)
 // Durable conversation bindings, admitted senders, rendered frames, and outbound deliveries.
 _conversation: _ @embed(file="services/database/sql/024_conversation.sql", type=text)
+_strictEngines: _ @embed(file="services/database/sql/025_strict_engines.sql", type=text)
+// The engines over SES 2.3.0; 025 keeps the bytes a database ran.
+_sesEngines: _ @embed(file="services/database/sql/026_ses_engines.sql", type=text)
 
 code: pronto.#App & {
 	state: {
@@ -56,8 +59,11 @@ code: pronto.#App & {
 		migrations: "022_after_timers": {operations: [{sql: {up: _afterTimers, onComplete: true}}]}
 		migrations: "023_day_clock": {operations: [{sql: {up: _dayClock, onComplete: true}}]}
 		migrations: "024_conversation": {operations: [{sql: {up: _conversation, onComplete: true}}]}
+		migrations: "025_strict_engines": {operations: [{sql: {up: _strictEngines, onComplete: true}}]}
+		migrations: "026_ses_engines": {operations: [{sql: {up: _sesEngines, onComplete: true}}]}
 		rawMigrations: [
 			{name: "003_rls.sql", src: "services/database/baseline/003_rls.txt"},
+			{name: "004_types.sql", src: "services/database/baseline/004_types.txt"},
 			// As deployed before atomic RLS DDL (#2444); live directories check its digest.
 			{name: "005_create_tables.sql", src: "services/database/baseline/005_create_tables.sql"},
 			{name: "016_mecha_actors.sql", src: "services/database/baseline/016_mecha_actors.sql"},
@@ -496,7 +502,20 @@ code: pronto.#App & {
 			}
 			whatsapp: {
 				kind: "container"
-				note: "Personal WhatsApp (whatsmeow) group-vs-bot worker with SQLite session store and in-app QR pairing control plane."
+				note: "Personal WhatsApp (whatsmeow) multi-session pool worker with SQLite session store and in-app QR pairing."
+				edge: {
+					kind:         "container"
+					route:        "/whatsapp"
+					port:         8772
+					instanceType: "basic"
+					sleepAfter:   "65m"
+					internet:     true
+					vars: {
+						WHATSAPP_MAX_TABLES:  "10"
+						WHATSAPP_SESSION_TTL: "1h"
+					}
+					secrets: ["CONVERSATION_CHANNEL_TOKEN"]
+				}
 				door: {
 					route: "/whatsapp"
 					port:  8772
@@ -1119,9 +1138,10 @@ cluster: surface: targets: whatsapp: bayt.healthcheck.http200 & {
 		shell: "nu"
 		do:    "cd conversation/whatsmeow; ^mise install; ^mise x -- go run . --serve --listen=127.0.0.1:8772 --base-path=/whatsapp --session=.session"
 		env: {
-			TRUCO_CONVERSATION_URL:    "http://127.0.0.1:8767/conversation"
+			TRUCO_CONVERSATION_URL:     "http://127.0.0.1:8767/conversation"
 			CONVERSATION_CHANNEL_TOKEN: "${CONVERSATION_CHANNEL_TOKEN:-dev-conversation-channel-token}"
-			WHATSAPP_OPERATOR_TOKEN:    "${WHATSAPP_OPERATOR_TOKEN:-}"
+			WHATSAPP_MAX_TABLES:        "${WHATSAPP_MAX_TABLES:-10}"
+			WHATSAPP_SESSION_TTL:       "${WHATSAPP_SESSION_TTL:-1h}"
 		}
 		after: conversation: "healthy"
 	}
@@ -1139,6 +1159,7 @@ cluster: surface: targets: whatsapp: bayt.healthcheck.http200 & {
 				"conversation/whatsmeow/logger.go",
 				"conversation/whatsmeow/main.go",
 				"conversation/whatsmeow/policy.go",
+				"conversation/whatsmeow/pool.go",
 				"conversation/whatsmeow/status.go",
 				"conversation/whatsmeow/view.go",
 				"conversation/whatsmeow/whatsapp.go",
@@ -1162,7 +1183,8 @@ cluster: surface: targets: whatsapp: bayt.healthcheck.http200 & {
 		environment: {
 			TRUCO_CONVERSATION_URL:     "http://conversation:8767/conversation"
 			CONVERSATION_CHANNEL_TOKEN: "${CONVERSATION_CHANNEL_TOKEN:-dev-conversation-channel-token}"
-			WHATSAPP_OPERATOR_TOKEN:    "${WHATSAPP_OPERATOR_TOKEN:-}"
+			WHATSAPP_MAX_TABLES:        "${WHATSAPP_MAX_TABLES:-10}"
+			WHATSAPP_SESSION_TTL:       "${WHATSAPP_SESSION_TTL:-1h}"
 		}
 		restart: "on-failure"
 	}
@@ -1228,7 +1250,7 @@ loop: surface: checks: "online_integration": {
 build: checks: "acceptance": {
 	browser: true
 	cmds: [
-		"\(pronto.#Harness.check); deno run \(pronto.#Harness.flags) --unstable-raw-imports --allow-read --allow-write --allow-net --allow-env --allow-run --allow-sys --unsafely-ignore-certificate-errors=caddy tests/acceptance.ts .",
+		"\(pronto.#Harness.check); deno run \(pronto.#Harness.flags) --unstable-raw-imports --allow-all --unsafely-ignore-certificate-errors=caddy tests/acceptance.ts .",
 	]
 	note: "walks the brief's acceptance checklist against the running table: deal, play, raise, score, pickers, both screens"
 }

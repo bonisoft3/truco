@@ -7,8 +7,14 @@ import (
 
 // Target and Frame are the runtime's public frame (render.ts), as deliveries carry it.
 type Target struct {
-	ID    string `json:"id"`
-	Label string `json:"label"`
+	ID      string         `json:"id"`
+	Label   string         `json:"label"`
+	Event   string         `json:"event,omitempty"`
+	Payload map[string]any `json:"payload,omitempty"`
+}
+
+func (t Target) isCoveredPlay() bool {
+	return t.Event == "play" && t.Payload["covered"] == true
 }
 
 type Frame struct {
@@ -24,18 +30,53 @@ const maxPollOptions = 12
 
 const pollName = "Nossa vez · escolha uma jogada"
 
-// Caption numbers every target in frame order, the order the runtime reads a
-// number back in; the text is the Baileys worker's (channel-view.mjs).
-func Caption(frame Frame, selfChat bool) string {
-	lines := make([]string, len(frame.Targets))
-	for i, target := range frame.Targets {
-		lines[i] = fmt.Sprintf("%d. %s", i+1, target.Label)
+func shortLabel(label string) string {
+	if after, ok := strings.CutPrefix(label, "Jogar "); ok {
+		if idx := strings.Index(after, " · carta "); idx >= 0 {
+			after = after[:idx]
+		}
+		return after
 	}
-	list := strings.Join(lines, "\n")
-	if selfChat {
-		return "Truco · sua mesa contra Nezinho\nMande o número da jogada:\n" + list
+	if label == "Abandonar partida" {
+		return "Abandonar"
 	}
-	return "Truco ao vivo · o grupo joga junto contra Nezinho.\nToque num botão ou mande o número da jogada:\n" + list
+	return label
+}
+
+// Caption formats the visible choices (excluding covered-* duplicates, which
+// use a 0-prefix like 01) into a compact image caption matching numeric input.
+func Caption(frame Frame, _ bool) string {
+	var cards, other []string
+	var hasCovered bool
+	num := 0
+	for _, target := range frame.Targets {
+		if target.isCoveredPlay() {
+			hasCovered = true
+			continue
+		}
+		num++
+		entry := fmt.Sprintf("%d. %s", num, shortLabel(target.Label))
+		if target.Event == "play" {
+			cards = append(cards, entry)
+		} else {
+			other = append(other, entry)
+		}
+	}
+	if num == 0 {
+		return "Fim de partida · mande /truco play pra jogar outra."
+	}
+	var lines []string
+	if len(cards) > 0 {
+		cardLine := strings.Join(cards, " · ")
+		if hasCovered {
+			cardLine += " (ex: 01 encobre)"
+		}
+		lines = append(lines, cardLine)
+	}
+	if len(other) > 0 {
+		lines = append(lines, strings.Join(other, " · "))
+	}
+	return "Mande o nº:\n" + strings.Join(lines, "\n")
 }
 
 // PollOptions are the frame's primary targets' labels, in primary order. A vote

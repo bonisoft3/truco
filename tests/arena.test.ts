@@ -167,6 +167,7 @@ Deno.test("folding a hand concedes only that hand, while resigning hands the hou
   t.click("btn-resign");
   assert(t.table().status === "over" && t.table().winner === "them", `the match went to "${t.table().winner}"`);
   assert(t.hand().felt_phase === "over" && t.hand().said === "resigned_you", `resigned hand reads felt_phase=${t.hand().felt_phase} said=${t.hand().said}`);
+  assert(t.hand().shout_word === "CORRI, SÔ" && t.hand().dialogue_state === "gone", `resigned hand shout=${t.hand().shout_word} dialogue=${t.hand().dialogue_state}`);
   assert(t.rows.held.every((h) => h.current === "no"), "resigning left held cards on the felt");
   t.click("btn-again");
   assert(t.table().seed === "777" && t.hand().id.startsWith("g777/"), `the next game is ${t.hand().id}`);
@@ -405,7 +406,7 @@ Deno.test({
     (m.one("#input-join-code") as unknown as { value: string }).value = "zape-envido-espada-k7m2";
     m.fire("form[data-form=join-table]", "submit");
     await settled(m);
-    assert(m.rows("truco_match_open").length === 0 && m.rows("lobby_tab")[0].note === "join_code_invalid", `mixed words opened ${JSON.stringify(m.rows("truco_match_open"))}`);
+    assert(m.rows("truco_match_open").length === 0 && m.rows("lobby_tab")[0].note === "join_code_invalid", `invalid mixed-language code: ${JSON.stringify({ opens: m.rows("truco_match_open"), tab: m.rows("lobby_tab") })}`);
     // A code is the bar's to remember and the arena's to ask for: the table
     // is joined from where you are, with no page of its own to go to. The
     // code is the room's id spelled out — list, the words' places, then the
@@ -591,6 +592,9 @@ Deno.test({
       const m = await screen(params);
       try {
         await settled(m);
+        // These synthetic speech rows test binding alone; the live arena fold
+        // otherwise replaces them with the speech derived from the actual hand.
+        for (const region of m.all("[data-on-mutation]")) region.removeAttribute("data-on-mutation");
         const hand = onFelt(m);
         const tag = params.locale ?? "pt-BR";
         assert(m.one("#btn-raise small").textContent?.trim() === `${raise} ${hand.next_rung}`, `${tag}: the raise hint`);

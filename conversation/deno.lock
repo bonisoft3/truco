@@ -8,7 +8,7 @@
     "npm:@fontsource/barlow@5.3.0": "5.3.0",
     "npm:@fontsource/noto-sans-symbols-2@5.3.0": "5.3.0",
     "npm:converse.js@14.0.1": "14.0.1_@popperjs+core@2.11.8_localforage@1.10.0",
-    "npm:playwright@1.61.1": "1.61.1",
+    "npm:playwright@1.65.1": "1.65.1",
     "npm:postgres@3.4.9": "3.4.9",
     "npm:saxes@6.0.0": "6.0.0"
   },
@@ -108,11 +108,6 @@
     "favico.js-slevomat@0.3.11": {
       "integrity": "sha512-fP1e3RqjT+zNo0yU0LBaSbJrQ7DWUbt+yVigkZ2VXRjNpAm6ZEsoM9FnN5Gdf/9r8/SlS84X7OhBESD6f7EihQ=="
     },
-    "fsevents@2.3.2": {
-      "integrity": "sha512-xiqMQR4xAeHTuB9uWm+fFRcIOgKBMiOBP+eXiyT7jsgVCq1bkVygt00oASowB7EdtpOHaaPgKt812P9ab+DDKA==",
-      "os": ["darwin"],
-      "scripts": true
-    },
     "gifuct-js@2.1.2": {
       "integrity": "sha512-rI2asw77u0mGgwhV3qA+OEgYqaDn5UNqgs+Bx0FGwSpuqfYn+Ir6RQY5ENNQ8SbIiG/m5gVa7CD5RriO4f4Lsg==",
       "dependencies": [
@@ -175,17 +170,14 @@
     "lodash-es@4.18.1": {
       "integrity": "sha512-J8xewKD/Gk22OZbhpOVSwcs60zhd95ESDwezOFuA3/099925PdHJ7OFHNTGtajL3AlZkykD32HykiMo+BIBI8A=="
     },
-    "playwright-core@1.61.1": {
-      "integrity": "sha512-h7Qlt6m4REp25qvIdvbDtVmD4LqVXfpRxhORv9L0jzETM05p4fuPJ3dKyuSXQxDSbXnmS79HAgi9589lGSpLkg==",
+    "playwright-core@1.65.1": {
+      "integrity": "sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw==",
       "bin": true
     },
-    "playwright@1.61.1": {
-      "integrity": "sha512-DWnY5o3YbLWK4GovuAVwpqL+1VwGNdUGrRr++8j8PtQQzvAVZUIMjKQ90fY689sEJZJBbZVw1rXaOKSTitkzPQ==",
+    "playwright@1.65.1": {
+      "integrity": "sha512-vJ1FuoOrNwOKHUIVEvSt3jT1L+wjjDpwhwIstKtfvTh8XIG4FG4bIFuvNdMxi81LGfAhUgUZleVFaOLY4RIUUw==",
       "dependencies": [
         "playwright-core"
-      ],
-      "optionalDependencies": [
-        "fsevents"
       ],
       "bin": true
     },
@@ -232,7 +224,7 @@
       "npm:@fontsource/barlow@5.3.0",
       "npm:@fontsource/noto-sans-symbols-2@5.3.0",
       "npm:converse.js@14.0.1",
-      "npm:playwright@1.61.1",
+      "npm:playwright@1.65.1",
       "npm:postgres@3.4.9",
       "npm:saxes@6.0.0"
     ]

@@ -1,11 +1,16 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"image"
+	"image/color"
+	"image/jpeg"
+	"image/png"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -168,7 +173,7 @@ const self, group = "123@s.whatsapp.net", "120363000000000001@g.us"
 func screen(revision int) *Frame {
 	png := base64.StdEncoding.EncodeToString([]byte("\x89PNG\r\n\x1a\n"))
 	return &Frame{ID: fmt.Sprintf("f-%d", revision), Revision: revision, Image: "data:image/png;base64," + png,
-		Targets: []Target{{"accept", "Aceitar"}, {"fold", "Correr"}, {"raise", "Pedir seis"}}, Primary: []string{"accept", "fold"}}
+		Targets: []Target{{ID: "accept", Label: "Aceitar"}, {ID: "fold", Label: "Correr"}, {ID: "raise", Label: "Pedir seis"}}, Primary: []string{"accept", "fold"}}
 }
 
 func table(conversation string, revision int) []*part {
@@ -197,7 +202,7 @@ func TestDrainSendsImageThenPollThenNoticeClaimedAndSettled(t *testing.T) {
 	if strings.Join(kinds, ",") != "image,poll,text" {
 		t.Fatalf("sent %v", kinds)
 	}
-	if !strings.HasPrefix(fake.sent[0].text, "Truco ao vivo") || fake.sent[1].text != pollName || fake.sent[2].text != "A imagem mudou." {
+	if !strings.HasPrefix(fake.sent[0].text, "Mande o nº:") || fake.sent[1].text != pollName || fake.sent[2].text != "A imagem mudou." {
 		t.Fatalf("sent %+v", fake.sent)
 	}
 	if strings.Join(fake.options[0], "|") != "Aceitar|Correr" {
@@ -214,12 +219,12 @@ func TestDrainSendsImageThenPollThenNoticeClaimedAndSettled(t *testing.T) {
 	}
 }
 
-func TestSelfChatGetsThePrivateCaptionAndAPoll(t *testing.T) {
+func TestSelfChatGetsCompactCaption(t *testing.T) {
 	_, fake, deliverer := setup(t, table(self, 1)...)
 	if err := deliverer.Drain(context.Background(), self); err != nil {
 		t.Fatal(err)
 	}
-	if len(fake.sent) != 2 || !strings.HasPrefix(fake.sent[0].text, "Truco · sua mesa") || fake.sent[1].kind != "poll" {
+	if len(fake.sent) != 2 || !strings.HasPrefix(fake.sent[0].text, "Mande o nº:") || fake.sent[1].kind != "poll" {
 		t.Fatalf("sent %+v", fake.sent)
 	}
 }
@@ -321,5 +326,35 @@ func TestQueueOrdersEachKeyAndRunsKeysIndependently(t *testing.T) {
 		}
 	case <-time.After(time.Second):
 		t.Fatal("a failure must reach the worker")
+	}
+}
+
+func TestImageMetadataExtractsDimensionsAndAspectPreservingThumbnail(t *testing.T) {
+	img := image.NewRGBA(image.Rect(0, 0, 780, 660))
+	for y := range 660 {
+		for x := range 780 {
+			img.SetRGBA(x, y, color.RGBA{R: 158, G: 42, B: 36, A: 255})
+		}
+	}
+	var pngBuf bytes.Buffer
+	if err := png.Encode(&pngBuf, img); err != nil {
+		t.Fatal(err)
+	}
+	w, h, thumb, err := imageMetadata(pngBuf.Bytes())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if w != 780 || h != 660 {
+		t.Fatalf("got dimensions %dx%d, want 780x660", w, h)
+	}
+	cfg, err := jpeg.DecodeConfig(bytes.NewReader(thumb))
+	if err != nil {
+		t.Fatalf("decode JPEG thumbnail: %v", err)
+	}
+	if cfg.Width != 160 || cfg.Height != 135 {
+		t.Fatalf("thumbnail dimensions %dx%d, want 160x135", cfg.Width, cfg.Height)
+	}
+	if _, _, _, err := imageMetadata([]byte("not a png")); err == nil {
+		t.Fatal("expected error for non-PNG bytes")
 	}
 }

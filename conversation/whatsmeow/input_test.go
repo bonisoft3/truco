@@ -33,24 +33,40 @@ func TestMessagesBecomeInputsOnlyThroughAdmittedShapes(t *testing.T) {
 	}{
 		{"a quoted number names its screenshot", Content{Text: "2", Quoted: "image"}, self, &Input{Kind: "choice", Number: number(2), Quoted: "image"}},
 		{"a bare number needs no quote", Content{Text: "2"}, self, &Input{Kind: "choice", Number: number(2)}},
+		{"zero prefix marks a covered play", Content{Text: "01"}, self, &Input{Kind: "choice", Number: number(1), Covered: true}},
+		{"zero space digit marks a covered play", Content{Text: "0 2"}, member, &Input{Kind: "choice", Number: number(2), Covered: true}},
+		{"quoted zero prefix keeps quoted message id", Content{Text: "03", Quoted: "image"}, member, &Input{Kind: "choice", Number: number(3), Covered: true, Quoted: "image"}},
+		{"bare zero is not a numeric choice", Content{Text: "0"}, member, &Input{Kind: "choice", Label: "0"}},
 		{"group members may answer by number", Content{Text: " 3 "}, member, &Input{Kind: "choice", Number: number(3)}},
-		{"members' chatter is not sent to the game", Content{Text: "bora jogar"}, member, nil},
+		{"member short text is matched deterministically without LLM", Content{Text: "bora jogar"}, member, &Input{Kind: "choice", Label: "bora jogar"}},
 		{"the linked account's group text is a label", Content{Text: "Aceitar"}, linked, &Input{Kind: "choice", Label: "Aceitar"}},
-		{"self-chat words are not choices", Content{Text: "Aceitar"}, self, nil},
+		{"self-chat words are deterministic choice labels", Content{Text: "Aceitar"}, self, &Input{Kind: "choice", Label: "Aceitar"}},
 		{"only the linked account starts a table", Content{Text: "/truco"}, member, nil},
-		{"the linked account starts a table", Content{Text: "/truco"}, linked, &Input{Kind: "start", Scenario: "wager"}},
+		{"non-owner /truco play is ignored", Content{Text: "/truco play"}, member, nil},
+		{"the linked account starts a wager table", Content{Text: "/truco"}, linked, &Input{Kind: "start", Scenario: "wager"}},
+		{"the linked account starts a wager table explicitly", Content{Text: "/truco wager"}, self, &Input{Kind: "start", Scenario: "wager"}},
+		{"the linked account starts a direct play table", Content{Text: "/truco play"}, self, &Input{Kind: "start", Scenario: "play"}},
+		{"stop command is not forwarded as a choice label", Content{Text: "/truco parar"}, linked, nil},
 		{"a native button carries frame and target", Content{Button: "f-1:play-0"}, member, &Input{Kind: "target", Frame: "f-1", Target: "play-0"}},
 		{"a button without a frame is nothing", Content{Button: "no-frame"}, member, nil},
 		{"words quoting a message are interpreted", Content{Text: "truco nele!", Quoted: "image"}, member, &Input{Kind: "prompt", Quoted: "image", Prompt: "truco nele!"}},
 		{"self-chat words quoting a message are interpreted", Content{Text: "truco nele!", Quoted: "image"}, self, &Input{Kind: "prompt", Quoted: "image", Prompt: "truco nele!"}},
 		{"unquoted words are only matched against labels", Content{Text: "truco nele!"}, linked, &Input{Kind: "choice", Label: "truco nele!"}},
-		{"unquoted chatter never reaches the model", Content{Text: "truco nele!"}, member, nil},
-		{"three digits are not a choice", Content{Text: "123"}, member, nil},
+		{"member unquoted text stays choice-only (never prompt)", Content{Text: "truco nele!"}, member, &Input{Kind: "choice", Label: "truco nele!"}},
+		{"three digits stay short label rather than numeric choice", Content{Text: "123"}, member, &Input{Kind: "choice", Label: "123"}},
 		{"a label beyond 64 UTF-16 units is not sent", Content{Text: strings.Repeat("🂡", 33)}, linked, nil},
 	}
 	for _, c := range cases {
 		if got := ChannelInput(c.content, c.who.fromMe, c.who.selfChat); !reflect.DeepEqual(got, c.want) {
 			t.Errorf("%s: got %+v, want %+v", c.name, got, c.want)
+		}
+	}
+	for _, cmd := range []string{"/truco parar", "/truco sair", "/truco stop"} {
+		if !IsStopCommand(Content{Text: " " + cmd + " "}, true) {
+			t.Errorf("%q with fromMe=true must be stop command", cmd)
+		}
+		if IsStopCommand(Content{Text: cmd}, false) {
+			t.Errorf("%q with fromMe=false must not be stop command", cmd)
 		}
 	}
 }

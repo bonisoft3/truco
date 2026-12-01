@@ -15,15 +15,46 @@ func frameOf(labels []string, primary ...string) Frame {
 	return frame
 }
 
-func TestCaptionNumbersEveryTargetInBothChats(t *testing.T) {
-	frame := frameOf([]string{"Aceitar", "Correr"}, "t0")
-	self, group := Caption(frame, true), Caption(frame, false)
-	// The Baileys worker's captions, so a chat sees no change at cutover.
-	if self != "Truco · sua mesa contra Nezinho\nMande o número da jogada:\n1. Aceitar\n2. Correr" {
-		t.Fatalf("self caption %q", self)
+func TestCaptionNumbersVisibleTargetsCompactlyAndUsesZeroPrefixForCovered(t *testing.T) {
+	playing := Frame{
+		ID:       "f-play",
+		Revision: 1,
+		Targets: []Target{
+			{ID: "play-0", Label: "Jogar Q♣ · carta 1", Event: "play", Payload: map[string]any{"slot": 0, "covered": false}},
+			{ID: "play-1", Label: "Jogar Q♠ · carta 2", Event: "play", Payload: map[string]any{"slot": 1, "covered": false}},
+			{ID: "play-2", Label: "Jogar Q♦ · carta 3", Event: "play", Payload: map[string]any{"slot": 2, "covered": false}},
+			{ID: "raise", Label: "Pedir truco", Event: "raise"},
+			{ID: "fold", Label: "Correr", Event: "fold"},
+			{ID: "resign", Label: "Abandonar partida", Event: "resign"},
+			{ID: "covered-0", Label: "Encobrir Q♣ · carta 1", Event: "play", Payload: map[string]any{"slot": 0, "covered": true}},
+			{ID: "covered-1", Label: "Encobrir Q♠ · carta 2", Event: "play", Payload: map[string]any{"slot": 1, "covered": true}},
+			{ID: "covered-2", Label: "Encobrir Q♦ · carta 3", Event: "play", Payload: map[string]any{"slot": 2, "covered": true}},
+		},
 	}
-	if group != "Truco ao vivo · o grupo joga junto contra Nezinho.\nToque num botão ou mande o número da jogada:\n1. Aceitar\n2. Correr" {
-		t.Fatalf("group caption %q", group)
+	wantPlay := "Mande o nº:\n1. Q♣ · 2. Q♠ · 3. Q♦ (ex: 01 encobre)\n4. Pedir truco · 5. Correr · 6. Abandonar"
+	if got := Caption(playing, true); got != wantPlay {
+		t.Fatalf("self playing caption:\ngot:  %q\nwant: %q", got, wantPlay)
+	}
+	if got := Caption(playing, false); got != wantPlay {
+		t.Fatalf("group playing caption:\ngot:  %q\nwant: %q", got, wantPlay)
+	}
+
+	wager := frameOf([]string{"Pedir seis", "Aceitar", "Correr", "Abandonar partida"}, "accept", "fold")
+	wantWager := "Mande o nº:\n1. Pedir seis · 2. Aceitar · 3. Correr · 4. Abandonar"
+	if got := Caption(wager, false); got != wantWager {
+		t.Fatalf("wager caption:\ngot:  %q\nwant: %q", got, wantWager)
+	}
+
+	handOver := frameOf([]string{"Próxima mão", "Abandonar partida"}, "next")
+	wantHandOver := "Mande o nº:\n1. Próxima mão · 2. Abandonar"
+	if got := Caption(handOver, true); got != wantHandOver {
+		t.Fatalf("hand_over caption:\ngot:  %q\nwant: %q", got, wantHandOver)
+	}
+
+	finished := Frame{ID: "f-done", Revision: 9}
+	wantFinished := "Fim de partida · mande /truco play pra jogar outra."
+	if got := Caption(finished, false); got != wantFinished {
+		t.Fatalf("finished caption:\ngot:  %q\nwant: %q", got, wantFinished)
 	}
 }
 

@@ -269,6 +269,17 @@ Deno.test("bundled dist/edge.js createHatch enforces channel auth, admission/rev
     assertEquals(aiModel, "@cf/google/gemma-4-26b-a4b-it");
     assert(sawJsonSchema, "Expected Cloudflare env.AI.run to receive response_format json_schema");
     assert(sawNoThinking, "Expected Cloudflare env.AI.run to disable thinking");
+
+    const hasWhatsapp = async (envVars: Record<string, unknown>) => {
+      const h = createHatch({database: db, env: envVars});
+      const res = await h.fetch(new Request("https://truco.example/conversation/channels.json"));
+      assertEquals(res.status, 200);
+      const data = await res.json() as {channels: Array<{id: string; available?: boolean}>};
+      return data.channels.some(c => c.id === "whatsapp" && c.available === true);
+    };
+    assertEquals(await hasWhatsapp({CONVERSATION_CHANNEL_TOKEN: "edge-secret-token"}), false);
+    assertEquals(await hasWhatsapp({CONVERSATION_CHANNEL_TOKEN: "edge-secret-token", HATCH_WHATSAPP: {}}), true);
+    assertEquals(await hasWhatsapp({CONVERSATION_CHANNEL_TOKEN: "edge-secret-token", HATCH_WHATSAPP: {}, WHATSAPP_BRIDGE_ENABLED: "0"}), false);
   } finally {
     await db.close();
   }

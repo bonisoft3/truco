@@ -411,3 +411,218 @@ Deno.test("screen preserves decided trick cards and summarizes bot lead transiti
   assert(threeTricks.includes("3♥︎×Q♦︎ · NÓS"), "Second trick pill orders NÓS × ELES consistently");
   assert(threeTricks.includes("A♦︎×3♣︎ · ELES"), "Third trick pill present in hand_over");
 });
+
+Deno.test("HTTP /channel/receive forwards covered: true on numeric choice inputs", async () => {
+  const seen: unknown[] = [];
+  const stubRuntime = {
+    receive: async (input: unknown) => {
+      seen.push(input);
+      return {frame: null, trace: [], input: "in-1", outcome: "applied", notice: "", frames: []};
+    },
+  } as unknown as DurableRuntime;
+  const handler = createConversationHandler({runtime: stubRuntime, channelToken: "secret-123", language: false, basePath: "/conversation"});
+  const res = await handler(new Request("https://example.test/conversation/channel/receive", {
+    method: "POST",
+    headers: {"content-type": "application/json", authorization: "Bearer secret-123"},
+    body: JSON.stringify({
+      transport: "whatsapp",
+      conversation: "5511999990001@s.whatsapp.net",
+      message: "m-cov-1",
+      sender: "5511999990001@s.whatsapp.net",
+      kind: "choice",
+      number: 1,
+      covered: true,
+    }),
+  }));
+  assertEquals(res.status, 200);
+  assertEquals(seen[0], {
+    transport: "whatsapp",
+    conversation: "5511999990001@s.whatsapp.net",
+    message: "m-cov-1",
+    sender: "5511999990001@s.whatsapp.net",
+    kind: "choice",
+    quoted: undefined,
+    number: 1,
+    covered: true,
+  });
+});
+
+Deno.test("DurableRuntime resolves WhatsApp covered numeric choices against visible targets without controls", async () => {
+  const targets: Target[] = [
+    {id: "play-0", label: "Jogar Q♣ · carta 1", event: "play", payload: {slot: 0, covered: false}},
+    {id: "resign", label: "Abandonar partida", event: "resign", payload: {}},
+    {id: "covered-0", label: "Encobrir Q♣ · carta 1", event: "play", payload: {slot: 0, covered: true}},
+  ];
+  const frameRow = {
+    id: "frame-1",
+    binding: "bind-1",
+    room: "room-1",
+    revision: "5",
+    hand: 1,
+    image: new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
+    description: "Mesa",
+    targets,
+    primary: ["play-0"],
+  };
+  let revision = "5";
+  const bindingRow = {
+    id: "bind-1",
+    transport: "whatsapp",
+    conversation: "chat-1",
+    audience: "shared-hand",
+    player: "player-1",
+    house: "house-1",
+    room: "room-1",
+    frame: "frame-1" as string | null,
+    revoked_at: null,
+  };
+  const inputs: Array<{id: string; kind: string; body: Record<string, unknown>; outcome: string; notice: string}> = [];
+  const commands: Array<{kind: string; payload: Record<string, unknown>}> = [];
+  const deliveries: Array<{part: string}> = [{part: "image"}];
+
+  let currentActor = "";
+  const exec = async (sql: string, params: unknown[] = []) => {
+    const q = sql.replace(/\s+/g, " ").trim();
+    if (q.startsWith("SELECT set_config('request.jwt.claims'")) {
+      currentActor = JSON.parse(params[0] as string).sub;
+      return [];
+    }
+    if (q.startsWith("SET LOCAL ROLE") || q.startsWith("SELECT set_config") || q === "RESET ROLE") {
+      if (q === "RESET ROLE") currentActor = "";
+      return [];
+    }
+    if (q.startsWith("SELECT id, revoked_at FROM conversation.binding")) {
+      return [{id: bindingRow.id, revoked_at: bindingRow.revoked_at}];
+    }
+    if (q.startsWith("SELECT * FROM conversation.binding")) return [{...bindingRow}];
+    if (q.startsWith("SELECT sender FROM conversation.member")) return [{sender: "alice"}];
+    if (q.startsWith("INSERT INTO conversation.input")) {
+      inputs.push({
+        id: params[0] as string,
+        kind: params[4] as string,
+        body: JSON.parse(params[6] as string),
+        outcome: "received",
+        notice: "",
+      });
+      return [];
+    }
+    if (q.startsWith("SELECT id, outcome, notice FROM conversation.input")) {
+      const last = inputs[inputs.length - 1];
+      return [{id: last.id, outcome: last.outcome, notice: last.notice}];
+    }
+    if (q.startsWith("SELECT cause FROM conversation.publication")) return [];
+    if (q.startsWith("SELECT * FROM conversation.input WHERE binding")) {
+      const pending = inputs.find(i => i.outcome === "received" || i.outcome === "resolved");
+      return pending ? [{...pending, binding: bindingRow.id, source: null, decision: null}] : [];
+    }
+    if (q.startsWith("SELECT outcome FROM conversation.input WHERE id")) {
+      const row = inputs.find(i => i.id === params[0]);
+      return row ? [{outcome: row.outcome}] : [];
+    }
+    if (q.startsWith("SELECT frame, part FROM conversation.delivery")) return [{frame: "frame-1", part: "image"}];
+    if (q.startsWith("SELECT id, binding, room, revision::text AS revision")) {
+      return params[0] === frameRow.id ? [{...frameRow}] : [];
+    }
+    if (q.startsWith("SELECT revision::text AS revision, view FROM truco_match_seat")) {
+      return [{
+        revision,
+        view: {
+          phase: "playing",
+          hand: [19],
+          available: [0],
+          actions: currentActor === "house-1" ? [] : ["play", "resign"],
+          turn: "a",
+          seat: "a",
+          stake: 2,
+          offer: 0,
+          hand_no: 1,
+          goal: 12,
+          variant: "mineiro",
+          score_a: 0,
+          score_b: 0,
+          games_a: 0,
+          games_b: 0,
+          result: "",
+          winner: "",
+          opponent_count: 3,
+          tricks: [],
+          plays: [],
+          log: [],
+        },
+      }];
+    }
+    if (q.startsWith("INSERT INTO truco_match_command")) {
+      const req = JSON.parse(params[2] as string);
+      commands.push(req.event);
+      revision = "6";
+      return [];
+    }
+    if (q.startsWith("SELECT outcome, coalesce(reason")) return [{outcome: "accepted", reason: ""}];
+    if (q.startsWith("UPDATE conversation.binding SET frame = NULL")) {
+      bindingRow.frame = null;
+      return [];
+    }
+    if (q.startsWith("UPDATE conversation.binding SET frame = $1")) {
+      bindingRow.frame = params[0] as string;
+      return [];
+    }
+    if (q.startsWith("INSERT INTO conversation.publication")) return [];
+    if (q.startsWith("UPDATE conversation.publication")) return [];
+    if (q.startsWith("INSERT INTO conversation.frame")) {
+      frameRow.id = params[0] as string;
+      frameRow.revision = String(params[3]);
+      return [];
+    }
+    if (q.startsWith("INSERT INTO conversation.delivery")) {
+      const m = q.match(/'(image|controls|notice)'/);
+      if (m) deliveries.push({part: m[1]});
+      return [];
+    }
+    if (q.startsWith("UPDATE conversation.input SET outcome")) {
+      const row = inputs.find(i => i.id === params[2]);
+      if (!row) return [];
+      row.outcome = params[0] as string;
+      row.notice = params[1] as string;
+      return [{id: row.id}];
+    }
+    if (q.startsWith("SELECT CASE actor WHEN")) return [];
+    if (q.startsWith("SELECT DISTINCT p.frame")) return [];
+    throw new Error(`Unexpected query in test stub: ${q}`);
+  };
+
+  const stubDb = pgliteDb({
+    query: async (sql, params) => ({rows: await exec(sql, params) as never[]}),
+    transaction: async fn => await fn({query: async (sql, params) => ({rows: await exec(sql, params) as never[]})}),
+  });
+
+  const runtime = new DurableRuntime(stubDb, () => Promise.resolve({
+    png: new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
+    description: "Mesa",
+    targets,
+    primary: ["play-0"],
+  }));
+
+  const badCov = await runtime.receive({
+    transport: "whatsapp",
+    conversation: "chat-1",
+    message: "m-bad",
+    sender: "alice",
+    kind: "choice",
+    number: 2,
+    covered: true,
+  });
+  assertEquals(badCov.outcome, "refused");
+
+  const okCov = await runtime.receive({
+    transport: "whatsapp",
+    conversation: "chat-1",
+    message: "m-ok",
+    sender: "alice",
+    kind: "choice",
+    number: 1,
+    covered: true,
+  });
+  assertEquals(okCov.outcome, "applied");
+  assertEquals(commands, [{kind: "play", payload: {slot: 0, covered: true}}]);
+  assert(deliveries.every(d => d.part !== "controls"), "WhatsApp must emit images without controls polls");
+});

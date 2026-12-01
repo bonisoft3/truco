@@ -1841,7 +1841,7 @@ async function reader(p: Page): Promise<Page> {
 }
 
 async function main(): Promise<number> {
-  const { chromium } = await import("npm:playwright@1.61.1");
+  const { chromium } = await import("npm:playwright@1.65.1");
   const base = await baseUrl(APP);
   // A deployment is a worker and the files it fetches, which a case serves by
   // routing; Chromium routes a worker's requests only behind this switch.

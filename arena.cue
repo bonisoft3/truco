@@ -245,8 +245,6 @@ _arenaMarkup: #"""
 
   <div class="board table-frame">
     <div class="mat">
-      <div class="beer-ring beer-ring-1" aria-hidden="true"></div>
-      <div class="beer-ring beer-ring-2" aria-hidden="true"></div>
       <div class="ash-speck-1" aria-hidden="true"></div>
       <div class="ash-speck-2" aria-hidden="true"></div>
 
@@ -635,25 +633,6 @@ _arenaMarkup: #"""
        seat itself still wakes the fold. -->
   <span id="presence-shown" hidden data-live="lobby_tab" data-filter="id=eq.the" data-empty=""><template data-item><i data-shown="{shown}"></i></template></span>
   <span hidden data-live="truco_presence_seat" data-on-mutation="lobby" \#(_lobbyReads) data-empty=""><template data-item><i></i></template></span>
-  <span hidden data-live="truco_presence_command" data-on-mutation="lobby" \#(_lobbyReads) data-empty=""><template data-item><i></i></template></span>
-  <span hidden data-live="truco_match_seat" data-on-mutation="lobby" \#(_lobbyReads) data-empty=""><template data-item><i></i></template></span>
-  <span hidden data-live="truco_match_public" data-on-mutation="lobby" \#(_lobbyReads) data-empty=""><template data-item><i></i></template></span>
-  <span hidden data-live="truco_call_seat" data-on-mutation="lobby" \#(_lobbyReads) data-empty=""><template data-item><i></i></template></span>
-  <span hidden data-live="truco_call_open" data-on-mutation="lobby" \#(_lobbyReads) data-empty=""><template data-item><i></i></template></span>
-  <span hidden data-live="truco_voice_seat" data-on-mutation="lobby" \#(_lobbyReads) data-empty=""><template data-item><i></i></template></span>
-  <span hidden data-live="truco_match_open" data-on-mutation="lobby" \#(_lobbyReads) data-empty=""><template data-item><i></i></template></span>
-  <span hidden data-live="truco_match_command" data-on-mutation="lobby" \#(_lobbyReads) data-empty=""><template data-item><i></i></template></span>
-  <!-- An online match seats you at this table: your seat's view, the receipts
-       of your commands, a join's answer, what the table's voices say and a code
-       typed in the bar each wake the arena's fold. -->
-  <span hidden data-live="truco_match_seat" data-on-mutation="arena" \#(_arenaReads) data-empty=""><template data-item><i></i></template></span>
-  <span hidden data-live="truco_match_command" data-on-mutation="arena" \#(_arenaReads) data-empty=""><template data-item><i></i></template></span>
-  <span hidden data-live="truco_match_open" data-on-mutation="arena" \#(_arenaReads) data-empty=""><template data-item><i></i></template></span>
-  <span hidden data-live="truco_voice_seat" data-on-mutation="arena" \#(_arenaReads) data-empty=""><template data-item><i></i></template></span>
-  <span hidden data-live="truco_voice_command" data-on-mutation="arena" \#(_arenaReads) data-empty=""><template data-item><i></i></template></span>
-  <span hidden data-live="truco_voice_open" data-on-mutation="arena" \#(_arenaReads) data-empty=""><template data-item><i></i></template></span>
-  <span hidden data-live="truco_voice_public" data-on-mutation="arena" \#(_arenaReads) data-empty=""><template data-item><i></i></template></span>
-  <span hidden data-live="lobby_tab" data-filter="id=eq.the" data-on-mutation="arena" \#(_arenaReads) data-empty=""><template data-item><i></i></template></span>
   <div id="modal-online" popover class="boteco-modal">
     <div class="boteco-modal-frame pad">
       <input type="checkbox" id="lobby-chat-open" class="lobby-chat-toggle sr-only" />
@@ -690,7 +669,7 @@ _arenaMarkup: #"""
               <label for="my-handle-input" class="comanda-pen" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></label>
             </form>
           </div>
-          <div class="identity-toggle-wrap" data-live="lobby_tab" data-filter="id=eq.the&me=neq." data-on-mutation="lobby" \#(_lobbyReads) data-empty="">
+          <div class="identity-toggle-wrap" data-live="lobby_tab" data-filter="id=eq.the&me=neq." \#(_lobbyReads) data-empty="">
             <template data-item data-when="shown=eq.show">
               <button type="button" class="btn-online-toggle" id="btn-toggle-online" role="switch" aria-checked="true" data-online="true" title="{msg.online_bar_title}" aria-label="{msg.in_round}" data-on-click="lobby">
                 <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
@@ -728,7 +707,7 @@ _arenaMarkup: #"""
               <template data-item><div class="lobby-player-row self"><span class="player-avatar-mini" aria-hidden="true">👤</span><div class="player-info-wrap"><b class="player-handle" data-text="{handle}"></b></div><span class="you-tag" data-text="{msg.you}">Você</span></div></template>
             </div>
             <p class="lobby-alone" data-text="{msg.lobby_empty}">Ninguém mais na roda agora.</p>
-            <div data-live="lobby_tab" data-filter="id=eq.the" data-empty-row='\#(_tab)' data-on-mutation="lobby" \#(_lobbyReads)>
+            <div data-live="lobby_tab" data-filter="id=eq.the" data-empty-row='\#(_tab)' \#(_lobbyReads)>
               <template data-item>
                 <div class="lobby-tab-row">
                   <span hidden data-live="truco_presence_lease" data-filter="id=eq.{lease}" data-on-mutation="lease" data-empty=""></span>
@@ -764,7 +743,7 @@ _arenaMarkup: #"""
             <div class="mesa-cloth" aria-hidden="true"><span class="mesa-ring"></span><span class="mesa-deck"><i></i><i></i><b>7♥</b></span></div>
             <div class="mesa-chairs" data-live="chair" data-order="id.asc" data-empty="" \#(_lobbyReads)>
               <template data-item data-when="state=eq.you">
-                <div class="chair" data-seat="{id}" data-at="{at}" data-team="{team}" data-state="{state}"><span hidden data-live="truco_voice_public" data-filter="talk=eq.{talk}" data-on-mutation="lobby" \#(_lobbyReads) data-empty=""><template data-item><i></i></template></span><span class="chair-seat" aria-hidden="true"></span><b class="chair-name" data-text="{name}"></b><span class="chair-team"><span class="team-nos" data-text="{msg.team_nos}">Nós</span><span class="team-eles" data-text="{msg.team_eles}">Eles</span><span class="team-outros" data-text="{msg.team_outros}">Outros</span></span></div>
+                <div class="chair" data-seat="{id}" data-at="{at}" data-team="{team}" data-state="{state}"><span hidden data-live="truco_voice_public" data-filter="talk=eq.{talk}" data-empty=""><template data-item><i></i></template></span><span class="chair-seat" aria-hidden="true"></span><b class="chair-name" data-text="{name}"></b><span class="chair-team"><span class="team-nos" data-text="{msg.team_nos}">Nós</span><span class="team-eles" data-text="{msg.team_eles}">Eles</span><span class="team-outros" data-text="{msg.team_outros}">Outros</span></span></div>
               </template>
               <template data-item data-when="state=eq.taken">
                 <div class="chair" data-at="{at}" data-team="{team}" data-state="{state}"><span class="chair-seat" aria-hidden="true"></span><b class="chair-name" data-text="{name}"></b><span class="chair-team"><span class="team-nos" data-text="{msg.team_nos}">Nós</span><span class="team-eles" data-text="{msg.team_eles}">Eles</span><span class="team-outros" data-text="{msg.team_outros}">Outros</span></span></div>
@@ -798,7 +777,7 @@ _arenaMarkup: #"""
                   <span class="listed-rules"><span data-text="{msg[rules]}"></span> · <span data-text="{seating}"></span> · <span data-text="{msg.free_seats}">lugares livres:</span> <span data-text="{missing}"></span></span>
                 </div>
                 <button type="button" id="sit-{id}" class="btn-bar" data-on-click="arena" data-text="{msg.sit}">Sentar</button>
-                <span hidden data-live="truco_voice_public" data-filter="talk=eq.{talk}" data-on-mutation="lobby" \#(_lobbyReads) data-empty=""><template data-item><i></i></template></span>
+                <span hidden data-live="truco_voice_public" data-filter="talk=eq.{talk}" data-empty=""><template data-item><i></i></template></span>
               </div>
             </template>
           </div>
@@ -853,7 +832,7 @@ _arenaMarkup: #"""
   </div>
 
   <!-- A call to a chair of a table waiting for you: answering it sits you there. -->
-  <div class="challenges calls" data-live="truco_call_seat" data-filter="phase=eq.offered" data-on-mutation="lobby" \#(_lobbyReads) data-empty="">
+  <div class="challenges calls" data-live="truco_call_seat" data-filter="phase=eq.offered" \#(_lobbyReads) data-empty="">
     <template data-item data-when="seat=eq.target">
       <aside class="incoming-challenge-banner incoming-call" role="alert">
         <div class="challenge-alert-content">
@@ -874,7 +853,7 @@ _arenaMarkup: #"""
 
   <!-- Fixed over the table, so the board's grid never sees it: offers stack
        in it, each answerable. -->
-  <div class="challenges" data-live="truco_challenge_seat" data-filter="phase=eq.offered" data-on-mutation="lobby" \#(_lobbyReads) data-empty="">
+  <div class="challenges" data-live="truco_challenge_seat" data-filter="phase=eq.offered" \#(_lobbyReads) data-empty="">
     <template data-item data-when="seat=eq.target">
       <aside class="incoming-challenge-banner" role="alert">
         <div class="challenge-alert-content">

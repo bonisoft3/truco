@@ -30,7 +30,7 @@ const notices = {
   stale: "A imagem mudou. Use a mesa mais recente.",
   quote: "Responda com um dos números indicados na imagem da mesa.",
   unknown: "Essa jogada não está nesta imagem.",
-  unrecognized: "Não entendi. Mande o número da jogada ou toque num botão.",
+  unrecognized: "Não entendi. Mande o número da jogada.",
   hand: "A mão mudou; a sequência parou antes da próxima ação.",
   gone: "A sequência parou: a próxima ação não está mais disponível.",
 };
@@ -412,17 +412,13 @@ export class DurableRuntime {
         let numericTarget: Target | undefined;
         if (!option && !label && (shown.part === "image" || binding.transport === "xmpp")) {
           const num = Number(input.body.number);
-          if (binding.transport === "xmpp") {
-            const visible = frame.targets.filter(t => !isCoveredPlay(t));
-            const picked = visible[num - 1];
-            numericTarget = input.body.covered === true
-              ? (picked && picked.event === "play"
-                ? frame.targets.find(t => isCoveredPlay(t) && t.payload.slot === picked.payload.slot)
-                : undefined)
-              : picked;
-          } else {
-            numericTarget = targets[num - 1];
-          }
+          const visible = targets.filter(t => !isCoveredPlay(t));
+          const picked = visible[num - 1];
+          numericTarget = input.body.covered === true
+            ? (picked && picked.event === "play"
+              ? frame.targets.find(t => isCoveredPlay(t) && t.payload.slot === picked.payload.slot)
+              : undefined)
+            : picked;
         }
         targetId = (option
           ? (await Promise.all(targets.map(async t => [t, await sha256(t.label)] as const))).find(([, digest]) => digest === option)?.[0]
@@ -653,9 +649,7 @@ export class DurableRuntime {
         if (ready.transport !== "browser") {
           const image = crypto.randomUUID();
           await tx.query("INSERT INTO conversation.delivery (id, binding, frame, part) VALUES ($1, $2, $3, 'image')", [image, id, frame]);
-          const needsControls =
-            (ready.transport === "whatsapp" && ready.audience === "shared-hand" && capture.primary.length > 0) ||
-            (ready.transport === "xmpp" && capture.targets.length > 0);
+          const needsControls = ready.transport === "xmpp" && capture.targets.length > 0;
           if (needsControls) {
             await tx.query(
               "INSERT INTO conversation.delivery (id, binding, frame, part, after, created_at) VALUES ($1, $2, $3, 'controls', $4, now() + interval '1 millisecond')",

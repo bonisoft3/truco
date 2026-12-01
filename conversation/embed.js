@@ -78,7 +78,10 @@ function selectTab(next) {
   }
 }
 
-tabWhatsApp.addEventListener("click", () => selectTab("whatsapp"));
+tabWhatsApp.addEventListener("click", () => {
+  selectTab("whatsapp");
+  if (whatsappAvailable) void refreshWhatsApp();
+});
 tabXmpp.addEventListener("click", () => selectTab("xmpp"));
 
 function appendFeed(node) {
@@ -448,62 +451,27 @@ async function runAction(fn) {
   }
 }
 
-function renderWhatsAppAuth() {
-  const box = el("div", "box");
-  const head = el("div", "head-row");
-  head.append(el("h2", "", "WhatsApp · Grupo vs Bot"));
-  head.append(el("span", "badge", "Operador"));
-  box.append(head);
-
-  if (lastError) {
-    const errEl = el("p", "err", lastError);
-    errEl.setAttribute("role", "alert");
-    box.append(errEl);
+function updateWhatsAppTabLabel(capacity) {
+  if (capacity && typeof capacity.active === "number" && typeof capacity.max === "number") {
+    tabWhatsApp.textContent = `WhatsApp · ${capacity.active}/${capacity.max} mesas`;
+    tabWhatsApp.setAttribute("aria-label", `WhatsApp (${capacity.active} de ${capacity.max} mesas ativas)`);
+  } else {
+    tabWhatsApp.textContent = "WhatsApp";
+    tabWhatsApp.removeAttribute("aria-label");
   }
-
-  box.append(el("p", "hint", "O controle do WhatsApp é restrito ao operador do servidor. Informe o token de operador para gerenciar o pareamento e os grupos."));
-
-  const form = el("form", "wa-auth-form");
-  form.id = "wa-auth-form";
-  const field = el("div", "field");
-  const label = el("label", "", "Token do operador");
-  label.setAttribute("for", "wa-operator-token");
-  const input = el("input");
-  input.type = "password";
-  input.id = "wa-operator-token";
-  input.name = "token";
-  input.autocomplete = "current-password";
-  input.placeholder = "WHATSAPP_OPERATOR_TOKEN ou .operator-token";
-  input.required = true;
-  field.append(label, input);
-  form.append(field);
-
-  const actions = el("div", "actions");
-  const unlockBtn = el("button", "btn primary", "Desbloquear WhatsApp");
-  unlockBtn.type = "submit";
-  unlockBtn.id = "wa-unlock";
-  unlockBtn.disabled = busyAction;
-  actions.append(unlockBtn);
-  form.append(actions);
-
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    const token = input.value.trim();
-    if (!token) return;
-    void runAction(() => postJson("/whatsapp/auth", { token }));
-  });
-
-  box.append(form);
-  panelWhatsApp.replaceChildren(box);
 }
 
 function renderWhatsApp(snap) {
   const box = el("div", "box");
   const head = el("div", "head-row");
-  head.append(el("h2", "", "WhatsApp · Grupo vs Bot"));
+  head.append(el("h2", "", "WhatsApp · Nezinho"));
   const badge = stateBadge(snap.state);
   head.append(el("span", badge.cls, badge.text));
   box.append(head);
+
+  if (snap.capacity && typeof snap.capacity.active === "number" && typeof snap.capacity.max === "number") {
+    box.append(el("p", "hint", `Mesas de WhatsApp ativas: ${snap.capacity.active}/${snap.capacity.max} · limite de 1h por sessão`));
+  }
 
   if (lastError) {
     const errEl = el("p", "err", lastError);
@@ -512,12 +480,12 @@ function renderWhatsApp(snap) {
   }
 
   if (snap.state === "unpaired") {
-    box.append(el("p", "hint", "Conecte seu WhatsApp para jogar com um grupo contra o Nezinho (modo grupo contra bot)."));
+    box.append(el("p", "hint", "Pareie seu WhatsApp via QR e mande /truco play em qualquer conversa (com você mesmo, um amigo ou um grupo) para jogar contra o Nezinho."));
     const actions = el("div", "actions");
     const connectBtn = el("button", "btn primary", "Conectar WhatsApp");
     connectBtn.type = "button";
     connectBtn.id = "wa-connect";
-    connectBtn.disabled = busyAction;
+    connectBtn.disabled = busyAction || Boolean(snap.capacity?.full);
     connectBtn.addEventListener("click", () => runAction(() => postJson("/whatsapp/pair")));
     actions.append(connectBtn);
     box.append(actions);
@@ -564,11 +532,32 @@ function renderWhatsApp(snap) {
     actions.append(unlinkBtn);
     box.append(actions);
   } else if (snap.state === "connected") {
-    if (snap.activeGroup) {
-      box.append(el("p", "hint", `Grupo ativo: ${snap.activeGroup.name}`));
-    } else {
-      box.append(el("p", "hint", "Escolha o grupo onde o pessoal vai jogar contra o Nezinho."));
+    box.append(el("p", "hint", "Conectado! Mande /truco play em qualquer conversa do WhatsApp (com você mesmo, com um amigo ou em um grupo) para jogar contra o Nezinho. Mande /truco parar para encerrar."));
+    if (snap.expiresAt) {
+      const mins = Math.max(1, Math.ceil((snap.expiresAt * 1000 - Date.now()) / 60000));
+      box.append(el("p", "hint", `Sessão expira em ~${mins} min (Nezinho se despede automaticamente).`));
     }
+    if (Array.isArray(snap.activeChats) && snap.activeChats.length > 0) {
+      const names = snap.activeChats.map((c) => (c.kind === "dm" ? `DM ${c.name}` : c.name)).join(", ");
+      box.append(el("p", "hint", `Conversas ativas: ${names}`));
+    } else if (snap.activeGroup) {
+      box.append(el("p", "hint", `Grupo ativo: ${snap.activeGroup.name}`));
+    }
+
+    const actions = el("div", "actions");
+    const unlinkBtn = el("button", "btn ghost", "Desconectar WhatsApp");
+    unlinkBtn.type = "button";
+    unlinkBtn.id = "wa-unlink";
+    unlinkBtn.disabled = busyAction;
+    unlinkBtn.addEventListener("click", () => runAction(async () => {
+      cachedGroups = null;
+      await postJson("/whatsapp/unlink");
+    }));
+    actions.append(unlinkBtn);
+    box.append(actions);
+
+    const details = el("details", "events");
+    details.append(el("summary", "", "Ou iniciar manualmente em um grupo"));
     const field = el("div", "field");
     const label = el("label", "", "Grupo do WhatsApp");
     label.setAttribute("for", "wa-group-select");
@@ -593,9 +582,9 @@ function renderWhatsApp(snap) {
       }
     }
     field.append(label, select);
-    box.append(field);
+    details.append(field);
 
-    const actions = el("div", "actions");
+    const groupActions = el("div", "actions");
     const startBtn = el("button", "btn primary", snap.activeGroup ? "Nova mão no grupo" : "Iniciar mesa no grupo");
     startBtn.type = "button";
     startBtn.id = "wa-start";
@@ -605,7 +594,7 @@ function renderWhatsApp(snap) {
       if (!groupJid) throw new Error("Selecione um grupo do WhatsApp.");
       await postJson("/whatsapp/start", { groupJid });
     }));
-    actions.append(startBtn);
+    groupActions.append(startBtn);
 
     const refreshBtn = el("button", "btn ghost", "Atualizar grupos");
     refreshBtn.type = "button";
@@ -614,18 +603,9 @@ function renderWhatsApp(snap) {
       const data = await fetchJson("/whatsapp/groups");
       cachedGroups = data.groups ?? [];
     }));
-    actions.append(refreshBtn);
-
-    const unlinkBtn = el("button", "btn ghost", "Desconectar WhatsApp");
-    unlinkBtn.type = "button";
-    unlinkBtn.id = "wa-unlink";
-    unlinkBtn.disabled = busyAction;
-    unlinkBtn.addEventListener("click", () => runAction(async () => {
-      cachedGroups = null;
-      await postJson("/whatsapp/unlink");
-    }));
-    actions.append(unlinkBtn);
-    box.append(actions);
+    groupActions.append(refreshBtn);
+    details.append(groupActions);
+    box.append(details);
   }
 
   if (Array.isArray(snap.events) && snap.events.length > 0) {
@@ -658,7 +638,7 @@ async function discoverWhatsAppStatusUrl() {
 
 async function probeWhatsAppStatus() {
   if (!whatsappStatusUrl) {
-    return { available: false, authorized: false, snap: null };
+    return { available: false, snap: null };
   }
   const response = await fetch(whatsappStatusUrl, {
     method: "GET",
@@ -666,36 +646,33 @@ async function probeWhatsAppStatus() {
     headers: { accept: "application/json" },
   });
   if (response.status === 404 || response.status === 502 || response.status === 503) {
-    return { available: false, authorized: false, snap: null };
-  }
-  if (response.status === 401 || response.status === 403) {
-    return { available: true, authorized: false, snap: null };
+    return { available: false, snap: null };
   }
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload.error || `Erro HTTP ${response.status}`);
-  return { available: true, authorized: true, snap: payload };
+  return { available: true, snap: payload };
 }
 
-async function refreshWhatsApp() {
-  const probe = await probeWhatsAppStatus();
-  if (!probe.available) {
-    whatsappAvailable = false;
-    tabsEl.hidden = true;
-    selectTab("xmpp");
-    return;
+function hideWhatsAppOption() {
+  whatsappAvailable = false;
+  cachedGroups = null;
+  if (pollTimer !== null) {
+    clearTimeout(pollTimer);
+    pollTimer = null;
+  }
+  updateWhatsAppTabLabel(null);
+  tabsEl.hidden = true;
+  selectTab("xmpp");
+}
+
+async function applyWhatsAppSnapshot(snap) {
+  if (snap.capacity?.full && snap.state === "unpaired") {
+    hideWhatsAppOption();
+    return false;
   }
   whatsappAvailable = true;
   tabsEl.hidden = false;
-  if (!probe.authorized) {
-    cachedGroups = null;
-    if (pollTimer !== null) {
-      clearTimeout(pollTimer);
-      pollTimer = null;
-    }
-    renderWhatsAppAuth();
-    return;
-  }
-  const snap = probe.snap;
+  updateWhatsAppTabLabel(snap.capacity);
   if (snap.state === "connected" && cachedGroups === null) {
     try {
       const data = await fetchJson("/whatsapp/groups");
@@ -712,33 +689,38 @@ async function refreshWhatsApp() {
     schedulePoll(1500);
   } else if (snap.state === "connected") {
     schedulePoll(5000);
+  } else if (activeTab === "whatsapp") {
+    schedulePoll(15000);
+  } else if (pollTimer !== null) {
+    clearTimeout(pollTimer);
+    pollTimer = null;
   }
+  return true;
+}
+
+async function refreshWhatsApp() {
+  const probe = await probeWhatsAppStatus();
+  if (!probe.available || !probe.snap) {
+    hideWhatsAppOption();
+    return;
+  }
+  await applyWhatsAppSnapshot(probe.snap);
 }
 
 async function boot() {
   whatsappStatusUrl = await discoverWhatsAppStatusUrl();
   if (!whatsappStatusUrl) {
-    whatsappAvailable = false;
-    tabsEl.hidden = true;
-    selectTab("xmpp");
+    hideWhatsAppOption();
     return;
   }
   const probe = await probeWhatsAppStatus();
-  if (!probe.available) {
-    whatsappAvailable = false;
-    tabsEl.hidden = true;
-    selectTab("xmpp");
+  if (!probe.available || !probe.snap) {
+    hideWhatsAppOption();
     return;
   }
-  whatsappAvailable = true;
-  tabsEl.hidden = false;
-  if (!probe.authorized) {
-    selectTab("xmpp");
-    renderWhatsAppAuth();
-    return;
-  }
-  selectTab("whatsapp");
-  await refreshWhatsApp();
+  const shown = await applyWhatsAppSnapshot(probe.snap);
+  if (!shown) return;
+  selectTab(probe.snap.state === "unpaired" ? "xmpp" : "whatsapp");
 }
 
 await boot();

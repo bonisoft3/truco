@@ -153,38 +153,41 @@ Deno.test({
 
       await t.step("an interrupted image send becomes uncertain, holds its controls, and is resent only while current", async () => {
         const r = runtime();
-        const binding = (await r.lookup("whatsapp", "group-1"))!;
-        for (let ready; (ready = await r.deliveries("whatsapp", chats)).length;) {
+        const xmppConv = "room@conference.truco.local";
+        await r.provision("xmpp", xmppConv, "shared-hand", ["member"]);
+        await r.receive({transport: "xmpp", conversation: xmppConv, sender: "member", message: "xmpp-start", kind: "start", scenario: "play"});
+        for (let ready; (ready = await r.deliveries("xmpp", [xmppConv])).length;) {
           await r.claim(ready[0].id);
-          await r.settleDelivery(ready[0].id, {sent: `wa-${ready[0].id}`});
+          await r.settleDelivery(ready[0].id, {sent: `xm-${ready[0].id}`});
         }
-        const {frame} = await r.current(binding);
-        await r.receive(input("group-1", {kind: "target", frame: frame!.id, target: frame!.targets[0].id}));
-        const [image] = (await r.deliveries("whatsapp", chats)).filter(d => d.part === "image");
+        const xmBinding = (await r.lookup("xmpp", xmppConv))!;
+        const {frame} = await r.current(xmBinding);
+        await r.receive({transport: "xmpp", conversation: xmppConv, sender: "member", message: "xmpp-move-1", kind: "target", frame: frame!.id, target: frame!.targets[0].id});
+        const [image] = (await r.deliveries("xmpp", [xmppConv])).filter(d => d.part === "image");
         await r.claim(image.id);
         const restarted = runtime();
-        assert(await restarted.interrupted("whatsapp") === 1, "The in-flight part must become uncertain");
-        assert(!(await restarted.deliveries("whatsapp", chats)).some(d => d.frame?.id === image.frame?.id), "Nothing for that frame may send while its image is uncertain");
+        assert(await restarted.interrupted("xmpp") === 1, "The in-flight part must become uncertain");
+        assert(!(await restarted.deliveries("xmpp", [xmppConv])).some(d => d.frame?.id === image.frame?.id), "Nothing for that frame may send while its image is uncertain");
         await restarted.resend(image.id);
         await restarted.claim(image.id);
         await restarted.settleDelivery(image.id, {uncertain: "timeout"});
-        assert(!(await restarted.deliveries("whatsapp", chats)).some(d => d.part === "controls"), "An uncertain image must hold its controls");
+        assert(!(await restarted.deliveries("xmpp", [xmppConv])).some(d => d.part === "controls"), "An uncertain image must hold its controls");
         await restarted.resend(image.id);
         await restarted.claim(image.id);
-        await restarted.settleDelivery(image.id, {sent: "wa-image-resent"});
-        const controls = (await restarted.deliveries("whatsapp", chats)).filter(d => d.part === "controls" && d.frame?.id === image.frame?.id);
+        await restarted.settleDelivery(image.id, {sent: "xm-image-resent"});
+        const controls = (await restarted.deliveries("xmpp", [xmppConv])).filter(d => d.part === "controls" && d.frame?.id === image.frame?.id);
         assert(controls.length === 1, "Controls must resume against the same frame after the image is sent");
-        for (let ready; (ready = await restarted.deliveries("whatsapp", chats)).length;) {
+        for (let ready; (ready = await restarted.deliveries("xmpp", [xmppConv])).length;) {
           await restarted.claim(ready[0].id);
-          await restarted.settleDelivery(ready[0].id, {sent: `wa-${ready[0].id}`});
+          await restarted.settleDelivery(ready[0].id, {sent: `xm-${ready[0].id}`});
         }
-        const {frame: current} = await restarted.current(binding);
-        await restarted.receive(input("group-1", {kind: "target", frame: current!.id, target: current!.targets[0].id}));
-        const [superseded] = (await restarted.deliveries("whatsapp", chats)).filter(d => d.part === "image");
+        const {frame: current} = await restarted.current(xmBinding);
+        await restarted.receive({transport: "xmpp", conversation: xmppConv, sender: "member", message: "xmpp-move-2", kind: "target", frame: current!.id, target: current!.targets[0].id});
+        const [superseded] = (await restarted.deliveries("xmpp", [xmppConv])).filter(d => d.part === "image");
         await restarted.claim(superseded.id);
         await restarted.settleDelivery(superseded.id, {uncertain: "timeout"});
-        const {frame: newest} = await restarted.current(binding);
-        await restarted.receive(input("group-1", {kind: "target", frame: newest!.id, target: newest!.targets[0].id}));
+        const {frame: newest} = await restarted.current(xmBinding);
+        await restarted.receive({transport: "xmpp", conversation: xmppConv, sender: "member", message: "xmpp-move-3", kind: "target", frame: newest!.id, target: newest!.targets[0].id});
         await expectsRefusal(restarted.resend(superseded.id), "A superseded screen must not be resent after the current one");
       });
 
@@ -257,33 +260,25 @@ Deno.test({
         assert(cross.outcome === "stale", `Cross-binding frame target must be rejected as stale, got ${cross.outcome}`);
       });
 
-      await t.step("a poll vote chooses through its controls; numbers, unknown options and old polls do not move", async () => {
+      await t.step("whatsapp emits image without poll controls and resolves 0-prefixed covered card choices", async () => {
         const r = runtime();
         const binding = await r.provision("whatsapp", "group-3", "shared-hand", ["member"]);
-        await r.receive(input("group-3", {kind: "start", scenario: "wager"}));
-        const sendAll = async () => {
-          const sent = [];
-          for (let ready; (ready = await r.deliveries("whatsapp", ["group-3"])).length;) {
-            await r.claim(ready[0].id);
-            await r.settleDelivery(ready[0].id, {sent: `wa-${ready[0].id}`});
-            sent.push(ready[0]);
-          }
-          return sent;
-        };
-        const controls = (await sendAll()).find(d => d.part === "controls")!;
-        const poll = `wa-${controls.id}`;
-        const label = controls.frame!.targets.find(t => t.id === controls.frame!.primary[0])!.label;
-        const option = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(label))),
-          byte => byte.toString(16).padStart(2, "0")).join("");
+        await r.receive(input("group-3", {kind: "start", scenario: "play"}));
+        const parts = await r.deliveries("whatsapp", ["group-3"]);
+        assert(parts.length === 1 && parts[0].part === "image", `WhatsApp shared-hand must emit image only, got ${parts.map(p => p.part)}`);
+        await r.claim(parts[0].id);
+        await r.settleDelivery(parts[0].id, {sent: `wa-${parts[0].id}`});
+
+        const {frame} = await r.current(binding);
+        const visibleCount = frame!.targets.filter(t => !(t.event === "play" && t.payload.covered === true)).length;
+        const badCovered = await r.receive(input("group-3", {kind: "choice", number: visibleCount, covered: true}));
+        assert(badCovered.outcome === "refused", "Covered flag on a non-card target must be refused");
+
         const before = await mine(binding);
-        const unknown = await r.receive(input("group-3", {kind: "choice", quoted: poll, option: "0".repeat(64)}));
-        assert(unknown.outcome === "refused", "An option the poll did not offer must not act");
-        const numbered = await r.receive(input("group-3", {kind: "choice", quoted: poll, number: 1}));
-        assert(numbered.outcome === "refused", "A poll is not numbered: a number quoting it must not act");
-        const vote = await r.receive(input("group-3", {kind: "choice", quoted: poll, option}));
-        assert(vote.outcome === "applied" && await mine(binding) === before + 1, "A vote acts on its poll's frame");
-        const again = await r.receive(input("group-3", {kind: "choice", quoted: poll, option}));
-        assert(again.outcome === "stale" && await mine(binding) === before + 1, "A later vote on an old poll must be stale");
+        const coveredPlay = await r.receive(input("group-3", {kind: "choice", number: 1, covered: true}));
+        assert(coveredPlay.outcome === "applied" && await mine(binding) === before + 1, "Zero-prefixed choice must play the covered card");
+        const last = coveredPlay.trace.filter(e => e.actor === "a").at(-1);
+        assert(last?.event === "play" && last.payload.covered === true, `Expected covered play event, got ${JSON.stringify(last)}`);
       });
 
       await t.step("a recorded plan resumes after a crash without consulting the model again, even across prune", async () => {

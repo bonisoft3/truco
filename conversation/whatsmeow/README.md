@@ -1,6 +1,6 @@
 # WhatsApp Truco worker (whatsmeow)
 
-WhatsApp channel adapter for Truco's [[../../docs/conversation-surface|conversation surface]]: a linked device of a personal account, built on [whatsmeow](https://github.com/tulir/whatsmeow), speaking the `/channel/*` API of the [[../server.ts|conversation door]] or Cloudflare Worker edge hatch. It is polls-first.
+WhatsApp channel adapter for Truco's [[../../docs/conversation-surface|conversation surface]]: a linked device of a personal account, built on [whatsmeow](https://github.com/tulir/whatsmeow), speaking the `/channel/*` API of the [[../server.ts|conversation door]] or Cloudflare Worker edge hatch. It uses a compact numbered image caption (with `01`–`03` to encobrir) instead of sending duplicate poll controls.
 
 Pins: Go 1.27.1 through this directory's `mise.toml` (with
 `GOTOOLCHAIN=local`), `go.mau.fi/whatsmeow v0.0.0-20261028111316-d24d079a3755`,
@@ -44,23 +44,14 @@ its recorded outcome. History sync is not downloaded.
 | Message | Input |
 | --- | --- |
 | `/truco` or `/truco-probe` from the linked account | `start` (wager) |
-| One or two digits, quoting a message or not | `choice` by number |
+| One or two digits (`1`–`12`), quoting a message or not | `choice` by number |
+| `0` + digit (`01`–`09`, `0 1`), quoting a message or not | `choice` by number with `covered: true` (encobrir) |
 | Other words quoting a message | `prompt`, interpreted only if the quote is a table's screenshot |
-| The linked account's short unquoted group text | `choice` by label |
-| A vote on a poll | `poll`: the poll's message ID and the chosen option's SHA-256 |
-| A reply to the Baileys worker's native buttons | `target`, so screens sent before cutover stay usable |
-
-A WhatsApp vote is encrypted under the poll's message secret, which whatsmeow
-stored when this session sent the poll, and names its option only by SHA-256.
-The worker decrypts it and passes the digest on; the runtime resolves the poll
-through its `controls` delivery to that frame and matches the digest against
-its primary labels. A retracted vote selects nothing and is ignored, as is a
-vote on a poll this session did not send or one that fails to decrypt.
+| Short unquoted text | `choice` by deterministic label match |
 
 | Part | Sent as |
 | --- | --- |
-| `image` | the PNG with the caption numbering every target, the Baileys worker's text |
-| `controls` | a single-choice poll of the frame's primary labels, in both chats |
+| `image` | the PNG (with `Width`, `Height`, `JPEGThumbnail`) and compact numbered caption |
 | `notice` | text |
 
 Primary targets are at most three, so the twelve-option cap never drops one;

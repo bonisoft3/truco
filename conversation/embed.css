@@ -736,11 +736,6 @@ body {
   font: inherit;
 }
 
-.wa-auth-form {
-  display: grid;
-  gap: 10px;
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;

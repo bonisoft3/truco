@@ -331,6 +331,14 @@ Deno.test("the retained runtime upgrades contain the current engine for every me
   const upgrade22 = await Deno.readTextFile(new URL("022_after_timers.sql", upgradeDir));
   assert(upgrade22.includes("-- tier: container\n"), "022_after_timers.sql missing container tier marker");
   assert(upgrade22.endsWith("-- tier: any\n"), "022_after_timers.sql must end on tier any");
+  assert(files.includes("025_strict_engines.sql"), "025_strict_engines.sql missing from retained upgrades");
+  const strict = await Deno.readTextFile(new URL("025_strict_engines.sql", upgradeDir));
+  assert(strict.includes("-- tier: container\n"), "025_strict_engines.sql missing container tier marker");
+  assert(strict.endsWith("-- tier: any\n"), "025_strict_engines.sql must end on tier any");
+  assert(files.includes("026_ses_engines.sql"), "026_ses_engines.sql missing from retained upgrades");
+  const sesEngines = await Deno.readTextFile(new URL("026_ses_engines.sql", upgradeDir));
+  assert(sesEngines.includes("-- tier: container\n"), "026_ses_engines.sql missing container tier marker");
+  assert(sesEngines.endsWith("-- tier: any\n"), "026_ses_engines.sql must end on tier any");
   const upgrades = await Promise.all(files.map(name => Deno.readTextFile(new URL(name, upgradeDir))));
   for (const name of ["call", "challenge", "match", "presence", "voice"]) {
     const pattern = new RegExp(`CREATE OR REPLACE FUNCTION hybrid_truco_${name}\\.engine\\(input jsonb\\) RETURNS jsonb LANGUAGE plv8 AS \\$mecha\\$[\\s\\S]*?\\$mecha\\$;`);
