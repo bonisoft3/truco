@@ -63,7 +63,6 @@ code: pronto.#App & {
 		migrations: "026_ses_engines": {operations: [{sql: {up: _sesEngines, onComplete: true}}]}
 		rawMigrations: [
 			{name: "003_rls.sql", src: "services/database/baseline/003_rls.txt"},
-			{name: "004_types.sql", src: "services/database/baseline/004_types.txt"},
 			// As deployed before atomic RLS DDL (#2444); live directories check its digest.
 			{name: "005_create_tables.sql", src: "services/database/baseline/005_create_tables.sql"},
 			{name: "016_mecha_actors.sql", src: "services/database/baseline/016_mecha_actors.sql"},

@@ -2067,7 +2067,7 @@
     {"path":"shell/shared/table.css","token":"--tilt"}
   ],
   "artifact": [
-    {"path":"program.cue","sha256":"02f3714138215acb9de0e6711057987c44a89e22dc0b157b56d3232cb63c10e0","derived":false},
+    {"path":"program.cue","sha256":"33385981ea9810e09dac40d891886eaf8ee3883df60e28277403095f9af8f70e","derived":false},
     {"path":"DESIGN.md","sha256":"4fcbd8d99af0d788613acf3be92aec3210590497aa62d0a440730812d4fb0e62","derived":false},
     {"path":"ir.html","sha256":"bc5744923f559275487f2736b0d0e5ff10641c65fcfdb18b5ffc47cf5be83681","derived":false},
     {"path":"acceptance.md","sha256":"ff85cb3adba6a7bf376c20680957bc692ca88350e60f797e2f08469e382b2a1f","derived":false},
