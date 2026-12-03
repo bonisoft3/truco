@@ -4,7 +4,7 @@ services:
     build:
       additional_contexts:
         truco-conversation: service:truco-conversation
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.whatsapp
       target: whatsapp
       tags:
@@ -70,7 +70,7 @@ services:
     build:
       additional_contexts:
         truco-conversation_bayt: service:truco-conversation_bayt
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.whatsapp
       target: whatsapp_bayt
       args:
@@ -81,7 +81,7 @@ services:
     scale: 0
   truco-whatsapp_srcs:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.whatsapp
       target: whatsapp_srcs
       args:

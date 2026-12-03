@@ -4,7 +4,7 @@ services:
     build:
       additional_contexts:
         truco-generate: service:truco-generate
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.build
       target: build
       tags:
@@ -21,7 +21,7 @@ services:
       additional_contexts:
         truco-generate_bayt: service:truco-generate_bayt
         truco-setup_bayt: service:truco-setup_bayt
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.build
       target: build_bayt
       args:
@@ -35,7 +35,7 @@ services:
       additional_contexts:
         truco-generate_srcs: service:truco-generate_srcs
         truco-setup_srcs: service:truco-setup_srcs
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.build
       target: build_srcs
       args:

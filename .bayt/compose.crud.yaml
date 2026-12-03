@@ -6,7 +6,7 @@ services:
         truco-database: service:truco-database
         truco-migrate: service:truco-migrate
         truco-timer-check: service:truco-timer-check
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.crud
       target: crud
       tags:
@@ -57,7 +57,7 @@ services:
         truco-database_bayt: service:truco-database_bayt
         truco-migrate_bayt: service:truco-migrate_bayt
         truco-timer-check_bayt: service:truco-timer-check_bayt
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.crud
       target: crud_bayt
       args:

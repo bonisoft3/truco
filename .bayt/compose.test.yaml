@@ -4,7 +4,7 @@ services:
     build:
       additional_contexts:
         truco-build: service:truco-build
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.test
       target: test
       tags:
@@ -22,7 +22,7 @@ services:
         truco-build_bayt: service:truco-build_bayt
         truco-generate_bayt: service:truco-generate_bayt
         truco-setup_bayt: service:truco-setup_bayt
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.test
       target: test_bayt
       args:
@@ -37,7 +37,7 @@ services:
         truco-build_srcs: service:truco-build_srcs
         truco-generate_srcs: service:truco-generate_srcs
         truco-setup_srcs: service:truco-setup_srcs
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.test
       target: test_srcs
       args:

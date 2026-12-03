@@ -117,10 +117,11 @@ COPY --from=truco-conversation_srcs --parents /monorepo/${BAYT_DIR:+${BAYT_DIR}/
 COPY --from=truco-whatsapp_srcs --parents /monorepo/${BAYT_DIR:+${BAYT_DIR}/}conversation/whatsmeow/go.mod /monorepo/${BAYT_DIR:+${BAYT_DIR}/}conversation/whatsmeow/go.sum /monorepo/${BAYT_DIR:+${BAYT_DIR}/}conversation/whatsmeow/*.go /
 COPY --from=truco-database_srcs --parents /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/migrations/000_extensions.sql /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/migrations/001_roles.sql /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/migrations/002_grants.sql /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/migrations/004_types.sql /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/migrations/006_policies.sql /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/migrations/007_txid.sql /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/migrations/008_publication.sql /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/migrations/805_type_aggregates.sql /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/migrations/003_rls.sql /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/migrations/005_create_tables.sql /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/migrations/016_mecha_actors.sql /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/migrations/012_lobby.sql /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/migrations/013_networked_shouts.sql /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/migrations/014_retire_online_writes.sql /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/migrations/017_table_indexes.sql /
 COPY --from=truco-migrate_srcs --parents /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/pgroll/018_xstate_engines.json /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/pgroll/019_mecha_engines.json /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/pgroll/020_rule_argument_engines.json /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/pgroll/021_transition_engines.json /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/pgroll/022_after_timers.json /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/pgroll/023_day_clock.json /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/pgroll/024_conversation.json /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/pgroll/025_strict_engines.json /monorepo/${BAYT_DIR:+${BAYT_DIR}/}services/database/pgroll/026_ses_engines.json /
+COPY --from=truco-auth_srcs --parents /monorepo/${BAYT_DIR:+${BAYT_DIR}/}config.json /
 COPY --from=truco-setup_srcs --parents /monorepo/${BAYT_DIR:+${BAYT_DIR}/}[m]ise.toml /monorepo/${BAYT_DIR:+${BAYT_DIR}/}[.]mise.toml /monorepo/${BAYT_DIR:+${BAYT_DIR}/}[m]ise.lock /monorepo/${BAYT_DIR:+${BAYT_DIR}/}[.]tool-versions /monorepo/${BAYT_DIR:+${BAYT_DIR}/}[m]ise.local.toml /
-COPY --from=truco-check-acceptance_srcs --parents /monorepo/${BAYT_DIR:+${BAYT_DIR}/}tests/** /
+COPY --from=truco-check-acceptance_srcs --parents /monorepo/${BAYT_DIR:+${BAYT_DIR}/}tests/** /monorepo/${BAYT_DIR:+${BAYT_DIR}/}.pronto/cluster.json /
 COPY --from=truco-browser_srcs --parents /monorepo/${BAYT_DIR:+${BAYT_DIR}/}[m]ise.toml /monorepo/${BAYT_DIR:+${BAYT_DIR}/}[.]mise.toml /monorepo/${BAYT_DIR:+${BAYT_DIR}/}[m]ise.lock /monorepo/${BAYT_DIR:+${BAYT_DIR}/}[.]tool-versions /monorepo/${BAYT_DIR:+${BAYT_DIR}/}[m]ise.local.toml /
-COPY --from=truco-check-renderer_srcs --parents /monorepo/${BAYT_DIR:+${BAYT_DIR}/}tests/** /monorepo/${BAYT_DIR:+${BAYT_DIR}/}shell/** /
+COPY --from=truco-check-renderer_srcs --parents /monorepo/${BAYT_DIR:+${BAYT_DIR}/}tests/** /monorepo/${BAYT_DIR:+${BAYT_DIR}/}.pronto/cluster.json /monorepo/${BAYT_DIR:+${BAYT_DIR}/}shell/** /
 COPY --parents .bayt/** ./
 COPY .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/Taskfile.ci.yaml .bayt/bayt.ci.json ./.bayt/
 ENV BUILDX_BAKE_ENTITLEMENTS_FS=0
@@ -196,6 +197,7 @@ COPY --from=truco-conversation_bayt /monorepo /monorepo
 COPY --from=truco-whatsapp_bayt /monorepo /monorepo
 COPY --from=truco-database_bayt /monorepo /monorepo
 COPY --from=truco-migrate_bayt /monorepo /monorepo
+COPY --from=truco-auth_bayt /monorepo /monorepo
 COPY --from=truco-setup_bayt /monorepo /monorepo
 COPY --from=truco-check-acceptance_bayt /monorepo /monorepo
 COPY --from=truco-browser_bayt /monorepo /monorepo

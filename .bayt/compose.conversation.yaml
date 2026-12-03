@@ -6,7 +6,7 @@ services:
         truco-database: service:truco-database
         truco-migrate: service:truco-migrate
         truco-raster: service:truco-raster
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.conversation
       target: conversation
       tags:
@@ -85,7 +85,7 @@ services:
         truco-database_bayt: service:truco-database_bayt
         truco-migrate_bayt: service:truco-migrate_bayt
         truco-raster_bayt: service:truco-raster_bayt
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.conversation
       target: conversation_bayt
       args:
@@ -96,7 +96,7 @@ services:
     scale: 0
   truco-conversation_srcs:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.conversation
       target: conversation_srcs
       args:

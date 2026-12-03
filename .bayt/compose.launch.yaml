@@ -12,7 +12,7 @@ services:
         truco-electric: service:truco-electric
         truco-auth: service:truco-auth
         truco-clock: service:truco-clock
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.launch
       target: launch
       tags:
@@ -74,7 +74,7 @@ services:
         truco-electric_bayt: service:truco-electric_bayt
         truco-auth_bayt: service:truco-auth_bayt
         truco-clock_bayt: service:truco-clock_bayt
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.launch
       target: launch_bayt
       args:

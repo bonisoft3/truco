@@ -5,8 +5,8 @@ services:
       additional_contexts:
         truco-crud: service:truco-crud
         truco-served: service:truco-served
-        root: ..
-      context: ..
+        root: ".."
+      context: ".."
       dockerfile: .bayt/Dockerfile.caddy
       target: caddy
       tags:
@@ -265,7 +265,7 @@ services:
       additional_contexts:
         truco-crud_bayt: service:truco-crud_bayt
         truco-served_bayt: service:truco-served_bayt
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.caddy
       target: caddy_bayt
       args:
@@ -276,7 +276,7 @@ services:
     scale: 0
   truco-caddy_srcs:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.caddy
       target: caddy_srcs
       args:

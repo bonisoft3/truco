@@ -1,0 +1,45 @@
+{
+  "deployments": {
+    "dev": {
+      "identity": {
+        "providers": []
+      },
+      "tier": "dev",
+      "target": "compose"
+    },
+    "pages": {
+      "tier": "production",
+      "target": "pages"
+    },
+    "cloudflare": {
+      "identity": {
+        "providers": [
+          "google",
+          "email"
+        ]
+      },
+      "tier": "production",
+      "target": "cloudflare"
+    },
+    "docker": {
+      "identity": {
+        "providers": [
+          "google",
+          "email"
+        ]
+      },
+      "tier": "production",
+      "target": "docker"
+    },
+    "k8s": {
+      "identity": {
+        "providers": [
+          "google",
+          "email"
+        ]
+      },
+      "tier": "production",
+      "target": "k8s"
+    }
+  }
+}

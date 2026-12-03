@@ -18,6 +18,7 @@
     "brief.html",
     "buf.yaml",
     "compose.yaml",
+    "config.json",
     "docker/Caddyfile",
     "documents/ar/reglas/index.html",
     "documents/ca/regles/index.html",

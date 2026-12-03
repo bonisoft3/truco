@@ -15,6 +15,8 @@ CALL rls_protect('lobby');
 ALTER TABLE lobby ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS lobby_app_user_select ON lobby;
 CREATE POLICY lobby_app_user_select ON lobby FOR SELECT TO app_user USING (true);
+DROP POLICY IF EXISTS lobby_anon_select ON lobby;
+CREATE POLICY lobby_anon_select ON lobby FOR SELECT TO anon USING (true);
 DROP POLICY IF EXISTS lobby_service_all ON lobby;
 CREATE POLICY lobby_service_all ON lobby FOR ALL TO service USING (true) WITH CHECK (true);
 
@@ -22,6 +24,8 @@ CALL rls_protect('challenge');
 ALTER TABLE challenge ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS challenge_app_user_select ON challenge;
 CREATE POLICY challenge_app_user_select ON challenge FOR SELECT TO app_user USING (true);
+DROP POLICY IF EXISTS challenge_anon_select ON challenge;
+CREATE POLICY challenge_anon_select ON challenge FOR SELECT TO anon USING (true);
 DROP POLICY IF EXISTS challenge_service_all ON challenge;
 CREATE POLICY challenge_service_all ON challenge FOR ALL TO service USING (true) WITH CHECK (true);
 
@@ -29,6 +33,8 @@ CALL rls_protect('room_action');
 ALTER TABLE room_action ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS room_action_app_user_select ON room_action;
 CREATE POLICY room_action_app_user_select ON room_action FOR SELECT TO app_user USING (true);
+DROP POLICY IF EXISTS room_action_anon_select ON room_action;
+CREATE POLICY room_action_anon_select ON room_action FOR SELECT TO anon USING (true);
 DROP POLICY IF EXISTS room_action_service_all ON room_action;
 CREATE POLICY room_action_service_all ON room_action FOR ALL TO service USING (true) WITH CHECK (true);
 
@@ -75,6 +81,8 @@ CALL rls_protect('truco_match_public');
 ALTER TABLE truco_match_public ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS truco_match_public_app_user_select ON truco_match_public;
 CREATE POLICY truco_match_public_app_user_select ON truco_match_public FOR SELECT TO app_user USING (true);
+DROP POLICY IF EXISTS truco_match_public_anon_select ON truco_match_public;
+CREATE POLICY truco_match_public_anon_select ON truco_match_public FOR SELECT TO anon USING (true);
 DROP POLICY IF EXISTS truco_match_public_service_all ON truco_match_public;
 CREATE POLICY truco_match_public_service_all ON truco_match_public FOR ALL TO service USING (true) WITH CHECK (true);
 
@@ -108,6 +116,8 @@ CALL rls_protect('truco_presence_public');
 ALTER TABLE truco_presence_public ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS truco_presence_public_app_user_select ON truco_presence_public;
 CREATE POLICY truco_presence_public_app_user_select ON truco_presence_public FOR SELECT TO app_user USING (true);
+DROP POLICY IF EXISTS truco_presence_public_anon_select ON truco_presence_public;
+CREATE POLICY truco_presence_public_anon_select ON truco_presence_public FOR SELECT TO anon USING (true);
 DROP POLICY IF EXISTS truco_presence_public_service_all ON truco_presence_public;
 CREATE POLICY truco_presence_public_service_all ON truco_presence_public FOR ALL TO service USING (true) WITH CHECK (true);
 
@@ -232,6 +242,8 @@ CALL rls_protect('truco_voice_public');
 ALTER TABLE truco_voice_public ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS truco_voice_public_app_user_select ON truco_voice_public;
 CREATE POLICY truco_voice_public_app_user_select ON truco_voice_public FOR SELECT TO app_user USING (true);
+DROP POLICY IF EXISTS truco_voice_public_anon_select ON truco_voice_public;
+CREATE POLICY truco_voice_public_anon_select ON truco_voice_public FOR SELECT TO anon USING (true);
 DROP POLICY IF EXISTS truco_voice_public_service_all ON truco_voice_public;
 CREATE POLICY truco_voice_public_service_all ON truco_voice_public FOR ALL TO service USING (true) WITH CHECK (true);
 
