@@ -299,8 +299,20 @@ partialUniques:
         - current
       where: current=eq.yes
 read:
+  truco_match_seat: lazy
+  truco_match_command: lazy
+  truco_match_open: lazy
   truco_match_public: lazy
+  truco_presence_seat: lazy
+  truco_presence_command: lazy
   truco_presence_public: lazy
+  truco_presence_lease: lazy
+  truco_challenge_seat: lazy
+  truco_call_seat: lazy
+  truco_call_open: lazy
+  truco_voice_seat: lazy
+  truco_voice_command: lazy
+  truco_voice_open: lazy
   truco_voice_public: lazy
 server: true
 routes:
@@ -1861,6 +1873,7 @@ schema:
         required: true
       - defaulted: true
         name: actor
+        subject: true
         type: uuid
         required: true
       - bounds:
@@ -1926,6 +1939,7 @@ schema:
         required: true
       - defaulted: true
         name: actor
+        subject: true
         type: uuid
         required: true
       - enum:
@@ -2059,6 +2073,7 @@ schema:
         required: true
       - defaulted: true
         name: actor
+        subject: true
         type: uuid
         required: true
       - bounds:
@@ -2125,6 +2140,7 @@ schema:
         required: true
       - defaulted: true
         name: actor
+        subject: true
         type: uuid
         required: true
       - bounds:
@@ -2249,6 +2265,7 @@ schema:
         required: true
       - defaulted: true
         name: actor
+        subject: true
         type: uuid
         required: true
       - bounds:
@@ -2413,6 +2430,7 @@ schema:
         required: true
       - defaulted: true
         name: actor
+        subject: true
         type: uuid
         required: true
       - bounds:
@@ -2468,6 +2486,7 @@ schema:
         required: true
       - defaulted: true
         name: actor
+        subject: true
         type: uuid
         required: true
       - enum:
@@ -2578,6 +2597,7 @@ schema:
         required: true
       - defaulted: true
         name: actor
+        subject: true
         type: uuid
         required: true
       - bounds:
@@ -2633,6 +2653,7 @@ schema:
         required: true
       - defaulted: true
         name: actor
+        subject: true
         type: uuid
         required: true
       - enum:
@@ -2704,6 +2725,7 @@ schema:
         required: true
       - defaulted: true
         name: actor
+        subject: true
         type: uuid
         required: true
       - enum:

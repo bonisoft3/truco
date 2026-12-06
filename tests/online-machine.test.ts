@@ -339,6 +339,10 @@ Deno.test("the retained runtime upgrades contain the current engine for every me
   const sesEngines = await Deno.readTextFile(new URL("026_ses_engines.sql", upgradeDir));
   assert(sesEngines.includes("-- tier: container\n"), "026_ses_engines.sql missing container tier marker");
   assert(sesEngines.endsWith("-- tier: any\n"), "026_ses_engines.sql must end on tier any");
+  assert(files.includes("027_cached_engines.sql"), "027_cached_engines.sql missing from retained upgrades");
+  const cachedEngines = await Deno.readTextFile(new URL("027_cached_engines.sql", upgradeDir));
+  assert(cachedEngines.includes("-- tier: container\n"), "027_cached_engines.sql missing container tier marker");
+  assert(cachedEngines.endsWith("-- tier: any\n"), "027_cached_engines.sql must end on tier any");
   const upgrades = await Promise.all(files.map(name => Deno.readTextFile(new URL(name, upgradeDir))));
   for (const name of ["call", "challenge", "match", "presence", "voice"]) {
     const pattern = new RegExp(`CREATE OR REPLACE FUNCTION hybrid_truco_${name}\\.engine\\(input jsonb\\) RETURNS jsonb LANGUAGE plv8 AS \\$mecha\\$[\\s\\S]*?\\$mecha\\$;`);

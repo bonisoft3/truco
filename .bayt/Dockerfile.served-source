@@ -12,7 +12,8 @@ COPY --from=served-source_build /omnishell /omnishell
 
 FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS served-source_ctxs
 ARG BAYT_DIR
-WORKDIR /monorepo/${BAYT_DIR}
+WORKDIR /monorepo
+WORKDIR ./${BAYT_DIR}
 COPY --parents shell/index.html shell/shell.css shell/boot.js offline-first-sw.js shell/shell.yaml shell/shell.json shell/design.css shell/screens/arena.html shell/screens/arena.css shell/screens/regras.html shell/screens/regras.css shell/handlers/arena.js shell/handlers/country.js shell/handlers/lease.js shell/handlers/lobby.js shell/handlers/seats2.js shell/handlers/variant2.js shell/handlers/variant3.js shell/renderers/initial.js shell/renderers/uppercase.js shell/shared/lobby.css shell/shared/table.css messages/pt-BR.json messages/es-AR.json messages/es-UY.json messages/es-PY.json messages/ca-ES.json documents/ar/reglas/index.html documents/ca/regles/index.html documents/py/reglas/index.html documents/regras/index.html documents/uy/reglas/index.html shell/assets/bigode.png shell/assets/cida.png shell/assets/jordi.png shell/assets/nezinho.png shell/assets/osvaldo.png shell/assets/tabare.png shell/assets/tiao.png shell/assets/tiao_queijo.png shell/assets/xiru.png conversation/dist/converse/converse.min.js conversation/dist/converse/converse.min.css conversation/dist/converse/emoji.json conversation/dist/converse/webfonts/baumans.ttf conversation/dist/converse/webfonts/muli.ttf brief.md brief.html journal.html ir.html ir/card.css acceptance.md DESIGN.md ir/neighbourhood-app.svg ir/neighbourhood-arena.svg ir/neighbourhood-regras.svg journal/2026-10-19-hatch-free-argentina.png journal/2026-10-19-hatch-free-desktop.png journal/2026-10-19-hatch-free-mobile.png journal/2026-10-19-hatch-free-quick-shout.png journal/2026-10-19-shout-expiry-after.png journal/2026-10-19-shout-expiry-before.png journal/2026-12-01-ui-polish-br-after.png journal/2026-12-01-ui-polish-br-before.png journal/2026-12-01-ui-polish-felt-formica.png journal/2026-12-01-ui-polish-felt-neon.png journal/2026-12-01-ui-polish-py-after.png journal/2026-12-01-ui-polish-py-before.png journal/2026-12-01-ui-polish-reglas-after.png journal/2026-12-01-ui-polish-reglas-before.png journal/2026-12-01-ui-polish-resign-after.png journal/2026-12-01-ui-polish-resign-before.png robots.txt sitemap.xml ./
 ARG SOURCE_DATE_EPOCH
 ARG BAYT_CLAMP=1
@@ -22,7 +23,8 @@ COPY --from=served-source_ctxs /monorepo /monorepo
 
 FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS served-source_bayt_ctxs
 ARG BAYT_DIR
-WORKDIR /monorepo/${BAYT_DIR}
+WORKDIR /monorepo
+WORKDIR ./${BAYT_DIR}
 COPY --parents .bayt/compose.served-source.yaml .bayt/Dockerfile.served-source .bayt/bayt.served-source.json .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/process-compose.yaml ./
 ARG SOURCE_DATE_EPOCH
 ARG BAYT_CLAMP=1

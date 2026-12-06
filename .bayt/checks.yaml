@@ -98,8 +98,9 @@ say:
             *.test.ts mecha-fixtures.ts effects-fixtures.ts refresh-portable-types.ts
             mecha-xstate-entry.ts mecha-xstate-bundle.ts cortex-conformance.ts
             access-test-fixture.ts mecha-snapshot-fixture.ts bundle/mecha-edge-fixture.ts] '*.ts') ...(glob
-            --no-dir 'scales/*.ts') ] }; run-mise exec -- deno check --config ($pronto | path join
-            deno.json) ...$files
+            --no-dir 'scales/*.ts') ...(glob --no-dir --exclude [*_test.ts *.test.ts]
+            'verify/*.ts') ] }; run-mise exec -- deno check --config ($pronto | path join deno.json)
+            ...$files
       proto:
         cmds:
         - do: >-
@@ -242,13 +243,14 @@ say:
         platform: k8s
         cmds:
         - do: >-
-            load-env {"PRONTO_DEPLOYMENT":"k8s","SAY_RELEASE_ARGS_NAME":"truco"}; use
-            tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim);
-            run-mise exec -- nu ($pronto | path join k8s release.nu)
+            load-env
+            {"PRONTO_DEPLOYMENT":"k8s","SAY_RELEASE_ARGS_DOMAIN":"truco.localhost","SAY_RELEASE_ARGS_NAME":"truco"}; use tools.nu [run-mise]; let pronto =
+            (run-mise where github:bonisoft3/pronto | str trim); run-mise exec -- nu ($pronto | path
+            join k8s release.nu)
         priority: -1
         stop: true
   self:
-    version: v0.49.7
+    version: v0.50.0
   doctor:
     do: >-
       use tools.nu [run-mise]; run-mise exec -- cue version; run-mise exec -- deno
@@ -373,28 +375,30 @@ say:
         - do: >-
             use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto |
             str trim); run-mise exec -- deno run -A --config ($pronto | path join deno.json)
-            ($pronto | path join verify verify.ts) . --platform k8s ...(if
-            ('SAY_VERIFY_ARGS_DOMAIN' in $env) { [$'--default-domain=($env.SAY_VERIFY_ARGS_DOMAIN)'] } else {
-            ["--default-domain=truco.bonisoft3.com"] }) ...(if ($env.SAY_VERIFY_ARGS_TARGET?
-            | is-empty) { [] } else { ['--target', $env.SAY_VERIFY_ARGS_TARGET] }) ...(if
-            ($env.SAY_VERIFY_ARGS_TIER? | is-empty) { [] } else { ['--tier',
-            $env.SAY_VERIFY_ARGS_TIER] }) ...(if ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else {
-            ['--headless', $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if ($env.SAY_VERIFY_ARGS_SESSION?
-            | is-empty) { [] } else { ['--session', $env.SAY_VERIFY_ARGS_SESSION] })
+            ($pronto | path join verify verify.ts) . --platform k8s --mecha (run-mise where
+            github:bonisoft3/mecha | str trim) ...(if ('SAY_VERIFY_ARGS_DOMAIN' in $env) {
+            [$'--default-domain=($env.SAY_VERIFY_ARGS_DOMAIN)'] } else { [] }) ...(if
+            ($env.SAY_VERIFY_ARGS_TARGET? | is-empty) { [] } else { ['--target',
+            $env.SAY_VERIFY_ARGS_TARGET] }) ...(if ($env.SAY_VERIFY_ARGS_TIER? | is-empty) { [] } else {
+            ['--tier', $env.SAY_VERIFY_ARGS_TIER] }) ...(if ($env.SAY_VERIFY_ARGS_HEADLESS? |
+            is-empty) { [] } else { ['--headless', $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if
+            ($env.SAY_VERIFY_ARGS_SESSION? | is-empty) { [] } else { ['--session',
+            $env.SAY_VERIFY_ARGS_SESSION] })
       pages:
         platform: pages
         cmds:
         - do: >-
             use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto |
             str trim); run-mise exec -- deno run -A --config ($pronto | path join deno.json)
-            ($pronto | path join verify verify.ts) . --platform pages ...(if
-            ('SAY_VERIFY_ARGS_DOMAIN' in $env) { [$'--default-domain=($env.SAY_VERIFY_ARGS_DOMAIN)'] } else
-            { ["--default-domain=truco.bonisoft3.com"] }) ...(if
-            ($env.SAY_VERIFY_ARGS_TARGET? | is-empty) { [] } else { ['--target', $env.SAY_VERIFY_ARGS_TARGET] }) ...(if
-            ($env.SAY_VERIFY_ARGS_TIER? | is-empty) { [] } else { ['--tier',
-            $env.SAY_VERIFY_ARGS_TIER] }) ...(if ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else {
-            ['--headless', $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if
-            ($env.SAY_VERIFY_ARGS_SESSION? | is-empty) { [] } else { ['--session', $env.SAY_VERIFY_ARGS_SESSION] })
+            ($pronto | path join verify verify.ts) . --platform pages --mecha (run-mise
+            where github:bonisoft3/mecha | str trim) ...(if ('SAY_VERIFY_ARGS_DOMAIN' in $env) {
+            [$'--default-domain=($env.SAY_VERIFY_ARGS_DOMAIN)'] } else {
+            ["--default-domain=truco.bonisoft3.com"] }) ...(if ($env.SAY_VERIFY_ARGS_TARGET? | is-empty) { [] }
+            else { ['--target', $env.SAY_VERIFY_ARGS_TARGET] }) ...(if
+            ($env.SAY_VERIFY_ARGS_TIER? | is-empty) { [] } else { ['--tier', $env.SAY_VERIFY_ARGS_TIER] }) ...(if
+            ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else { ['--headless',
+            $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if ($env.SAY_VERIFY_ARGS_SESSION? | is-empty) { [] }
+            else { ['--session', $env.SAY_VERIFY_ARGS_SESSION] })
       deployment-pages:
         platform: pages
         cmds:
@@ -402,14 +406,15 @@ say:
             load-env {"PRONTO_DEPLOYMENT":"pages","SAY_VERIFY_ARGS_NAME":"truco"}; use
             tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str
             trim); run-mise exec -- deno run -A --config ($pronto | path join deno.json) ($pronto
-            | path join verify verify.ts) . --platform pages ...(if ('SAY_VERIFY_ARGS_DOMAIN'
-            in $env) { [$'--default-domain=($env.SAY_VERIFY_ARGS_DOMAIN)'] } else {
-            ["--default-domain=truco.bonisoft3.com"] }) ...(if ($env.SAY_VERIFY_ARGS_TARGET? |
-            is-empty) { [] } else { ['--target', $env.SAY_VERIFY_ARGS_TARGET] }) ...(if
-            ($env.SAY_VERIFY_ARGS_TIER? | is-empty) { [] } else { ['--tier', $env.SAY_VERIFY_ARGS_TIER]
-            }) ...(if ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else {
-            ['--headless', $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if ($env.SAY_VERIFY_ARGS_SESSION? |
-            is-empty) { [] } else { ['--session', $env.SAY_VERIFY_ARGS_SESSION] })
+            | path join verify verify.ts) . --platform pages --mecha (run-mise where
+            github:bonisoft3/mecha | str trim) ...(if ('SAY_VERIFY_ARGS_DOMAIN' in $env) {
+            [$'--default-domain=($env.SAY_VERIFY_ARGS_DOMAIN)'] } else {
+            ["--default-domain=truco.bonisoft3.com"] }) ...(if ($env.SAY_VERIFY_ARGS_TARGET? | is-empty) { [] } else {
+            ['--target', $env.SAY_VERIFY_ARGS_TARGET] }) ...(if ($env.SAY_VERIFY_ARGS_TIER? |
+            is-empty) { [] } else { ['--tier', $env.SAY_VERIFY_ARGS_TIER] }) ...(if
+            ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else { ['--headless',
+            $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if ($env.SAY_VERIFY_ARGS_SESSION? | is-empty) { [] } else {
+            ['--session', $env.SAY_VERIFY_ARGS_SESSION] })
         priority: -1
         stop: true
       deployment-cloudflare:
@@ -437,16 +442,17 @@ say:
         platform: k8s
         cmds:
         - do: >-
-            load-env {"PRONTO_DEPLOYMENT":"k8s","SAY_VERIFY_ARGS_NAME":"truco"}; use
-            tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto | str trim);
-            run-mise exec -- deno run -A --config ($pronto | path join deno.json) ($pronto |
-            path join verify verify.ts) . --platform k8s ...(if ('SAY_VERIFY_ARGS_DOMAIN' in
-            $env) { [$'--default-domain=($env.SAY_VERIFY_ARGS_DOMAIN)'] } else {
-            ["--default-domain=truco.bonisoft3.com"] }) ...(if ($env.SAY_VERIFY_ARGS_TARGET? | is-empty)
-            { [] } else { ['--target', $env.SAY_VERIFY_ARGS_TARGET] }) ...(if
-            ($env.SAY_VERIFY_ARGS_TIER? | is-empty) { [] } else { ['--tier', $env.SAY_VERIFY_ARGS_TIER] })
-            ...(if ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else { ['--headless',
-            $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if ($env.SAY_VERIFY_ARGS_SESSION? | is-empty)
-            { [] } else { ['--session', $env.SAY_VERIFY_ARGS_SESSION] })
+            load-env
+            {"PRONTO_DEPLOYMENT":"k8s","SAY_VERIFY_ARGS_DOMAIN":"truco.localhost","SAY_VERIFY_ARGS_NAME":"truco"}; use tools.nu [run-mise]; let pronto = (run-mise
+            where github:bonisoft3/pronto | str trim); run-mise exec -- deno run -A --config
+            ($pronto | path join deno.json) ($pronto | path join verify verify.ts) .
+            --platform k8s --mecha (run-mise where github:bonisoft3/mecha | str trim) ...(if
+            ('SAY_VERIFY_ARGS_DOMAIN' in $env) { [$'--default-domain=($env.SAY_VERIFY_ARGS_DOMAIN)']
+            } else { [] }) ...(if ($env.SAY_VERIFY_ARGS_TARGET? | is-empty) { [] } else {
+            ['--target', $env.SAY_VERIFY_ARGS_TARGET] }) ...(if ($env.SAY_VERIFY_ARGS_TIER? |
+            is-empty) { [] } else { ['--tier', $env.SAY_VERIFY_ARGS_TIER] }) ...(if
+            ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else { ['--headless',
+            $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if ($env.SAY_VERIFY_ARGS_SESSION? | is-empty) { [] } else {
+            ['--session', $env.SAY_VERIFY_ARGS_SESSION] })
         priority: -1
         stop: true

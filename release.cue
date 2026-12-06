@@ -7,8 +7,7 @@ import (
 
 // App defines the release specification for the truco arena appliance.
 App: schema.#ReleaseSpec & {
-	name:      "truco"
-
+	name: *"truco" | string
 	image: {
 		tag:        "latest"
 	}

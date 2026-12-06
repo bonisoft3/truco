@@ -1,6 +1,11 @@
 {
   "deployments": {
     "dev": {
+      "ai": {
+        "text": [
+          "cheap"
+        ]
+      },
       "identity": {
         "providers": []
       },
@@ -8,10 +13,20 @@
       "target": "compose"
     },
     "pages": {
+      "ai": {
+        "text": [
+          "cheap"
+        ]
+      },
       "tier": "production",
       "target": "pages"
     },
     "cloudflare": {
+      "ai": {
+        "text": [
+          "cheap"
+        ]
+      },
       "identity": {
         "providers": [
           "google",
@@ -22,6 +37,11 @@
       "target": "cloudflare"
     },
     "docker": {
+      "ai": {
+        "text": [
+          "cheap"
+        ]
+      },
       "identity": {
         "providers": [
           "google",
@@ -32,6 +52,12 @@
       "target": "docker"
     },
     "k8s": {
+      "ai": {
+        "text": [
+          "cheap"
+        ]
+      },
+      "domain": "truco.localhost",
       "identity": {
         "providers": [
           "google",

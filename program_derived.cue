@@ -103,6 +103,12 @@ code: surface: screens: {
 			{table: "match", field: "opponent", writes: []},
 			{table: "match", field: "theme", writes: []},
 		]
+		controls: [
+			{table: "player", name: "id", type: "hidden", required: false},
+			{table: "player", name: "handle", type: "text", required: false, maxlength: 20},
+			{table: "lobby_tab", name: "id", type: "hidden", required: false},
+			{table: "lobby_tab", name: "join", type: "text", required: true, maxlength: 40},
+		]
 		files: {handlers: ["shell/handlers/arena.js", "shell/handlers/country.js", "shell/handlers/lease.js", "shell/handlers/lobby.js", "shell/handlers/seats2.js", "shell/handlers/variant2.js", "shell/handlers/variant3.js"], adapters: []}
 	}
 	regras: {
@@ -111,6 +117,7 @@ code: surface: screens: {
 		]
 		writes: []
 		charts: []
+		controls: []
 		files: {handlers: [], adapters: []}
 	}
 }

@@ -53,6 +53,7 @@
     "services/database/pgroll/024_conversation.json",
     "services/database/pgroll/025_strict_engines.json",
     "services/database/pgroll/026_ses_engines.json",
+    "services/database/pgroll/027_cached_engines.json",
     "shell/boot.js",
     "shell/design.css",
     "shell/handlers/arena.js",

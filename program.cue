@@ -41,6 +41,9 @@ _conversation: _ @embed(file="services/database/sql/024_conversation.sql", type=
 _strictEngines: _ @embed(file="services/database/sql/025_strict_engines.sql", type=text)
 // The engines over SES 2.3.0; 025 keeps the bytes a database ran.
 _sesEngines: _ @embed(file="services/database/sql/026_ses_engines.sql", type=text)
+// The engines that build their compartment once a connection; 026 keeps the
+// bytes a database ran.
+_cachedEngines: _ @embed(file="services/database/sql/027_cached_engines.sql", type=text)
 
 code: pronto.#App & {
 	state: {
@@ -61,6 +64,7 @@ code: pronto.#App & {
 		migrations: "024_conversation": {operations: [{sql: {up: _conversation, onComplete: true}}]}
 		migrations: "025_strict_engines": {operations: [{sql: {up: _strictEngines, onComplete: true}}]}
 		migrations: "026_ses_engines": {operations: [{sql: {up: _sesEngines, onComplete: true}}]}
+		migrations: "027_cached_engines": {operations: [{sql: {up: _cachedEngines, onComplete: true}}]}
 		rawMigrations: [
 			{name: "003_rls.sql", src: "services/database/baseline/003_rls.txt"},
 			// As deployed before atomic RLS DDL (#2444); live directories check its digest.
@@ -619,6 +623,8 @@ code: pronto.#App & {
 		ir: {sha256: "d81fc153d7eda05d50c9f82eadcfb0ccb9ba4a3e39e7e150c9a6c7072ffadac7"}
 		cloudflare: workersPaid: true
 		targets: ["pages", "cloudflare", "docker", "k8s"]
+		// The local stack on kind, whose gateway serves <name>.localhost.
+		deployments: k8s: {target: "k8s", tier: "production", domain: "truco.localhost", name: "truco"}
 		i18n: {
 			default: "pt-BR"
 			// One truco-playing country each, not a language list: an Argentine,

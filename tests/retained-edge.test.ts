@@ -16,6 +16,7 @@ Deno.test("a retained edge directory carries its baseline and actors through the
   const conversation = { name: "024_conversation", sql: await Deno.readTextFile(new URL("../services/database/sql/024_conversation.sql", import.meta.url)) };
   const strict = { name: "025_strict_engines", sql: await Deno.readTextFile(new URL("../services/database/sql/025_strict_engines.sql", import.meta.url)) };
   const sesEngines = { name: "026_ses_engines", sql: await Deno.readTextFile(new URL("../services/database/sql/026_ses_engines.sql", import.meta.url)) };
+  const cachedEngines = { name: "027_cached_engines", sql: await Deno.readTextFile(new URL("../services/database/sql/027_cached_engines.sql", import.meta.url)) };
   const db = await PGlite.create();
   try {
     const names: string[] = [];
@@ -47,7 +48,9 @@ Deno.test("a retained edge directory carries its baseline and actors through the
     assert.deepEqual((await snapshot()).rows, before);
     assert.deepEqual(await applyScripts(db, [...baseline, upgrade, mecha, rule, transition, afterTimers, dayClock, conversation, strict, sesEngines], () => {}), [sesEngines.name]);
     assert.deepEqual((await snapshot()).rows, before);
-    assert.deepEqual(await applyScripts(db, [...baseline, upgrade, mecha, rule, transition, afterTimers, dayClock, conversation, strict, sesEngines], () => {}), []);
+    assert.deepEqual(await applyScripts(db, [...baseline, upgrade, mecha, rule, transition, afterTimers, dayClock, conversation, strict, sesEngines, cachedEngines], () => {}), [cachedEngines.name]);
+    assert.deepEqual((await snapshot()).rows, before);
+    assert.deepEqual(await applyScripts(db, [...baseline, upgrade, mecha, rule, transition, afterTimers, dayClock, conversation, strict, sesEngines, cachedEngines], () => {}), []);
     assert.deepEqual((await db.query("SELECT to_regclass('conversation.binding') AS b, to_regclass('conversation.member') AS m, to_regclass('conversation.xmpp_account') AS x")).rows, [{ b: "conversation.binding", m: "conversation.member", x: "conversation.xmpp_account" }]);
     assert.deepEqual((await db.query("SELECT to_regprocedure('hybrid_truco_match.engine(jsonb)') AS engine")).rows, [{ engine: null }]);
   } finally {
