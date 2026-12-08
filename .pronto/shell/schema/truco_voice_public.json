@@ -1,0 +1,54 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "bounds": {
+        "sizeMax": 36
+      },
+      "name": "id",
+      "pk": true,
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 36
+      },
+      "name": "talk",
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 1
+      },
+      "name": "seat",
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 32
+      },
+      "name": "name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 12
+      },
+      "name": "word",
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "n",
+      "type": "bigint",
+      "required": true
+    }
+  ]
+}

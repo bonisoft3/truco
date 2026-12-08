@@ -1,0 +1,133 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "bounds": {
+        "sizeMax": 64
+      },
+      "name": "id",
+      "pk": true,
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 64
+      },
+      "name": "round_id",
+      "type": "text",
+      "required": true
+    },
+    {
+      "enum": [
+        "you",
+        "parca",
+        "eles1",
+        "eles2",
+        "eles3",
+        "eles4"
+      ],
+      "name": "seat",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "card",
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 2
+      },
+      "name": "rank",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "♠",
+        "♥",
+        "♦",
+        "♣"
+      ],
+      "name": "suit",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 2
+      },
+      "name": "face",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 100
+      },
+      "name": "power",
+      "type": "int",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "yes",
+        "no"
+      ],
+      "name": "manilha",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 2
+      },
+      "name": "slot",
+      "type": "int",
+      "required": true
+    },
+    {
+      "enum": [
+        "",
+        "disabled"
+      ],
+      "name": "blocked",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "you",
+        "eles1",
+        "parca",
+        "eles2",
+        "eles3",
+        "eles4"
+      ],
+      "name": "display_seat",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "yes",
+        "no"
+      ],
+      "name": "current",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "created_at",
+      "type": "timestamptz",
+      "required": true
+    }
+  ]
+}

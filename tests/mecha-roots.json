@@ -1,0 +1,84 @@
+{
+  "truco_match": [
+    {
+      "payload": {
+        "variant": "mineiro",
+        "seating": "1v1",
+        "turn_ms": 20000,
+        "reserved": false,
+        "talk": "0000000000000001"
+      },
+      "seats": ["a", "b"]
+    },
+    {
+      "payload": {
+        "variant": "uruguayo",
+        "seating": "1v1",
+        "turn_ms": 20000,
+        "reserved": false,
+        "talk": "0000000000000002"
+      },
+      "seats": ["a", "b"]
+    },
+    {
+      "payload": {
+        "variant": "mineiro",
+        "seating": "2v2",
+        "turn_ms": 20000,
+        "reserved": false,
+        "talk": "0000000000000003"
+      },
+      "seats": ["a", "b", "c", "d"]
+    }
+  ],
+  "truco_presence": [
+    {
+      "payload": {},
+      "seats": ["owner"]
+    }
+  ],
+  "truco_voice": [
+    {
+      "payload": {},
+      "seats": ["owner"]
+    }
+  ],
+  "truco_challenge": [
+    {
+      "payload": {
+        "inviter": "00000000-0000-0000-0000-000000000001",
+        "target": "00000000-0000-0000-0000-000000000002",
+        "room": "00000000-0000-0000-0000-000000000003",
+        "variant": "mineiro",
+        "seating": "1v1",
+        "talk": "0000000000000004",
+        "inviter_name": "Ana",
+        "target_name": "Bia"
+      },
+      "seats": ["inviter", "target"],
+      "participants": {
+        "inviter": "00000000-0000-0000-0000-000000000001",
+        "target": "00000000-0000-0000-0000-000000000002"
+      }
+    }
+  ],
+  "truco_call": [
+    {
+      "payload": {
+        "caller": "00000000-0000-0000-0000-000000000001",
+        "target": "00000000-0000-0000-0000-000000000002",
+        "room": "00000000-0000-0000-0000-000000000003",
+        "chair": "c",
+        "variant": "mineiro",
+        "seating": "2v2",
+        "caller_name": "Ana",
+        "target_name": "Bia"
+      },
+      "seats": ["caller", "target"],
+      "participants": {
+        "caller": "00000000-0000-0000-0000-000000000001",
+        "target": "00000000-0000-0000-0000-000000000002"
+      }
+    }
+  ]
+}

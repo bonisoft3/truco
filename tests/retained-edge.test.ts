@@ -1,11 +1,23 @@
+import { suite } from "./battery.ts";
+const testCase = suite({ id: "retained-edge", host: "pglite", origin: "authored" });
+
 import assert from "node:assert/strict";
-import { PGlite } from "npm:@electric-sql/pglite@0.5.17";
+import { PGlite } from "@electric-sql/pglite";
 import { browserTier } from "@bonisoft3/mecha/packages/mecha-browser/fence.ts";
 import { applyScripts, ChangedScript, digest, recordScripts } from "@bonisoft3/mecha/packages/pglite-workerd/scripts.ts";
 
-Deno.test("a retained edge directory carries its baseline and actors through the engine upgrade", async () => {
-  const dir = new URL("../services/database/migrations/", import.meta.url);
-  const baseline = await Promise.all(["003_rls.sql", "004_types.sql", "016_mecha_actors.sql"].map(async (name) => ({ name, sql: await Deno.readTextFile(new URL(name, dir)) })));
+async function migrationScripts(): Promise<{ name: string; url: URL }[]> {
+  const { migrations } = JSON.parse(await Deno.readTextFile(new URL("../.pronto/shell/index.json", import.meta.url))) as { migrations: string[] };
+  const root = new URL("../", import.meta.url);
+  return migrations
+    .map((rel) => ({ name: rel.split("/").pop()!, url: new URL(rel, root) }))
+    .sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+}
+
+testCase("a retained edge directory carries its baseline and actors through the engine upgrade", async () => {
+  const scripts = await migrationScripts();
+  const byName = new Map(scripts.map((s) => [s.name, s.url]));
+  const baseline = await Promise.all(["003_rls.sql", "004_types.sql", "016_mecha_actors.sql"].map(async (name) => ({ name, sql: await Deno.readTextFile(byName.get(name)!) })));
   assert.equal(await digest(baseline[1].sql), "264ee1fabf9b00574b7ed8b475b2d6cf86e184a38de62ae110663f02e16f9697", "even a comment rename in 004_types.sql invalidates retained directories before forward migrations run");
   const upgrade = { name: "018_xstate_engines", sql: await Deno.readTextFile(new URL("../services/database/sql/018_xstate_engines.sql", import.meta.url)) };
   const mecha = { name: "019_mecha_engines", sql: await Deno.readTextFile(new URL("../services/database/sql/019_mecha_engines.sql", import.meta.url)) };
@@ -19,9 +31,7 @@ Deno.test("a retained edge directory carries its baseline and actors through the
   const cachedEngines = { name: "027_cached_engines", sql: await Deno.readTextFile(new URL("../services/database/sql/027_cached_engines.sql", import.meta.url)) };
   const db = await PGlite.create();
   try {
-    const names: string[] = [];
-    for await (const file of Deno.readDir(dir)) if (file.isFile && file.name.endsWith(".sql")) names.push(file.name);
-    for (const name of names.sort()) await db.exec(browserTier(await Deno.readTextFile(new URL(name, dir))));
+    for (const s of scripts) await db.exec(browserTier(await Deno.readTextFile(s.url)));
     const id = "00000000-0000-0000-0000-000000000960", actor = "00000000-0000-0000-0000-000000000096";
     await db.query("INSERT INTO hybrid_truco_match.instance (id, version, revision, state) VALUES ($1, 8, 4, $2::jsonb)", [id, JSON.stringify({phase: "playing", turn: "a"})]);
     await db.query("INSERT INTO hybrid_truco_match.member (instance_id, actor, seat) VALUES ($1, $2, 'a')", [id, actor]);
@@ -63,16 +73,14 @@ Deno.test("a retained edge directory carries its baseline and actors through the
 // and moved it to 1970. A presence waits its last lease, not its first, and
 // the startup check asks for a schedule only while timers are being adopted:
 // a one-shot that fired leaves its state none, as XState's does.
-Deno.test("the timers step re-arms each instance once, from its last lease, and the check holds only at adoption", async () => {
-  const dir = new URL("../services/database/migrations/", import.meta.url);
+testCase("the timers step re-arms each instance once, from its last lease, and the check holds only at adoption", async () => {
+  const scripts = await migrationScripts();
   const carry = browserTier(await Deno.readTextFile(new URL("../services/database/sql/022_after_timers.sql", import.meta.url)));
-  const bayt = await Deno.readTextFile(new URL("../bayt.json", import.meta.url));
-  const check = JSON.parse(`"${/COPY <<'TIMERS' \/timer-check\.sql\\n([\s\S]*?)\\nTIMERS/.exec(bayt)![1]}"`);
+  const dbTarget = await Deno.readTextFile(new URL("../.pronto/bayt/targets/timer-check.json", import.meta.url));
+  const check = JSON.parse(`"${/COPY <<'TIMERS' \/timer-check\.sql\\n([\s\S]*?)\\nTIMERS/.exec(dbTarget)![1]}"`);
   const db = await PGlite.create();
   try {
-    const names: string[] = [];
-    for await (const file of Deno.readDir(dir)) if (file.isFile && file.name.endsWith(".sql")) names.push(file.name);
-    for (const name of names.sort()) await db.exec(browserTier(await Deno.readTextFile(new URL(name, dir))));
+    for (const s of scripts) await db.exec(browserTier(await Deno.readTextFile(s.url)));
     const offer = "00000000-0000-0000-0000-000000000970", player = "00000000-0000-0000-0000-000000000971";
     await db.query("INSERT INTO hybrid_truco_challenge.instance (id, version, revision, state) VALUES ($1, 2, 0, $2::jsonb)", [offer, JSON.stringify({
       phase: "offered", inviter: "a".repeat(36), target: "b".repeat(36), inviter_name: "A", target_name: "B", variant: "mineiro", seating: "1v1", room: "c".repeat(36), talk: "t", deadline: 1900000000000,

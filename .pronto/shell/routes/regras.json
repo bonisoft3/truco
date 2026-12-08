@@ -1,0 +1,31 @@
+{
+  "path": "/regras",
+  "paths": {
+    "pt-BR": "/regras",
+    "es-AR": "/reglas",
+    "es-UY": "/reglas",
+    "es-PY": "/reglas",
+    "ca-ES": "/regles"
+  },
+  "prerender": true,
+  "screen": "regras",
+  "nav": {
+    "label": "Regras",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [],
+    "shared": [
+      "shell/shared/table.css"
+    ],
+    "html": "shell/screens/regras.html",
+    "css": "shell/screens/regras.css"
+  },
+  "slug": "route_rules",
+  "ssr": "ssg",
+  "states": [
+    "populated",
+    "populated-dark"
+  ]
+}

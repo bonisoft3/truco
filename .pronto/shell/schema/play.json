@@ -1,0 +1,185 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "bounds": {
+        "sizeMax": 64
+      },
+      "name": "id",
+      "pk": true,
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 64
+      },
+      "name": "round_id",
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 1,
+        "intMax": 3
+      },
+      "name": "vaza",
+      "type": "int",
+      "required": true
+    },
+    {
+      "enum": [
+        "you",
+        "parca",
+        "eles1",
+        "eles2",
+        "eles3",
+        "eles4"
+      ],
+      "name": "seat",
+      "type": "text",
+      "required": true
+    },
+    {
+      "enum": [
+        "card",
+        "truco",
+        "accept",
+        "run",
+        "envido",
+        "envido_real",
+        "envido_falta",
+        "envido_take",
+        "envido_run",
+        "envido_count",
+        "envido_good",
+        "flor",
+        "brink_play"
+      ],
+      "name": "kind",
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 2
+      },
+      "name": "count",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 4
+      },
+      "name": "card",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 100
+      },
+      "name": "power",
+      "type": "int",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 24
+      },
+      "name": "said",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 2
+      },
+      "name": "from_slot",
+      "type": "int",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 2
+      },
+      "name": "rank",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "♠",
+        "♥",
+        "♦",
+        "♣"
+      ],
+      "name": "suit",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 2
+      },
+      "name": "face",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "yes",
+        "no"
+      ],
+      "name": "manilha",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": -7,
+        "intMax": 7
+      },
+      "name": "lie",
+      "type": "int",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "yes"
+      ],
+      "name": "win",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "you",
+        "parca",
+        "eles1",
+        "eles2",
+        "eles3",
+        "eles4"
+      ],
+      "name": "display_seat",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMin": 2,
+        "sizeMax": 2
+      },
+      "name": "seq",
+      "type": "text",
+      "required": true
+    }
+  ]
+}

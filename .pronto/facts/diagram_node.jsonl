@@ -1,0 +1,68 @@
+{"diagram":1,"id":"arena","label":"arena (screen: /)","shape":"square","name":"arena","kind":"screen"}
+{"diagram":1,"id":"regras","label":"regras (screen: /regras)","shape":"square","name":"regras","kind":"screen"}
+{"diagram":1,"id":"machines","label":"mecha machines (arena and lobby)","shape":"square","name":"mecha machines","kind":"arena and lobby"}
+{"diagram":1,"id":"Match","label":"Match (device)","shape":"square","name":"Match","kind":"device"}
+{"diagram":1,"id":"Round","label":"Round (tab)","shape":"square","name":"Round","kind":"tab"}
+{"diagram":1,"id":"Online","label":"mecha lobby and shared game","shape":"square","name":null,"kind":null}
+{"diagram":2,"id":"A","label":"arrive / Outra partida","shape":"square","name":null,"kind":null}
+{"diagram":2,"id":"B","label":"arena fold creates the sitting","shape":"square","name":null,"kind":null}
+{"diagram":2,"id":"C","label":"fold projects Match","shape":"square","name":null,"kind":null}
+{"diagram":2,"id":"D","label":"scoreboard 0 × 0, regional opening stake","shape":"square","name":null,"kind":null}
+{"diagram":2,"id":"E","label":"deal-hand","shape":"square","name":null,"kind":null}
+{"diagram":3,"id":"A","label":"hand needed","shape":"square","name":null,"kind":null}
+{"diagram":3,"id":"B","label":"Fisher-Yates over 40 cards","shape":"square","name":null,"kind":null}
+{"diagram":3,"id":"C","label":"3 per seat, vira turned","shape":"square","name":null,"kind":null}
+{"diagram":3,"id":"D","label":"fold projects Round","shape":"square","name":null,"kind":null}
+{"diagram":3,"id":"E","label":"phase dealt, manilha named","shape":"square","name":null,"kind":null}
+{"diagram":4,"id":"A","label":"a card is laid, or a rodada closes","shape":"square","name":null,"kind":null}
+{"diagram":4,"id":"B","label":"the fold reads the turn out of the log","shape":"square","name":null,"kind":null}
+{"diagram":4,"id":"C","label":"Held blocked, one update per card that changes","shape":"square","name":null,"kind":null}
+{"diagram":4,"id":"D","label":"the button carries disabled from the row","shape":"square","name":null,"kind":null}
+{"diagram":5,"id":"A","label":"deal cuts three cards","shape":"square","name":null,"kind":null}
+{"diagram":5,"id":"B","label":"fold projects Held, one per card","shape":"square","name":null,"kind":null}
+{"diagram":5,"id":"C","label":"region reads Held current=yes, ordered by slot","shape":"square","name":null,"kind":null}
+{"diagram":5,"id":"D","label":"terminal renders the fan and keeps its nodes","shape":"square","name":null,"kind":null}
+{"diagram":6,"id":"A","label":"tap a card","shape":"square","name":null,"kind":null}
+{"diagram":6,"id":"B","label":"fold retires Held current=no","shape":"square","name":null,"kind":null}
+{"diagram":6,"id":"C","label":"region drops that item node","shape":"square","name":null,"kind":null}
+{"diagram":6,"id":"D","label":"fold projects Play","shape":"square","name":null,"kind":null}
+{"diagram":6,"id":"E","label":"the card arrives on the mat","shape":"square","name":null,"kind":null}
+{"diagram":7,"id":"A","label":"tap a card","shape":"square","name":null,"kind":null}
+{"diagram":7,"id":"B","label":"the fold states a Play for the row you tapped","shape":"square","name":null,"kind":null}
+{"diagram":7,"id":"C","label":"the row wakes the fold again","shape":"square","name":null,"kind":null}
+{"diagram":7,"id":"D","label":"eles lay, a beat later","shape":"square","name":null,"kind":null}
+{"diagram":7,"id":"E","label":"rodada complete?","shape":"diamond","name":null,"kind":null}
+{"diagram":7,"id":"F","label":"a beat, then the verdict on the round","shape":"square","name":null,"kind":null}
+{"diagram":7,"id":"G","label":"the next seat","shape":"square","name":null,"kind":null}
+{"diagram":8,"id":"A","label":"TRUCO! / Seis! / Nove! / Doze!","shape":"square","name":null,"kind":null}
+{"diagram":8,"id":"B","label":"the fold states a Play, kind truco","shape":"square","name":null,"kind":null}
+{"diagram":8,"id":"C","label":"the round says who asked and for what","shape":"square","name":null,"kind":null}
+{"diagram":8,"id":"D","label":"eles answer two beats later","shape":"square","name":null,"kind":null}
+{"diagram":8,"id":"E","label":"accept, raise, or run","shape":"square","name":null,"kind":null}
+{"diagram":9,"id":"A","label":"Aceito","shape":"square","name":null,"kind":null}
+{"diagram":9,"id":"B","label":"the fold states a Play, kind accept","shape":"square","name":null,"kind":null}
+{"diagram":9,"id":"C","label":"the round and the match take the new rung","shape":"square","name":null,"kind":null}
+{"diagram":9,"id":"D","label":"play resumes at the same rodada","shape":"square","name":null,"kind":null}
+{"diagram":10,"id":"A","label":"Corro","shape":"square","name":null,"kind":null}
+{"diagram":10,"id":"B","label":"the fold states a Play, kind run","shape":"square","name":null,"kind":null}
+{"diagram":10,"id":"C","label":"a run in the log ends the hand, whoever ran","shape":"square","name":null,"kind":null}
+{"diagram":10,"id":"D","label":"the other side takes the stake standing before the raise","shape":"square","name":null,"kind":null}
+{"diagram":10,"id":"E","label":"resolved","shape":"square","name":null,"kind":null}
+{"diagram":11,"id":"A","label":"hand resolves","shape":"square","name":null,"kind":null}
+{"diagram":11,"id":"B","label":"fold projects Match score","shape":"square","name":null,"kind":null}
+{"diagram":11,"id":"C","label":"regional target reached?","shape":"diamond","name":null,"kind":null}
+{"diagram":11,"id":"D","label":"status over, winner set","shape":"square","name":null,"kind":null}
+{"diagram":11,"id":"E","label":"hand_no + 1, regional opening stake","shape":"square","name":null,"kind":null}
+{"diagram":12,"id":"A","label":"picker machine arrow","shape":"square","name":null,"kind":null}
+{"diagram":12,"id":"B","label":"pick-variant writes Match: variant, score to nil, seed respun","shape":"square","name":null,"kind":null}
+{"diagram":12,"id":"C","label":"fold retires the standing hand and deals under the new rules","shape":"square","name":null,"kind":null}
+{"diagram":13,"id":"A","label":"picker machine arrow","shape":"square","name":null,"kind":null}
+{"diagram":13,"id":"B","label":"pick-seats writes Match: seats, score to nil, seed respun","shape":"square","name":null,"kind":null}
+{"diagram":13,"id":"C","label":"table reseats: parça and casa2 appear or leave","shape":"square","name":null,"kind":null}
+{"diagram":14,"id":"A","label":"picker machine arrow","shape":"square","name":null,"kind":null}
+{"diagram":14,"id":"B","label":"pick-theme writes Match.theme","shape":"square","name":null,"kind":null}
+{"diagram":14,"id":"C","label":"data-theme on the screen root","shape":"square","name":null,"kind":null}
+{"diagram":14,"id":"D","label":"felt, frame and card backs retint","shape":"square","name":null,"kind":null}
+{"diagram":15,"id":"A","label":"name written or cleared","shape":"square","name":null,"kind":null}
+{"diagram":15,"id":"B","label":"name-yourself upserts Player you","shape":"square","name":null,"kind":null}
+{"diagram":15,"id":"C","label":"seatbar name and avatar, or you again when empty","shape":"square","name":null,"kind":null}

@@ -1,0 +1,87 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "enum": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+      ],
+      "name": "id",
+      "pk": true,
+      "type": "text",
+      "required": true
+    },
+    {
+      "enum": [
+        "you",
+        "parca",
+        "eles1",
+        "eles2",
+        "eles3",
+        "eles4"
+      ],
+      "name": "at",
+      "type": "text",
+      "required": true
+    },
+    {
+      "enum": [
+        "nos",
+        "eles",
+        "outros"
+      ],
+      "name": "team",
+      "type": "text",
+      "required": true
+    },
+    {
+      "enum": [
+        "you",
+        "taken",
+        "called",
+        "free"
+      ],
+      "name": "state",
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 32
+      },
+      "name": "name",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "yes"
+      ],
+      "name": "picked",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "yes"
+      ],
+      "name": "callable",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 16
+      },
+      "name": "talk",
+      "type": "text",
+      "required": true
+    }
+  ]
+}

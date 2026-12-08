@@ -2,7 +2,10 @@
 // The cluster's side is played by writing the rows it would write — seats and
 // receipts — so what is checked here is the browser's half of the protocol:
 // every gesture a keyed row, every draw the terminal's, nothing else.
-import { assert, assertEquals } from "jsr:@std/assert@1.0.11";
+import { suite } from "./battery.ts";
+const testCase = suite({ id: "online-screens", host: "omnishell-dom", origin: "authored" });
+
+import { assert, assertEquals } from "@std/assert";
 import { mountApp, type Mounted } from "./platform.ts";
 import { initialMatch, matchFixture } from "./online-fixture.ts";
 
@@ -25,7 +28,7 @@ const lobby = (tables: Record<string, Record<string, unknown>[]> = {}) => mountA
 // The lobby renews forever, so its clock is stepped rather than settled.
 const step = async (m: Mounted, ms = 0) => { m.advance(ms); await m.quiet(); };
 
-Deno.test({ name: "an online match is played at the arena, from your seat, and every gesture is a command the match keys", sanitizeOps: false, sanitizeResources: false, async fn() {
+testCase({ name: "an online match is played at the arena, from your seat, and every gesture is a command the match keys", sanitizeOps: false, sanitizeResources: false, async fn() {
   // You joined by the table's code, so you hold seat "b": the felt still draws
   // you at the bottom and the one who opened it across from you, by the name
   // their voice gives at this table — no challenge named either of you.
@@ -148,7 +151,7 @@ Deno.test({ name: "an online match is played at the arena, from your seat, and e
   await m.stop();
 } });
 
-Deno.test({ name: "the bar leases your tab by a drawn key and renews it on the terminal's clock, and every gesture is a row", sanitizeOps: false, sanitizeResources: false, async fn() {
+testCase({ name: "the bar leases your tab by a drawn key and renews it on the terminal's clock, and every gesture is a row", sanitizeOps: false, sanitizeResources: false, async fn() {
   const m = await lobby();
   await step(m);
   const [tab] = m.rows("lobby_tab");
@@ -271,7 +274,7 @@ Deno.test({ name: "the bar leases your tab by a drawn key and renews it on the t
   await m.stop();
 } });
 
-Deno.test({ name: "the bar lists the tables waiting for a player, calls the roda to your free chairs, and a call answered sits you in its chair", sanitizeOps: false, sanitizeResources: false, async fn() {
+testCase({ name: "the bar lists the tables waiting for a player, calls the roda to your free chairs, and a call answered sits you in its chair", sanitizeOps: false, sanitizeResources: false, async fn() {
   const m = await lobby();
   await step(m);
   // A table on the bar is named by who opened it.
@@ -366,7 +369,7 @@ Deno.test({ name: "the bar lists the tables waiting for a player, calls the roda
   await m.stop();
 } });
 
-Deno.test({ name: "at a table of pairs the felt names an opponent, never your partner, and a table closed before its first hand sends your voice home", sanitizeOps: false, sanitizeResources: false, async fn() {
+testCase({ name: "at a table of pairs the felt names an opponent, never your partner, and a table closed before its first hand sends your voice home", sanitizeOps: false, sanitizeResources: false, async fn() {
   const { step: play } = await matchFixture();
   // Seat b of a dealt 2v2: c, the seat after yours, is an opponent; d, across the cloth, your partner.
   const dealt = await play({ ...initialMatch("mineiro", "2v2"), joined: ["a", "b", "c", "d"] }, "start", "a", { seats: ["a", "b", "c", "d"] });

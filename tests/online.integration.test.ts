@@ -1,16 +1,45 @@
-import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1.0.11";
+import { suite } from "./battery.ts";
+const testCase = suite({ id: "online-integration", host: "postgres-docker", origin: "authored", isolation: "shared" });
+
+import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import pg from "npm:pg@8.16.3";
 import { DATABASE, run, uuid } from "./mecha-database.ts";
 import { engine, matchFixture, sha256, type View } from "./online-fixture.ts";
 
 // Truco's machines through their surface, as the browser reaches them: every
 // request a row a reader inserts under the generated policies, every answer a
 // row the machine writes. The ticker is played by inserting the tick it would.
-Deno.test({name: "Truco rooms, presence and challenges complete through their surface rows in PostgreSQL", sanitizeOps: false, sanitizeResources: false, fn: async t => {
+testCase({name: "Truco rooms, presence and challenges complete through their surface rows in PostgreSQL", sanitizeOps: false, sanitizeResources: false, fn: async t => {
   const {spec} = await matchFixture();
   const container = `truco-online-${crypto.randomUUID().slice(0, 8)}`;
-  const started = await run("docker", ["run", "-d", "--rm", "--name", container, "-p", "127.0.0.1::3000", "-e", "POSTGRES_PASSWORD=proof", DATABASE]);
+  const started = await run("docker", ["run", "-d", "--rm", "--name", container, "-p", "127.0.0.1::3000", "-p", "127.0.0.1::5432", "-e", "POSTGRES_PASSWORD=proof", DATABASE]);
   if (!started.ok) throw new Error(started.err);
-  const psql = (source: string) => run("docker", ["exec", "-i", container, "psql", "-qtAX", "-v", "ON_ERROR_STOP=1", "-U", "postgres"], source);
+  let pool: pg.Pool | undefined;
+  const psql = async (source: string) => {
+    const client = await pool!.connect();
+    let broken = false;
+    try {
+      const result = await client.query({text: source, rowMode: "array"});
+      const results = Array.isArray(result) ? result : [result];
+      const lines: string[] = [];
+      for (const item of results) {
+        for (const row of item.rows) lines.push(row.map((v: string | null) => v ?? "").join("|"));
+      }
+      return {ok: true, out: lines.join("\n").trim(), err: ""};
+    } catch (error) {
+      broken = true;
+      return {ok: false, out: "", err: error instanceof Error ? error.message : String(error)};
+    } finally {
+      if (!broken) {
+        try { await client.query("DISCARD ALL;"); }
+        catch (resetError) {
+          client.release(true);
+          throw resetError;
+        }
+      }
+      client.release(broken);
+    }
+  };
   const sql = async (source: string) => {
     const result = await psql(source);
     if (result.ok) return result.out;
@@ -67,31 +96,55 @@ Deno.test({name: "Truco rooms, presence and challenges complete through their su
   const retick = (machine: string, instance: string) => sql(`INSERT INTO machine_timer_tick (id, schedule, tick_at, late, machine, "row", state, delay)
     SELECT gen_random_uuid(), t.schedule, t.tick_at, t.late, t.machine, t."row", t.state, t.delay FROM machine_timer_tick t
     WHERE t.machine = '${machine}' AND t."row" = jsonb_build_object('id', '${instance}') ORDER BY t.tick_at DESC LIMIT 1;`);
+  let bodyError: unknown;
+  let hasBodyError = false;
   try {
     for (let i = 0; ; i++) {
       if ((await run("docker", ["exec", container, "pg_isready", "-h", "127.0.0.1", "-qU", "postgres"])).ok) break;
       if (i >= 60) throw new Error("PostgreSQL did not start");
       await new Promise(resolve => setTimeout(resolve, 250));
     }
-    const migrations = new URL("../services/database/migrations/", import.meta.url);
-    // A deployment applies every sql/ upgrade in order; the match engine it
-    // ends with is the last one an upgrade defines, under any dollar quote.
+    const pgPort = await run("docker", ["port", container, "5432/tcp"]);
+    if (!pgPort.ok) throw new Error(pgPort.err);
+    const port = Number(pgPort.out.split("\n")[0].split(":").pop());
+    if (!Number.isSafeInteger(port) || port <= 0) throw new Error(`unexpected postgres port: ${pgPort.out}`);
+    pool = new pg.Pool({
+      host: "127.0.0.1",
+      port,
+      user: "postgres",
+      password: "proof",
+      database: "postgres",
+      max: 8,
+      types: {getTypeParser: () => (value: string) => value},
+    });
+    for (let i = 0; ; i++) {
+      try {
+        await pool.query("SELECT 1");
+        break;
+      } catch (error) {
+        if (i >= 60) throw error;
+        await new Promise(resolve => setTimeout(resolve, 250));
+      }
+    }
+    // A deployment applies every sql/ upgrade in order and then the emitted
+    // engines, so the match engine a database ends with is the program's.
     const engineSql = /CREATE OR REPLACE FUNCTION hybrid_truco_match\.engine\(input jsonb\) RETURNS jsonb LANGUAGE plv8 AS \$(\w*)\$[\s\S]*?\$\1\$;/;
     const upgradeDir = new URL("../services/database/sql/", import.meta.url);
     const names: string[] = [];
     for await (const entry of Deno.readDir(upgradeDir)) if (entry.name.endsWith(".sql")) names.push(entry.name);
     const upgrades: string[] = [];
-    let installed: string | undefined;
-    for (const name of names.sort()) {
-      const text = await Deno.readTextFile(new URL(name, upgradeDir));
-      upgrades.push(text);
-      installed = text.match(engineSql)?.[0] ?? installed;
-    }
+    for (const name of names.sort()) upgrades.push(await Deno.readTextFile(new URL(name, upgradeDir)));
+    const engines = await Deno.readTextFile(new URL("../.pronto/database/pgroll/engines.sql", import.meta.url));
+    upgrades.push(engines);
+    const installed = engines.match(engineSql)?.[0];
     assert(installed);
     assertEquals(await sha256(installed), await engine("match"));
-    const files: string[] = [];
-    for await (const entry of Deno.readDir(migrations)) if (entry.name.endsWith(".sql")) files.push(entry.name);
-    for (const name of files.sort()) await sql(await Deno.readTextFile(new URL(name, migrations)));
+    const { migrations } = JSON.parse(await Deno.readTextFile(new URL("../.pronto/shell/index.json", import.meta.url))) as { migrations: string[] };
+    const root = new URL("../", import.meta.url);
+    const scripts = migrations
+      .map((rel) => ({ name: rel.split("/").pop()!, url: new URL(rel, root) }))
+      .sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+    for (const s of scripts) await sql(await Deno.readTextFile(s.url));
     const beforeUpgrade = await create(96, 960);
     assertEquals(beforeUpgrade.kind, "accepted");
     // The upgrades keep a retained instance as it was, but for the deadline
@@ -558,8 +611,20 @@ Deno.test({name: "Truco rooms, presence and challenges complete through their su
         assertEquals(stamped.outcome, "accepted");
       }
     });
+  } catch (err) {
+    bodyError = err;
+    hasBodyError = true;
+    throw err;
   } finally {
-    if (restStarted) await stop(`${container}-rest`);
-    await stop(container);
+    let cleanupErr: unknown;
+    try { await pool?.end(); } catch (err) { cleanupErr = err; }
+    try { if (restStarted) await stop(`${container}-rest`); } catch (err) { cleanupErr ??= err; }
+    try { await stop(container); } catch (err) { cleanupErr ??= err; }
+    if (cleanupErr !== undefined) {
+      if (hasBodyError) {
+        throw new AggregateError([bodyError, cleanupErr], "online integration failed and cleanup also failed");
+      }
+      throw cleanupErr;
+    }
   }
 }});

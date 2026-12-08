@@ -1,0 +1,12 @@
+{"path":"program.cue","sha256":"376d54325d7f2c423dba5c6d610826afaeb821f0c795974810501a9286aa4350","derived":false}
+{"path":"DESIGN.md","sha256":"4fcbd8d99af0d788613acf3be92aec3210590497aa62d0a440730812d4fb0e62","derived":false}
+{"path":"ir.html","sha256":"43c13bcefba220c30d92628614928245f9abe30f4c1238a33753582b7b1e4fb7","derived":false}
+{"path":"acceptance.md","sha256":"ff85cb3adba6a7bf376c20680957bc692ca88350e60f797e2f08469e382b2a1f","derived":false}
+{"path":".pronto/cel.json","sha256":"85f75983edb7fbffdafe0dcca77d62ff9a41637ce3c6937c39e9cb7e94def549","derived":true}
+{"path":"program_cel.cue","sha256":"d1adab3829eb6f661a576c1b7996ee0295237e78f603352a018ec49b9ea48dcd","derived":true}
+{"path":"program_derived.cue","sha256":"4b30b9078aeaebbcda1756571e95d6fb5eb8f45e3bc4e0840653429c58ecb0ef","derived":true}
+{"path":"shell/screens/arena.css","sha256":"3aa0a8a4f98d613a267c606f3582575319e84a016c60c715580768eeb33d9b39","derived":false}
+{"path":"shell/screens/regras.css","sha256":"2ecd5c282b0f6fca71818f74e6013c386b43423ee2f85ed396faf8feb780df48","derived":false}
+{"path":"shell/shared/lobby.css","sha256":"066b99d04eb2e222191b4d36cd536afbd30e1d1c33515e928233a217d53198a7","derived":false}
+{"path":"shell/shared/table.css","sha256":"925f033c162a62e92bcb0f415a5db6fc4dd5b1108ca7344ddc3d8dd62134bcbc","derived":false}
+{"path":"shell/design.css","sha256":"9f1a19f6042bc1c927b1238c3031def50d8789a5ed03604e7de831222fe0e504","derived":true}

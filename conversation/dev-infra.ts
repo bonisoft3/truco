@@ -1,8 +1,9 @@
 import postgres from "postgres";
 import { DATABASE } from "../tests/mecha-database.ts";
 
-const migrations = new URL("../services/database/migrations/", import.meta.url);
-const pgroll = new URL("../services/database/pgroll/", import.meta.url);
+const shellJson = new URL("../.pronto/shell/index.json", import.meta.url);
+const appRoot = new URL("../", import.meta.url);
+const pgroll = new URL("../.pronto/database/pgroll/", import.meta.url);
 
 async function resolveOmnishell(): Promise<string> {
   const envDir = Deno.env.get("OMNISHELL_DIR")?.trim();
@@ -33,15 +34,19 @@ async function psql(container: string, source: string) {
 }
 
 async function sources() {
-  const names: string[] = [];
-  for await (const entry of Deno.readDir(migrations)) if (entry.name.endsWith(".sql")) names.push(entry.name);
+  const { migrations } = JSON.parse(await Deno.readTextFile(shellJson)) as { migrations: string[] };
+  const ordered = migrations
+    .map((rel) => ({ name: rel.split("/").pop()!, rel }))
+    .sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
   const forward: string[] = [];
   for await (const entry of Deno.readDir(pgroll)) if (entry.name.endsWith(".json")) forward.push(entry.name);
   const steps = (await Promise.all(forward.sort().map(async name => {
     const {operations} = JSON.parse(await Deno.readTextFile(new URL(name, pgroll))) as {operations: {sql?: {up: string}}[]};
     return operations.map(op => op.sql?.up ?? (() => { throw new Error(`${name}: only SQL operations are applied here`); })());
   }))).flat();
-  const files = [...await Promise.all(names.sort().map(name => Deno.readTextFile(new URL(name, migrations)))), ...steps];
+  // As the migrate step ends: the engines the program compiles to, over the migrated schema.
+  const engines = await Deno.readTextFile(new URL("engines.sql", pgroll));
+  const files = [...await Promise.all(ordered.map(({ rel }) => Deno.readTextFile(new URL(rel, appRoot)))), ...steps, engines];
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(files.join("\0"))));
   return {files, digest: Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("")};
 }

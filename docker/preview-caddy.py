@@ -1,7 +1,7 @@
 from pathlib import Path
 
 app = Path(__file__).resolve().parent.parent
-source = (app / "docker/Caddyfile").read_text()
+source = (app / ".pronto/docker/Caddyfile").read_text()
 if source.count("(app) {") != 1:
     raise RuntimeError("expected one generated Caddy app snippet")
 # Docker publishes TCP at a different port; advertising container QUIC strands clients.

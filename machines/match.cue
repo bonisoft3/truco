@@ -158,9 +158,11 @@ match: pronto.#Machine & {
 			holdsCard:     {reads: ["_origin", "slot"], reason: "card_already_played"}
 			isGuest:       {reads: ["_origin"], reason: "not_a_guest"}
 			isOpener:      {reads: ["_origin"], reason: "not_the_opener"}
+			validSeats:    {reads: ["seats"], reason: "invalid_seats"}
 			// A chair at a table still waiting is held at one table at a time, so no
 			// one keeps chairs at several from the players who would fill them.
 			seatedOnce: {
+				rules:  ["validSeats"]
 				sql:    "NOT EXISTS (SELECT FROM hybrid_truco_match.member m JOIN hybrid_truco_match.member o ON o.actor = m.actor AND o.instance_id <> m.instance_id JOIN hybrid_truco_match.instance g ON g.id = o.instance_id WHERE m.instance_id = game.id AND g.state->>'phase' = 'waiting')"
 				reason: "seated_elsewhere"
 			}

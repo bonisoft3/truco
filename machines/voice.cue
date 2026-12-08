@@ -35,9 +35,11 @@ voice: pronto.#Machine & {
 	setup: {
 		version: 2
 		guards: {
-			hasWord: {reads: ["word"], reason: "no_word"}
+			hasWord:  {reads: ["word"], reason: "no_word"}
+			hasTable: {reads: ["room", "talk"], reason: "not_seated"}
 			// Only a seat the match gave this player: the voice can claim no other table.
 			maySit: {
+				rules:  ["hasTable"]
 				sql:    "EXISTS (SELECT FROM hybrid_truco_match.member m JOIN hybrid_truco_match.instance g ON g.id = m.instance_id WHERE m.instance_id::text = request->'event'->'payload'->>'room' AND m.actor = dispatch.actor AND m.seat = request->'event'->'payload'->>'seat' AND g.state->>'talk' = request->'event'->'payload'->>'talk')"
 				reason: "not_seated"
 			}

@@ -1,0 +1,22 @@
+{"entity":"AppUser","table":"app_user","mode":"eager","reason":"no screen reads it"}
+{"entity":"Lobby","table":"lobby","mode":"eager","reason":"no screen reads it"}
+{"entity":"Challenge","table":"challenge","mode":"eager","reason":"no screen reads it"}
+{"entity":"RoomAction","table":"room_action","mode":"eager","reason":"no screen reads it"}
+{"entity":"TrucoMatchSeat","table":"truco_match_seat","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TrucoMatchCommand","table":"truco_match_command","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TrucoMatchOpen","table":"truco_match_open","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TrucoMatchPublic","table":"truco_match_public","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TrucoPresenceSeat","table":"truco_presence_seat","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TrucoPresenceCommand","table":"truco_presence_command","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TrucoPresencePublic","table":"truco_presence_public","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TrucoPresenceLease","table":"truco_presence_lease","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TrucoChallengeSeat","table":"truco_challenge_seat","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TrucoChallengeCommand","table":"truco_challenge_command","mode":"eager","reason":"no screen reads it"}
+{"entity":"TrucoCallSeat","table":"truco_call_seat","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TrucoCallCommand","table":"truco_call_command","mode":"eager","reason":"no screen reads it"}
+{"entity":"TrucoCallOpen","table":"truco_call_open","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TrucoVoiceSeat","table":"truco_voice_seat","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TrucoVoiceCommand","table":"truco_voice_command","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TrucoVoiceOpen","table":"truco_voice_open","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TrucoVoicePublic","table":"truco_voice_public","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"TrucoChallengeOpen","table":"truco_challenge_open","mode":"eager","reason":"no screen reads it"}

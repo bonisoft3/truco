@@ -4,19 +4,23 @@ import { browserTier } from "./test-sql.ts";
 import { pgliteDb } from "./db.ts";
 import { createHatch } from "./dist/edge.js";
 
-const migrationsDir = new URL("../services/database/migrations/", import.meta.url);
+const shellJson = new URL("../.pronto/shell/index.json", import.meta.url);
+const appRoot = new URL("../", import.meta.url);
 const sqlDir = new URL("../services/database/sql/", import.meta.url);
 
 Deno.test("bundled dist/edge.js createHatch enforces channel auth, admission/revocation, role isolation, and sweep over PGlite", async () => {
   const db = await PGlite.create();
   try {
-    const baseFiles: string[] = [];
-    for await (const entry of Deno.readDir(migrationsDir)) if (entry.isFile && entry.name.endsWith(".sql")) baseFiles.push(entry.name);
-    for (const file of baseFiles.sort()) {
-      await db.exec(browserTier(await Deno.readTextFile(new URL(file, migrationsDir))));
+    const { migrations } = JSON.parse(await Deno.readTextFile(shellJson)) as { migrations: string[] };
+    const ordered = migrations
+      .map((rel) => ({ name: rel.split("/").pop()!, rel }))
+      .sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+    const seen = new Set(ordered.map((m) => m.name));
+    for (const m of ordered) {
+      await db.exec(browserTier(await Deno.readTextFile(new URL(m.rel, appRoot))));
     }
     const upgradeFiles: string[] = [];
-    for await (const entry of Deno.readDir(sqlDir)) if (entry.isFile && entry.name.endsWith(".sql")) upgradeFiles.push(entry.name);
+    for await (const entry of Deno.readDir(sqlDir)) if (entry.isFile && entry.name.endsWith(".sql") && !seen.has(entry.name)) upgradeFiles.push(entry.name);
     for (const file of upgradeFiles.sort()) {
       await db.exec(browserTier(await Deno.readTextFile(new URL(file, sqlDir))));
     }

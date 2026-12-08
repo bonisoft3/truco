@@ -1,0 +1,14 @@
+{"id":"arena-loading","kind":"state","inside":"arena","inside_kind":"screen"}
+{"id":"arena-empty","kind":"state","inside":"arena","inside_kind":"screen"}
+{"id":"arena-populated","kind":"state","inside":"arena","inside_kind":"screen"}
+{"id":"arena-raised","kind":"state","inside":"arena","inside_kind":"screen"}
+{"id":"arena-resolved","kind":"state","inside":"arena","inside_kind":"screen"}
+{"id":"arena-match-over","kind":"state","inside":"arena","inside_kind":"screen"}
+{"id":"arena-picking","kind":"state","inside":"arena","inside_kind":"screen"}
+{"id":"arena-populated-dark","kind":"state","inside":"arena","inside_kind":"screen"}
+{"id":"arena-raised-dark","kind":"state","inside":"arena","inside_kind":"screen"}
+{"id":"arena-network-error","kind":"state","inside":"arena","inside_kind":"screen"}
+{"id":"","kind":"paths","inside":"arena","inside_kind":"screen"}
+{"id":"regras-populated","kind":"state","inside":"regras","inside_kind":"screen"}
+{"id":"regras-populated-dark","kind":"state","inside":"regras","inside_kind":"screen"}
+{"id":"","kind":"paths","inside":"regras","inside_kind":"screen"}

@@ -1,0 +1,66 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "bounds": {
+        "sizeMin": 36,
+        "sizeMax": 36
+      },
+      "name": "id",
+      "pk": true,
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 32
+      },
+      "name": "host",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 32
+      },
+      "name": "rules",
+      "type": "text",
+      "required": true
+    },
+    {
+      "enum": [
+        "1v1",
+        "2v2",
+        "2v2v2"
+      ],
+      "name": "seating",
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 1,
+        "intMax": 5
+      },
+      "name": "missing",
+      "type": "int",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 12
+      },
+      "name": "seated",
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 16
+      },
+      "name": "talk",
+      "type": "text",
+      "required": true
+    }
+  ]
+}

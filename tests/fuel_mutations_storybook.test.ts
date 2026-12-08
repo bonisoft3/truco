@@ -1,6 +1,9 @@
 // Regression rationale: asserts deterministic fuel bounds, outbox conflict rollback, and read-only frame isolation.
-import { describe, expect, it, batched, FuelMeter, FuelLimitExceededError, OutboxSimulator, extractRegions, generateIsolatedFrames, generatePairwiseFrames, generateCoveringArrayFrames, ensureSes, loadScreen } from "./platform.ts";
-import { parseHTML } from "npm:linkedom@0.18.4";
+import { suite } from "./battery.ts";
+const testCase = suite({ id: "fuel-mutations-storybook", host: "linkedom", origin: "authored" });
+
+import { expect, batched, FuelMeter, FuelLimitExceededError, OutboxSimulator, extractRegions, generateIsolatedFrames, generatePairwiseFrames, generateCoveringArrayFrames, ensureSes, loadScreen } from "./platform.ts";
+import { parseHTML } from "linkedom";
 
 const ROUND_MACHINE = {
   type: "parallel",
@@ -210,8 +213,8 @@ function bootHarness(html: string, initialRow: Record<string, unknown> = {}) {
   return { document, Event, store, rows, puts };
 }
 
-describe("1. Deterministic Fuel Budgets for Automated Tests", () => {
-  it("meters game steps and succeeds within calibrated fuel budget", async () => {
+// 1. Deterministic Fuel Budgets for Automated Tests
+testCase("meters game steps and succeeds within calibrated fuel budget", async () => {
     await ensureSes();
     const fuel = new FuelMeter({
       limit: 2000,
@@ -266,7 +269,7 @@ describe("1. Deterministic Fuel Budgets for Automated Tests", () => {
     expect(fuel.remaining).toBeGreaterThan(1000);
   });
 
-  it("trips FuelLimitExceededError deterministically on runaway cycles without wall-clock timeout", () => {
+testCase("trips FuelLimitExceededError deterministically on runaway cycles without wall-clock timeout", () => {
     // Budget constrained to 200 fuel units
     const tightMeter = new FuelMeter({
       limit: 200,
@@ -293,7 +296,7 @@ describe("1. Deterministic Fuel Budgets for Automated Tests", () => {
     expect(caughtError?.message).toContain("Test fuel limit exceeded");
   });
 
-  it("meters effects by descriptive safety spectrum levels", () => {
+testCase("meters effects by descriptive safety spectrum levels", () => {
     const meter = new FuelMeter({ limit: 500 });
     meter.spendEffect("projection", 1, "render_dom");
     meter.spendEffect("ephemeral", 2, "put_row");
@@ -302,11 +305,10 @@ describe("1. Deterministic Fuel Budgets for Automated Tests", () => {
     meter.spendEffect("external", 1, "charge_call");
     expect(meter.current).toBe(1 + 20 + 50 + 100 + 250);
     expect(meter.remaining).toBe(79);
-  });
 });
 
-describe("2. Mutation Testing & Outbox Simulation in Truco", () => {
-  it("handles happy-path optimistic mutations with sync_ack", () => {
+// 2. Mutation Testing & Outbox Simulation in Truco
+testCase("handles happy-path optimistic mutations with sync_ack", () => {
     const outbox = new OutboxSimulator("immediate");
     const acks: string[] = [];
     outbox.subscribe((event) => {
@@ -329,7 +331,7 @@ describe("2. Mutation Testing & Outbox Simulation in Truco", () => {
     expect(outbox.pending.length).toBe(0);
   });
 
-  it("handles server refusal (conflict) and drops speculative mutation", () => {
+testCase("handles server refusal (conflict) and drops speculative mutation", () => {
     const outbox = new OutboxSimulator("refuse");
     const refusals: string[] = [];
     outbox.subscribe((event) => {
@@ -348,7 +350,7 @@ describe("2. Mutation Testing & Outbox Simulation in Truco", () => {
     expect(refusals[0]).toBe(mutation.token);
   });
 
-  it("handles offline network severance and drains outbox upon reconnect", () => {
+testCase("handles offline network severance and drains outbox upon reconnect", () => {
     const outbox = new OutboxSimulator("offline");
     const acks: string[] = [];
     outbox.subscribe((event) => {
@@ -371,11 +373,10 @@ describe("2. Mutation Testing & Outbox Simulation in Truco", () => {
     expect(acks.length).toBe(2);
     expect(mut1.status).toBe("acked");
     expect(mut2.status).toBe("acked");
-  });
 });
 
-describe("3. Storybook State Injection without Mutations", () => {
-  it("derives regions and generates isolated linear frames without combinatorial explosion", () => {
+// 3. Storybook State Injection without Mutations
+testCase("derives regions and generates isolated linear frames without combinatorial explosion", () => {
     const regions = extractRegions(ROUND_MACHINE as never);
     expect(regions.length).toBe(3);
     expect(regions[0].name).toBe("round");
@@ -411,7 +412,7 @@ describe("3. Storybook State Injection without Mutations", () => {
     expect(envidoFrame?.row.envido_state).toBe("called");
   });
 
-  it("derives pairwise covering frames between interacting regions", () => {
+testCase("derives pairwise covering frames between interacting regions", () => {
     const regions = extractRegions(ROUND_MACHINE as never);
     const pairwise = generatePairwiseFrames(regions[0], regions[1], { id: "r1" });
 
@@ -419,7 +420,7 @@ describe("3. Storybook State Injection without Mutations", () => {
     expect(pairwise.length).toBe(8);
   });
 
-  it("generates multi-region constrained covering array (strength t=2) visiting 100% pairwise interactions", () => {
+testCase("generates multi-region constrained covering array (strength t=2) visiting 100% pairwise interactions", () => {
     const regions = extractRegions(ROUND_MACHINE as never);
     for (const r of regions) r.table = "round";
     const frames = generateCoveringArrayFrames(regions, { round: { id: "r1" } });
@@ -445,7 +446,7 @@ describe("3. Storybook State Injection without Mutations", () => {
     }
   });
 
-  it("poses each visual state in LinkeDOM completely read-only with zero mutations", async () => {
+testCase("poses each visual state in LinkeDOM completely read-only with zero mutations", async () => {
     await ensureSes();
     const { interpretScreen } = await loadScreen();
 
@@ -487,7 +488,7 @@ describe("3. Storybook State Injection without Mutations", () => {
   // douradinha/douradao pin seats="2v2v2" while 2-team variants use dynamic handler
   // seats2; posing unpartitioned pairs crashes arena.js, and applying variant default
   // assigns after posed fields clobbers posed theme/opponent states.
-  it("derives variant-seating partition constraints from arena.html picker transitions without clobbering posed fields", async () => {
+testCase("derives variant-seating partition constraints from arena.html picker transitions without clobbering posed fields", async () => {
     const html = await Deno.readTextFile(new URL("../shell/screens/arena.html", import.meta.url));
     const { document } = parseHTML(`<!doctype html><html><body>${html}</body></html>`);
     const regions = [...document.querySelectorAll("[data-machine]")].flatMap(
@@ -509,5 +510,4 @@ describe("3. Storybook State Injection without Mutations", () => {
         expect(f.row[field]).toBe(val);
       }
     }
-  });
 });

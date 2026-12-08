@@ -1,8 +1,11 @@
-import { assert, assertEquals } from "jsr:@std/assert@1.0.11";
-import { engine, mechaFixture, initialMatch, matchFixture, sha256 } from "./online-fixture.ts";
+import { suite } from "./battery.ts";
+const testCase = suite({ id: "online-machine", host: "reducer", origin: "authored" });
+
+import { assert, assertEquals } from "@std/assert";
+import { mechaFixture, initialMatch, matchFixture } from "./online-fixture.ts";
 import { executeMecha, walk } from "./platform.ts";
 
-Deno.test("online match deals privately and completes both variants through the chart", async () => {
+testCase("online match deals privately and completes both variants through the chart", async () => {
   const {step} = await matchFixture();
   for (const variant of ["mineiro", "paulista"]) {
     let state = (await step(initialMatch(variant), "start")).state;
@@ -25,7 +28,7 @@ Deno.test("online match deals privately and completes both variants through the 
   }
 });
 
-Deno.test("a voice sits only where a match seated it, and counts its shouts", async () => {
+testCase("a voice sits only where a match seated it, and counts its shouts", async () => {
   const {spec, source} = await mechaFixture("voice");
   type Voice = {phase: string; room: string; talk: string; seat: string; name: string; word: string; n: number};
   const step = async (state: Voice, kind: string, payload: unknown) => await executeMecha(source, spec.fuel, {
@@ -49,7 +52,7 @@ Deno.test("a voice sits only where a match seated it, and counts its shouts", as
   assertEquals(spec.states.seated.on.sit.requires?.[0].reason, "not_seated");
 });
 
-Deno.test("a table still waiting is closed by its opener alone; a guest stands up from it", async () => {
+testCase("a table still waiting is closed by its opener alone; a guest stands up from it", async () => {
   const {step} = await matchFixture();
   const waiting = (await step({...initialMatch("mineiro", "2v2"), joined: []}, "start", "a", {seats: ["a", "b"]})).state;
   // Regression: a guest's resign finished the opener's table for everyone.
@@ -61,7 +64,7 @@ Deno.test("a table still waiting is closed by its opener alone; a guest stands u
   assertEquals((await step(waiting, "stand", "b")).state.joined, ["a"]);
 });
 
-Deno.test("wagers preserve raise authority and refusal pays the last accepted stake", async () => {
+testCase("wagers preserve raise authority and refusal pays the last accepted stake", async () => {
   const {step} = await matchFixture();
   const dealt = (await step(initialMatch(), "start")).state;
   let state = (await step(dealt, "raise", "a")).state;
@@ -75,7 +78,7 @@ Deno.test("wagers preserve raise authority and refusal pays the last accepted st
   assertEquals((await step(state, "raise", "a")).reason, "not_your_raise");
 });
 
-Deno.test("brink decisions, blind cards, covered cards and timeouts preserve privacy", async () => {
+testCase("brink decisions, blind cards, covered cards and timeouts preserve privacy", async () => {
   const {step, timeout} = await matchFixture();
   const choice = await step({...initialMatch(), score_a: 10}, "start");
   assertEquals(choice.state.phase, "brink");
@@ -99,7 +102,7 @@ Deno.test("brink decisions, blind cards, covered cards and timeouts preserve pri
   assertEquals([secondGame.state.phase, secondGame.state.score_a, secondGame.state.score_b, secondGame.state.games_b, secondGame.state.brink], ["playing", 0, 0, 1, ""]);
 });
 
-Deno.test("every online variant and seating completes with private hands and team scores", async () => {
+testCase("every online variant and seating completes with private hands and team scores", async () => {
   const {step} = await matchFixture();
   for (const variant of ["mineiro", "paulista", "gaucho", "truc", "argentino", "uruguayo", "paraguayo", "douradinha", "douradao"]) {
     for (const seating of variant.startsWith("doura") ? ["2v2v2"] : ["1v1", "2v2"]) {
@@ -125,7 +128,7 @@ Deno.test("every online variant and seating completes with private hands and tea
   }
 });
 
-Deno.test("partners share authority, but only one response commits and special hands reveal only partners", async () => {
+testCase("partners share authority, but only one response commits and special hands reveal only partners", async () => {
   const {step} = await matchFixture();
   let state = (await step(initialMatch("mineiro", "2v2"), "start")).state;
   const raised = (await step(state, "raise", "a")).state;
@@ -139,7 +142,7 @@ Deno.test("partners share authority, but only one response commits and special h
   assert(blind.views.every(v => v.value.hand.every(c => c === -1) && v.value.partners.length === 0));
 });
 
-Deno.test("three pairs answer independently and folding removes a team from the hand", async () => {
+testCase("three pairs answer independently and folding removes a team from the hand", async () => {
   const {step} = await matchFixture();
   let state = (await step(initialMatch("douradinha", "2v2v2"), "start")).state;
   state = (await step(state, "raise", "a")).state;
@@ -156,7 +159,7 @@ Deno.test("three pairs answer independently and folding removes a team from the 
   assertEquals([state.phase, state.score_b], ["hand_over", 4]);
 });
 
-Deno.test("envido interrupts and resumes truco, pays immediately, and refusal reveals no counts", async () => {
+testCase("envido interrupts and resumes truco, pays immediately, and refusal reveals no counts", async () => {
   const {step} = await matchFixture();
   const dealt = (await step(initialMatch("argentino", "2v2"), "start")).state;
   let state = (await step(dealt, "raise", "a")).state;
@@ -180,7 +183,7 @@ Deno.test("envido interrupts and resumes truco, pays immediately, and refusal re
   assertEquals(Math.max(state.score_a, state.score_b), 30);
 });
 
-Deno.test("flor uses the original deal and cancels an outstanding envido", async () => {
+testCase("flor uses the original deal and cancels an outstanding envido", async () => {
   const {step} = await matchFixture();
   let state = (await step(initialMatch("uruguayo"), "start")).state;
   state = {...state, a: [0, 4, 8], b: [1, 5, 9]};
@@ -191,7 +194,7 @@ Deno.test("flor uses the original deal and cancels an outstanding envido", async
   assertEquals((await step(state, "flor", "a")).reason, "flor_unavailable");
 });
 
-Deno.test("settling a three-team wager skips the folded caller for plays and timeouts", async () => {
+testCase("settling a three-team wager skips the folded caller for plays and timeouts", async () => {
   const {step, timeout} = await matchFixture();
   for (const variant of ["douradinha", "douradao"]) {
     let state = (await step(initialMatch(variant, "2v2v2"), "start")).state;
@@ -210,7 +213,7 @@ Deno.test("settling a three-team wager skips the folded caller for plays and tim
   }
 });
 
-Deno.test("the envido climbs envido, envido, real envido, falta envido and never back down", async () => {
+testCase("the envido climbs envido, envido, real envido, falta envido and never back down", async () => {
   const {step} = await matchFixture();
   let state = (await step(initialMatch("argentino"), "start")).state;
   state = (await step(state, "envido", "a")).state;
@@ -224,7 +227,7 @@ Deno.test("the envido climbs envido, envido, real envido, falta envido and never
   assertEquals(state.score_a + state.score_b, 7);
 });
 
-Deno.test("an envido nobody answers in time is refused for the side that owed it", async () => {
+testCase("an envido nobody answers in time is refused for the side that owed it", async () => {
   // The timer delivers the timeout with no seat, and the refusal was logged
   // under that seat: an invalid log, so every tick failed and the match stayed
   // in the envido for good.
@@ -237,7 +240,7 @@ Deno.test("an envido nobody answers in time is refused for the side that owed it
   assertEquals(timed.state.score_a, 1);
 });
 
-Deno.test("every table allows leaving a hand unasked, and an early exit on an envido table concedes the envido", async () => {
+testCase("every table allows leaving a hand unasked, and an early exit on an envido table concedes the envido", async () => {
   const {step} = await matchFixture();
   const started = await step(initialMatch("mineiro"), "start");
   const mineiro = started.state;
@@ -252,7 +255,7 @@ Deno.test("every table allows leaving a hand unasked, and an early exit on an en
   assertEquals((await step(truc, "fold", "a")).state.score_b, 1, "a table without envido owes only the hand");
 });
 
-Deno.test("a table without a clock has nothing to time out", async () => {
+testCase("a table without a clock has nothing to time out", async () => {
   const {step, timeout} = await matchFixture();
   const state = (await step({...initialMatch("paulista"), turn_ms: 0}, "start")).state;
   assertEquals((await step(state, "play", "a", {slot: 0, covered: false}, 10 ** 12)).kind, "accepted");
@@ -264,7 +267,7 @@ Deno.test("a table without a clock has nothing to time out", async () => {
 // The turn's clock is XState's after: entering a state that owes a move
 // starts it, a step that stays leaves it running, and re-entering starts it
 // again. The ticker alone decides when it runs out.
-Deno.test("the turn's timer starts at each entry and only there", async () => {
+testCase("the turn's timer starts at each entry and only there", async () => {
   const {step} = await matchFixture();
   const started = await step(initialMatch("argentino"), "start");
   const raise = (state: string) => ({type: "xstate.raise", params: {event: {type: `xstate.after.turn.${state}`}, id: `xstate.after.turn.${state}`, delay: 20000}});
@@ -287,7 +290,7 @@ Deno.test("the turn's timer starts at each entry and only there", async () => {
 // Truco's machines, walked from fresh instances by seeded draws of every event
 // from either tier and any seat: each step answers or fails with a named
 // error, never a rule or the runtime reading what is not there.
-Deno.test("Truco's machines hold under any input a step can be given", async () => {
+testCase("Truco's machines hold under any input a step can be given", async () => {
   // Each with the phases its walks must stand in, or they proved nothing.
   const machines: [string, Record<string, unknown>, string[], string[]][] = [
     ["truco_match", {variant: "argentino", seating: "1v1", turn_ms: 20000, reserved: false, talk: "t"}, ["a", "b"], ["envido", "finished", "hand_over", "playing", "wager"]],
@@ -295,6 +298,7 @@ Deno.test("Truco's machines hold under any input a step can be given", async () 
     ["truco_challenge", {inviter: "a".repeat(36), target: "b".repeat(36), room: "c".repeat(36), variant: "mineiro", seating: "1v1", talk: "t", inviter_name: "A", target_name: "B"}, ["inviter", "target"], ["accepted", "declined", "expired", "offered"]],
     ["truco_call", {caller: "a".repeat(36), target: "b".repeat(36), room: "c".repeat(36), chair: "c", variant: "mineiro", seating: "2v2", caller_name: "A", target_name: "B"}, ["caller", "target"], ["accepted", "declined", "expired", "offered"]],
     ["truco_presence", {}, ["owner"], ["hidden", "visible"]],
+    ["truco_voice", {}, ["owner"], ["quiet", "seated"]],
   ];
   for (const [name, input, seats, reached] of machines) {
     const {spec, source} = await mechaFixture(name.replace("truco_", ""));
@@ -315,40 +319,9 @@ Deno.test("Truco's machines hold under any input a step can be given", async () 
   }
 });
 
-Deno.test("a day clock table arms 24-hour timers and plays without premature expiry", async () => {
+testCase("a day clock table arms 24-hour timers and plays without premature expiry", async () => {
   const {step} = await matchFixture();
   const started = await step({...initialMatch("mineiro"), reserved: true, turn_ms: 86400000}, "start");
   assertEquals(started.state.turn_ms, 86400000);
   assertEquals((started as {actions?: unknown[]}).actions, [{type: "xstate.raise", params: {event: {type: "xstate.after.turn.playing"}, id: "xstate.after.turn.playing", delay: 86400000}}]);
-});
-
-Deno.test("the retained runtime upgrades contain the current engine for every mecha", async () => {
-  const upgradeDir = new URL("../services/database/sql/", import.meta.url);
-  const files: string[] = [];
-  for await (const entry of Deno.readDir(upgradeDir)) if (entry.name.endsWith(".sql")) files.push(entry.name);
-  files.sort();
-  assert(files.includes("022_after_timers.sql"), "022_after_timers.sql missing from retained upgrades");
-  const upgrade22 = await Deno.readTextFile(new URL("022_after_timers.sql", upgradeDir));
-  assert(upgrade22.includes("-- tier: container\n"), "022_after_timers.sql missing container tier marker");
-  assert(upgrade22.endsWith("-- tier: any\n"), "022_after_timers.sql must end on tier any");
-  assert(files.includes("025_strict_engines.sql"), "025_strict_engines.sql missing from retained upgrades");
-  const strict = await Deno.readTextFile(new URL("025_strict_engines.sql", upgradeDir));
-  assert(strict.includes("-- tier: container\n"), "025_strict_engines.sql missing container tier marker");
-  assert(strict.endsWith("-- tier: any\n"), "025_strict_engines.sql must end on tier any");
-  assert(files.includes("026_ses_engines.sql"), "026_ses_engines.sql missing from retained upgrades");
-  const sesEngines = await Deno.readTextFile(new URL("026_ses_engines.sql", upgradeDir));
-  assert(sesEngines.includes("-- tier: container\n"), "026_ses_engines.sql missing container tier marker");
-  assert(sesEngines.endsWith("-- tier: any\n"), "026_ses_engines.sql must end on tier any");
-  assert(files.includes("027_cached_engines.sql"), "027_cached_engines.sql missing from retained upgrades");
-  const cachedEngines = await Deno.readTextFile(new URL("027_cached_engines.sql", upgradeDir));
-  assert(cachedEngines.includes("-- tier: container\n"), "027_cached_engines.sql missing container tier marker");
-  assert(cachedEngines.endsWith("-- tier: any\n"), "027_cached_engines.sql must end on tier any");
-  const upgrades = await Promise.all(files.map(name => Deno.readTextFile(new URL(name, upgradeDir))));
-  for (const name of ["call", "challenge", "match", "presence", "voice"]) {
-    const pattern = new RegExp(`CREATE OR REPLACE FUNCTION hybrid_truco_${name}\\.engine\\(input jsonb\\) RETURNS jsonb LANGUAGE plv8 AS \\$mecha\\$[\\s\\S]*?\\$mecha\\$;`);
-    let installed: string | undefined;
-    for (const upgrade of upgrades) installed = upgrade.match(pattern)?.[0] ?? installed;
-    assert(installed, `the upgrades install no engine for ${name}`);
-    assertEquals(await sha256(installed), await engine(name), `the latest upgrade has a stale engine for ${name}`);
-  }
 });

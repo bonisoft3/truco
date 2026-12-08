@@ -1,0 +1,158 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "bounds": {
+        "sizeMax": 64
+      },
+      "name": "id",
+      "pk": true,
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "instance_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "actor",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 16
+      },
+      "name": "seat",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "revision",
+      "type": "bigint",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 16
+      },
+      "name": "phase",
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "kind": "object",
+        "fields": {
+          "caller": {
+            "kind": "string",
+            "sizeMax": 36
+          },
+          "caller_name": {
+            "kind": "string",
+            "sizeMax": 32
+          },
+          "chair": {
+            "kind": "string",
+            "enumValues": [
+              "a",
+              "b",
+              "c",
+              "d",
+              "e",
+              "f"
+            ]
+          },
+          "phase": {
+            "kind": "string",
+            "enumValues": [
+              "offered",
+              "accepted",
+              "declined",
+              "cancelled",
+              "expired"
+            ]
+          },
+          "room": {
+            "kind": "string",
+            "sizeMax": 36
+          },
+          "seating": {
+            "kind": "string",
+            "enumValues": [
+              "1v1",
+              "2v2",
+              "2v2v2"
+            ]
+          },
+          "target": {
+            "kind": "string",
+            "sizeMax": 36
+          },
+          "target_name": {
+            "kind": "string",
+            "sizeMax": 32
+          },
+          "variant": {
+            "kind": "string",
+            "enumValues": [
+              "mineiro",
+              "paulista",
+              "gaucho",
+              "truc",
+              "argentino",
+              "uruguayo",
+              "paraguayo",
+              "douradinha",
+              "douradao"
+            ]
+          }
+        }
+      },
+      "name": "view",
+      "type": "json",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 32
+      },
+      "name": "caller_name",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 36
+      },
+      "name": "room",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 1
+      },
+      "name": "chair",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 10
+      },
+      "name": "variant",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 6
+      },
+      "name": "seating",
+      "type": "text",
+      "required": false
+    }
+  ]
+}

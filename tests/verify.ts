@@ -1,7 +1,18 @@
 /// <reference lib="dom" />
 
 export const journeys = [{
-  screen: "arena",
+  spec: {
+    screen: "arena",
+    accepts: "accept-instant-table",
+    battery: {
+      id: "truco/verify/arena",
+      planningCost: 1,
+      obligations: ["accept-instant-table"],
+      host: "deployed-playwright",
+      isolation: "shared",
+      reuse: "opaque",
+    },
+  },
   async run(page: any, ctx: { baseUrl: string }) {
     const response = await page.goto(`${ctx.baseUrl}/`, { waitUntil: "domcontentloaded", timeout: 45000 });
     if (!response || response.status() !== 200) throw new Error("arena: navigation failed");

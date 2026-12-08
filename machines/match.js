@@ -152,6 +152,7 @@ return {
     return state.seats.every(s => state[s].length === 3) && cards.length === state.seats.length * 3 + (state.vira < 0 ? 0 : 1) && new Set(cards).size === cards.length && cards.every(c => c >= 0 && c < (state.variant === "douradao" ? 41 : 40));
   },
   admit: ({context: state, event}) => ({...state, joined: event.seats}),
+  validSeats: ({context: state, event}) => new Set(event.seats).size === event.seats.length && event.seats.every(s => state.seats.includes(s)),
   isOpener,
   isGuest,
   stand: ({context: state, event}) => ({...state, joined: state.joined.filter(seat => seat !== event._origin)}),

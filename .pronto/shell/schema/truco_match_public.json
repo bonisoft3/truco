@@ -1,0 +1,56 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "bounds": {
+        "sizeMax": 36
+      },
+      "name": "id",
+      "pk": true,
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 10
+      },
+      "name": "variant",
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 6
+      },
+      "name": "seating",
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 6
+      },
+      "name": "seated",
+      "type": "int",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 2,
+        "intMax": 6
+      },
+      "name": "places",
+      "type": "int",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 36
+      },
+      "name": "talk",
+      "type": "text",
+      "required": true
+    }
+  ]
+}

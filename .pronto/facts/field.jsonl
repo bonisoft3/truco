@@ -1,0 +1,344 @@
+{"entity":"Match","name":"id","type":"text","cel":"this.size() <= 64"}
+{"entity":"Match","name":"variant","type":"text","cel":"this in ['paulista', 'mineiro', 'gaucho', 'truc', 'douradinha', 'douradao', 'argentino', 'uruguayo', 'paraguayo']"}
+{"entity":"Match","name":"seats","type":"text","cel":"this in ['1v1', '2v2', '2v2v2']"}
+{"entity":"Match","name":"theme","type":"text","cel":"this in ['xadrez', 'formica', 'neon', 'madeira']"}
+{"entity":"Match","name":"us_score","type":"int","cel":"this >= 0 && this <= 30"}
+{"entity":"Match","name":"them_score","type":"int","cel":"this >= 0 && this <= 30"}
+{"entity":"Match","name":"others_score","type":"int","cel":"this >= 0 && this <= 30"}
+{"entity":"Match","name":"stake","type":"int","cel":"this in [1, 2, 3, 4, 6, 8, 9, 10, 12]"}
+{"entity":"Match","name":"hand_no","type":"int","cel":"this >= 1"}
+{"entity":"Match","name":"status","type":"text","cel":"this in ['playing', 'over']"}
+{"entity":"Match","name":"winner","type":"text","cel":"this in ['', 'us', 'them', 'others']"}
+{"entity":"Match","name":"opponent","type":"text","cel":"this in ['nezinho', 'cida', 'tiao', 'ze', 'xiru', 'osvaldo', 'tiao_queijo', 'tabare', 'jordi', 'online']"}
+{"entity":"Match","name":"opponent_name","type":"text","cel":"this.size() > 0"}
+{"entity":"Match","name":"partner_name","type":"text","cel":"this.size() > 0"}
+{"entity":"Match","name":"seed","type":"text","cel":"this.size() <= 12"}
+{"entity":"Match","name":"my_seat","type":"text","cel":"this in ['', 'you', 'eles1', 'parca', 'eles2', 'eles3', 'eles4']"}
+{"entity":"Match","name":"current","type":"text","cel":"this in ['yes', 'no']"}
+{"entity":"Match","name":"locale","type":"text","cel":"this in ['', 'pt-BR', 'es-AR', 'es-UY', 'es-PY', 'ca-ES']"}
+{"entity":"Match","name":"game","type":"text","cel":null}
+{"entity":"Match","name":"wake","type":"text","cel":"this.size() <= 96"}
+{"entity":"Match","name":"opponent_handle","type":"text","cel":"this.size() <= 32"}
+{"entity":"Match","name":"tavern_key","type":"text","cel":null}
+{"entity":"Match","name":"filled","type":"text","cel":"this in ['', 'yes']"}
+{"entity":"Match","name":"us_games","type":"int","cel":"this >= 0 && this <= 2"}
+{"entity":"Match","name":"them_games","type":"int","cel":"this >= 0 && this <= 2"}
+{"entity":"Match","name":"others_games","type":"int","cel":"this >= 0 && this <= 2"}
+{"entity":"Match","name":"created_at","type":"timestamptz","cel":null}
+{"entity":"Round","name":"id","type":"text","cel":"this.size() <= 64"}
+{"entity":"Round","name":"match_id","type":"text","cel":"this.size() <= 64"}
+{"entity":"Round","name":"hand_no","type":"int","cel":"this >= 1"}
+{"entity":"Round","name":"vira","type":"text","cel":"this.size() <= 4"}
+{"entity":"Round","name":"manilha","type":"text","cel":"this.size() > 0"}
+{"entity":"Round","name":"phase","type":"text","cel":"this in ['dealt', 'v1', 'v2', 'v3', 'result']"}
+{"entity":"Round","name":"ran","type":"text","cel":"this in ['', 'us', 'them', 'others']"}
+{"entity":"Round","name":"v1","type":"text","cel":"this in ['', 'us', 'them', 'others', 'tie']"}
+{"entity":"Round","name":"v2","type":"text","cel":"this in ['', 'us', 'them', 'others', 'tie']"}
+{"entity":"Round","name":"v3","type":"text","cel":"this in ['', 'us', 'them', 'others', 'tie']"}
+{"entity":"Round","name":"stake","type":"int","cel":"this in [1, 2, 3, 4, 6, 8, 9, 10, 12]"}
+{"entity":"Round","name":"result","type":"text","cel":"this in ['', 'us', 'them', 'others', 'draw', 'settled']"}
+{"entity":"Round","name":"leader","type":"text","cel":"this in ['you', 'parca', 'eles1', 'eles2', 'eles3', 'eles4']"}
+{"entity":"Round","name":"asked","type":"text","cel":"this in ['', 'you', 'parca', 'eles1', 'eles2', 'eles3', 'eles4']"}
+{"entity":"Round","name":"raised","type":"text","cel":"this in ['', 'us', 'them', 'others']"}
+{"entity":"Round","name":"rung","type":"int","cel":"this >= 0 && this <= 12"}
+{"entity":"Round","name":"brink","type":"text","cel":"this in ['', 'us', 'them', 'both']"}
+{"entity":"Round","name":"envido","type":"text","cel":"this in ['', 'called', 'scored', 'ran', 'flor']"}
+{"entity":"Round","name":"envido_asked","type":"text","cel":"this in ['', 'you', 'parca', 'eles1', 'eles2', 'eles3', 'eles4']"}
+{"entity":"Round","name":"envido_rung","type":"int","cel":"this >= 0 && this <= 30"}
+{"entity":"Round","name":"envido_calls","type":"text","cel":"this.size() <= 40"}
+{"entity":"Round","name":"envido_us","type":"int","cel":"this >= 0 && this <= 33"}
+{"entity":"Round","name":"envido_them","type":"int","cel":"this >= 0 && this <= 33"}
+{"entity":"Round","name":"envido_result","type":"text","cel":"this in ['', 'us', 'them', 'others']"}
+{"entity":"Round","name":"said","type":"text","cel":"this.size() <= 60"}
+{"entity":"Round","name":"shout_state","type":"text","cel":"this in ['', 'live', 'gone']"}
+{"entity":"Round","name":"shout_word","type":"text","cel":"this.size() <= 60"}
+{"entity":"Round","name":"shout_from","type":"text","cel":"this.size() <= 16"}
+{"entity":"Round","name":"shout_kind","type":"text","cel":"this in ['', 'call', 'accept', 'run', 'win', 'close', 'quick']"}
+{"entity":"Round","name":"shout_t","type":"text","cel":"this.size() <= 16"}
+{"entity":"Round","name":"shout_done","type":"text","cel":"this in ['', 'yes', 'no']"}
+{"entity":"Round","name":"oculta","type":"text","cel":"this in ['', 'yes', 'no']"}
+{"entity":"Round","name":"turn_seat","type":"text","cel":"this in ['', 'you', 'parca', 'eles1', 'eles2', 'eles3', 'eles4']"}
+{"entity":"Round","name":"shout_seat","type":"text","cel":"this in ['', 'you', 'parca', 'eles1', 'eles2', 'eles3', 'eles4']"}
+{"entity":"Round","name":"current","type":"text","cel":"this in ['yes', 'no']"}
+{"entity":"Round","name":"created_at","type":"timestamptz","cel":null}
+{"entity":"Round","name":"felt_phase","type":"text","cel":null}
+{"entity":"Round","name":"truco_label","type":"text","cel":null}
+{"entity":"Round","name":"truco_title","type":"text","cel":null}
+{"entity":"Round","name":"truco_blocked","type":"text","cel":null}
+{"entity":"Round","name":"raise_label","type":"text","cel":null}
+{"entity":"Round","name":"raise_blocked","type":"text","cel":null}
+{"entity":"Round","name":"next_rung","type":"text","cel":null}
+{"entity":"Round","name":"name_handle","type":"text","cel":null}
+{"entity":"Round","name":"worth","type":"text","cel":null}
+{"entity":"Round","name":"opponent_name","type":"text","cel":null}
+{"entity":"Round","name":"opponent_handle","type":"text","cel":null}
+{"entity":"Round","name":"opponent","type":"text","cel":null}
+{"entity":"Round","name":"dialogue_key","type":"text","cel":null}
+{"entity":"Round","name":"dialogue_state","type":"text","cel":null}
+{"entity":"Round","name":"player_shout_state","type":"text","cel":null}
+{"entity":"Round","name":"over_key","type":"text","cel":null}
+{"entity":"Round","name":"tell","type":"text","cel":null}
+{"entity":"Round","name":"said_t","type":"text","cel":null}
+{"entity":"Round","name":"raise_hint","type":"text","cel":null}
+{"entity":"Round","name":"shout_anim","type":"text","cel":"this in ['1', '2']"}
+{"entity":"Round","name":"truco_state","type":"text","cel":null}
+{"entity":"Round","name":"envido_state","type":"text","cel":null}
+{"entity":"Round","name":"trick_state","type":"text","cel":null}
+{"entity":"Round","name":"last_remote_shout","type":"text","cel":null}
+{"entity":"Round","name":"ui_deadline","type":"timestamptz","cel":null}
+{"entity":"Round","name":"backend_deadline","type":"timestamptz","cel":null}
+{"entity":"Round","name":"name_key","type":"text","cel":null}
+{"entity":"Play","name":"id","type":"text","cel":"this.size() <= 64"}
+{"entity":"Play","name":"round_id","type":"text","cel":"this.size() <= 64"}
+{"entity":"Play","name":"vaza","type":"int","cel":"this >= 1 && this <= 3"}
+{"entity":"Play","name":"seat","type":"text","cel":"this in ['you', 'parca', 'eles1', 'eles2', 'eles3', 'eles4']"}
+{"entity":"Play","name":"kind","type":"text","cel":"this in ['card', 'truco', 'accept', 'run', 'envido', 'envido_real', 'envido_falta', 'envido_take', 'envido_run', 'envido_count', 'envido_good', 'flor', 'brink_play']"}
+{"entity":"Play","name":"count","type":"text","cel":"this.size() <= 2"}
+{"entity":"Play","name":"card","type":"text","cel":"this.size() <= 4"}
+{"entity":"Play","name":"power","type":"int","cel":"this >= 0 && this <= 100"}
+{"entity":"Play","name":"said","type":"text","cel":"this.size() <= 24"}
+{"entity":"Play","name":"from_slot","type":"int","cel":"this >= 0 && this <= 2"}
+{"entity":"Play","name":"rank","type":"text","cel":"this.size() <= 2"}
+{"entity":"Play","name":"suit","type":"text","cel":"this in ['', '♠', '♥', '♦', '♣']"}
+{"entity":"Play","name":"face","type":"text","cel":"this.size() <= 2"}
+{"entity":"Play","name":"manilha","type":"text","cel":"this in ['', 'yes', 'no']"}
+{"entity":"Play","name":"lie","type":"int","cel":"this >= -7 && this <= 7"}
+{"entity":"Play","name":"win","type":"text","cel":"this in ['', 'yes']"}
+{"entity":"Play","name":"display_seat","type":"text","cel":"this in ['', 'you', 'parca', 'eles1', 'eles2', 'eles3', 'eles4']"}
+{"entity":"Play","name":"seq","type":"text","cel":"this.size() == 2"}
+{"entity":"Held","name":"id","type":"text","cel":"this.size() <= 64"}
+{"entity":"Held","name":"round_id","type":"text","cel":"this.size() <= 64"}
+{"entity":"Held","name":"seat","type":"text","cel":"this in ['you', 'parca', 'eles1', 'eles2', 'eles3', 'eles4']"}
+{"entity":"Held","name":"card","type":"text","cel":"this.size() <= 4 || this == 'back'"}
+{"entity":"Held","name":"rank","type":"text","cel":"this.size() <= 2"}
+{"entity":"Held","name":"suit","type":"text","cel":"this in ['', '♠', '♥', '♦', '♣']"}
+{"entity":"Held","name":"face","type":"text","cel":"this.size() <= 2"}
+{"entity":"Held","name":"power","type":"int","cel":"this >= 0 && this <= 100"}
+{"entity":"Held","name":"manilha","type":"text","cel":"this in ['', 'yes', 'no']"}
+{"entity":"Held","name":"slot","type":"int","cel":"this >= 0 && this <= 2"}
+{"entity":"Held","name":"blocked","type":"text","cel":"this in ['', 'disabled']"}
+{"entity":"Held","name":"display_seat","type":"text","cel":"this in ['', 'you', 'eles1', 'parca', 'eles2', 'eles3', 'eles4']"}
+{"entity":"Held","name":"current","type":"text","cel":"this in ['yes', 'no']"}
+{"entity":"Held","name":"created_at","type":"timestamptz","cel":null}
+{"entity":"Intent","name":"id","type":"text","cel":"this.size() <= 96"}
+{"entity":"Intent","name":"game","type":"text","cel":"this.size() <= 16"}
+{"entity":"Intent","name":"revision","type":"int","cel":"this >= 0"}
+{"entity":"Intent","name":"kind","type":"text","cel":"this in ['play', 'raise', 'accept', 'fold', 'envido', 'envido_real', 'envido_falta', 'envido_take', 'envido_run', 'flor', 'next', 'resign', 'again', 'encobrir', 'shout_chama', 'shout_manda', 'shout_desce', 'shout_chorou']"}
+{"entity":"Intent","name":"slot","type":"int","cel":"this >= 0 && this <= 2"}
+{"entity":"LobbyTab","name":"id","type":"text","cel":"this == 'the'"}
+{"entity":"LobbyTab","name":"lease","type":"text","cel":"this.size() <= 36"}
+{"entity":"LobbyTab","name":"me","type":"text","cel":"this.size() <= 36"}
+{"entity":"LobbyTab","name":"note","type":"text","cel":"this.size() <= 40"}
+{"entity":"LobbyTab","name":"join","type":"text","cel":"this.size() <= 40"}
+{"entity":"LobbyTab","name":"shown","type":"text","cel":"this in ['', 'show', 'hide']"}
+{"entity":"LobbyTab","name":"code","type":"text","cel":"this.size() <= 40"}
+{"entity":"LobbyTab","name":"format","type":"text","cel":"this in ['1v1', '2v2', '2v2v2']"}
+{"entity":"LobbyTab","name":"reserved","type":"text","cel":"this in ['false', 'true']"}
+{"entity":"LobbyTab","name":"chair","type":"text","cel":"this in ['', 'a', 'b', 'c', 'd', 'e', 'f']"}
+{"entity":"LobbyTab","name":"call","type":"text","cel":"this.size() <= 48"}
+{"entity":"Chair","name":"id","type":"text","cel":"this in ['a', 'b', 'c', 'd', 'e', 'f']"}
+{"entity":"Chair","name":"at","type":"text","cel":"this in ['you', 'parca', 'eles1', 'eles2', 'eles3', 'eles4']"}
+{"entity":"Chair","name":"team","type":"text","cel":"this in ['nos', 'eles', 'outros']"}
+{"entity":"Chair","name":"state","type":"text","cel":"this in ['you', 'taken', 'called', 'free']"}
+{"entity":"Chair","name":"name","type":"text","cel":"this.size() <= 32"}
+{"entity":"Chair","name":"picked","type":"text","cel":"this in ['', 'yes']"}
+{"entity":"Chair","name":"callable","type":"text","cel":"this in ['', 'yes']"}
+{"entity":"Chair","name":"talk","type":"text","cel":"this.size() <= 16"}
+{"entity":"ListedTable","name":"id","type":"text","cel":"this.size() == 36"}
+{"entity":"ListedTable","name":"host","type":"text","cel":"this.size() <= 32"}
+{"entity":"ListedTable","name":"rules","type":"text","cel":"this.size() <= 32"}
+{"entity":"ListedTable","name":"seating","type":"text","cel":"this in ['1v1', '2v2', '2v2v2']"}
+{"entity":"ListedTable","name":"missing","type":"int","cel":"this >= 1 && this <= 5"}
+{"entity":"ListedTable","name":"seated","type":"text","cel":"this.size() <= 12"}
+{"entity":"ListedTable","name":"talk","type":"text","cel":"this.size() <= 16"}
+{"entity":"OnlineView","name":"id","type":"text","cel":"this.size() <= 36"}
+{"entity":"OnlineView","name":"room","type":"text","cel":null}
+{"entity":"OnlineView","name":"covered","type":"text","cel":null}
+{"entity":"OnlineView","name":"status","type":"text","cel":null}
+{"entity":"OnlineView","name":"bare","type":"text","cel":null}
+{"entity":"OnlineView","name":"seated","type":"int","cel":null}
+{"entity":"OnlineView","name":"places","type":"int","cel":null}
+{"entity":"OnlineView","name":"place","type":"int","cel":null}
+{"entity":"OnlineView","name":"team","type":"text","cel":null}
+{"entity":"OnlineView","name":"my_place","type":"int","cel":null}
+{"entity":"OnlineView","name":"mine","type":"text","cel":null}
+{"entity":"OnlineView","name":"three","type":"text","cel":null}
+{"entity":"OnlineView","name":"a","type":"text","cel":null}
+{"entity":"OnlineView","name":"b","type":"text","cel":null}
+{"entity":"OnlineView","name":"c","type":"text","cel":null}
+{"entity":"OnlineView","name":"hand_no","type":"text","cel":null}
+{"entity":"OnlineView","name":"goal","type":"int","cel":null}
+{"entity":"OnlineView","name":"stake","type":"text","cel":null}
+{"entity":"OnlineView","name":"variant","type":"text","cel":null}
+{"entity":"OnlineView","name":"vira","type":"text","cel":null}
+{"entity":"OnlineView","name":"error","type":"text","cel":null}
+{"entity":"OnlineView","name":"vira_rank","type":"text","cel":null}
+{"entity":"OnlineView","name":"vira_suit","type":"text","cel":null}
+{"entity":"OnlineItem","name":"id","type":"text","cel":"this.size() <= 64"}
+{"entity":"OnlineItem","name":"room","type":"text","cel":null}
+{"entity":"OnlineItem","name":"kind","type":"text","cel":null}
+{"entity":"OnlineItem","name":"key","type":"text","cel":null}
+{"entity":"OnlineItem","name":"n","type":"int","cel":null}
+{"entity":"OnlineItem","name":"place","type":"int","cel":null}
+{"entity":"OnlineItem","name":"team","type":"text","cel":null}
+{"entity":"OnlineItem","name":"count","type":"int","cel":null}
+{"entity":"OnlineItem","name":"card","type":"text","cel":null}
+{"entity":"OnlineItem","name":"turn","type":"text","cel":null}
+{"entity":"OnlineItem","name":"win","type":"text","cel":null}
+{"entity":"OnlineItem","name":"rank","type":"text","cel":null}
+{"entity":"OnlineItem","name":"suit","type":"text","cel":null}
+{"entity":"OnlineItem","name":"face","type":"text","cel":null}
+{"entity":"Player","name":"id","type":"text","cel":"this == 'you'"}
+{"entity":"Player","name":"handle","type":"text","cel":"this.size() <= 20"}
+{"entity":"AppUser","name":"id","type":"uuid","cel":null}
+{"entity":"AppUser","name":"handle","type":"text","cel":null}
+{"entity":"Lobby","name":"id","type":"text","cel":"this.size() <= 64"}
+{"entity":"Lobby","name":"handle","type":"text","cel":"this.size() > 0 && this.size() <= 40"}
+{"entity":"Lobby","name":"room_seed","type":"text","cel":"this.size() <= 64"}
+{"entity":"Lobby","name":"variant","type":"text","cel":"this in ['paulista', 'mineiro', 'gaucho', 'truc', 'douradinha', 'douradao', 'argentino', 'uruguayo', 'paraguayo']"}
+{"entity":"Lobby","name":"seats","type":"text","cel":"this in ['1v1', '2v2', '2v2v2']"}
+{"entity":"Lobby","name":"status","type":"text","cel":"this in ['waiting', 'playing']"}
+{"entity":"Lobby","name":"updated_at","type":"timestamptz","cel":null}
+{"entity":"Challenge","name":"id","type":"text","cel":"this.size() <= 64"}
+{"entity":"Challenge","name":"challenger_id","type":"text","cel":"this.size() <= 64"}
+{"entity":"Challenge","name":"challenger_name","type":"text","cel":"this.size() > 0 && this.size() <= 40"}
+{"entity":"Challenge","name":"target_id","type":"text","cel":"this.size() <= 64"}
+{"entity":"Challenge","name":"seed","type":"text","cel":"this.size() <= 64"}
+{"entity":"Challenge","name":"variant","type":"text","cel":"this in ['paulista', 'mineiro', 'gaucho', 'truc', 'douradinha', 'douradao', 'argentino', 'uruguayo', 'paraguayo']"}
+{"entity":"Challenge","name":"status","type":"text","cel":"this in ['pending', 'accepted', 'declined', 'expired']"}
+{"entity":"Challenge","name":"created_at","type":"timestamptz","cel":null}
+{"entity":"RoomAction","name":"id","type":"text","cel":"this.size() <= 64"}
+{"entity":"RoomAction","name":"room_seed","type":"text","cel":"this.size() <= 64"}
+{"entity":"RoomAction","name":"player_id","type":"text","cel":"this.size() <= 64"}
+{"entity":"RoomAction","name":"action","type":"text","cel":"this in ['play_card', 'truco', 'accept', 'run', 'touch_card', 'resign', 'shout']"}
+{"entity":"RoomAction","name":"card","type":"text","cel":"this.size() <= 4"}
+{"entity":"RoomAction","name":"slot","type":"int","cel":"this >= 0 && this <= 12"}
+{"entity":"RoomAction","name":"created_at","type":"timestamptz","cel":null}
+{"entity":"TrucoMatchSeat","name":"id","type":"text","cel":"this.size() <= 64"}
+{"entity":"TrucoMatchSeat","name":"instance_id","type":"uuid","cel":null}
+{"entity":"TrucoMatchSeat","name":"actor","type":"uuid","cel":null}
+{"entity":"TrucoMatchSeat","name":"seat","type":"text","cel":"this.size() <= 16"}
+{"entity":"TrucoMatchSeat","name":"revision","type":"bigint","cel":null}
+{"entity":"TrucoMatchSeat","name":"phase","type":"text","cel":"this.size() <= 16"}
+{"entity":"TrucoMatchSeat","name":"view","type":"json","cel":"type(this) == map && size(this) == 45 && has(this.actions) && type(this.actions) == list && size(this.actions) <= 14 && this.actions.all(e1, type(e1) == string && e1.size() <= 12) && has(this.answers) && type(this.answers) == list && size(this.answers) <= 3 && this.answers.all(e1, type(e1) == string && e1 in [\"\", \"a\", \"b\", \"c\", \"tie\", \"draw\", \"both\"]) && has(this.available) && type(this.available) == list && size(this.available) <= 3 && this.available.all(e1, e1 == int(e1) && e1 >= 0 && e1 <= 2) && has(this.brink) && type(this.brink) == string && this.brink in [\"\", \"a\", \"b\", \"c\", \"tie\", \"draw\", \"both\"] && has(this.caller) && type(this.caller) == string && this.caller in [\"\", \"a\", \"b\", \"c\", \"tie\", \"draw\", \"both\"] && has(this.counts) && type(this.counts) == list && size(this.counts) <= 6 && this.counts.all(e1, type(e1) == map && size(e1) == 2 && has(e1.count) && e1.count == int(e1.count) && e1.count >= 0 && e1.count <= 3 && has(e1.seat) && type(e1.seat) == string && e1.seat in [\"a\", \"b\", \"c\", \"d\", \"e\", \"f\"]) && has(this.envido) && this.envido == int(this.envido) && this.envido >= 0 && this.envido <= 33 && has(this.envido_caller) && type(this.envido_caller) == string && this.envido_caller in [\"\", \"a\", \"b\", \"c\", \"tie\", \"draw\", \"both\"] && has(this.envido_chain) && type(this.envido_chain) == list && size(this.envido_chain) <= 4 && this.envido_chain.all(e1, type(e1) == string && e1 in [\"envido\", \"envido_real\", \"envido_falta\"]) && has(this.envido_done) && type(this.envido_done) == string && this.envido_done in [\"\", \"accepted\", \"refused\", \"flor\"] && has(this.envido_scores) && type(this.envido_scores) == list && size(this.envido_scores) <= 3 && this.envido_scores.all(e1, type(e1) == map && size(e1) == 2 && has(e1.count) && e1.count == int(e1.count) && e1.count >= 0 && e1.count <= 33 && has(e1.side) && type(e1.side) == string && e1.side in [\"\", \"a\", \"b\", \"c\", \"tie\", \"draw\", \"both\"]) && has(this.folded) && type(this.folded) == list && size(this.folded) <= 3 && this.folded.all(e1, type(e1) == string && e1 in [\"\", \"a\", \"b\", \"c\", \"tie\", \"draw\", \"both\"]) && has(this.games_a) && this.games_a == int(this.games_a) && this.games_a >= 0 && this.games_a <= 2 && has(this.games_b) && this.games_b == int(this.games_b) && this.games_b >= 0 && this.games_b <= 2 && has(this.games_c) && this.games_c == int(this.games_c) && this.games_c >= 0 && this.games_c <= 2 && has(this.goal) && this.goal == int(this.goal) && this.goal >= 0 && this.goal <= 30 && has(this.hand) && type(this.hand) == list && size(this.hand) <= 3 && this.hand.all(e1, e1 == int(e1) && e1 >= -1 && e1 <= 40) && has(this.hand_no) && this.hand_no == int(this.hand_no) && this.hand_no >= 0 && this.hand_no <= 9007199254740991 && has(this.joined) && type(this.joined) == list && size(this.joined) <= 6 && this.joined.all(e1, type(e1) == string && e1 in [\"a\", \"b\", \"c\", \"d\", \"e\", \"f\"]) && has(this.leader) && type(this.leader) == string && this.leader in [\"a\", \"b\", \"c\", \"d\", \"e\", \"f\"] && has(this.log) && type(this.log) == list && size(this.log) <= 40 && this.log.all(e1, type(e1) == map && size(e1) == 4 && has(e1.at) && e1.at == int(e1.at) && e1.at >= 0 && e1.at <= 18 && has(e1.count) && e1.count == int(e1.count) && e1.count >= 0 && e1.count <= 41 && has(e1.kind) && type(e1.kind) == string && e1.kind in [\"raise\", \"accept\", \"fold\", \"envido\", \"envido_real\", \"envido_falta\", \"envido_take\", \"envido_run\", \"envido_count\", \"envido_good\", \"flor\"] && has(e1.seat) && type(e1.seat) == string && e1.seat in [\"a\", \"b\", \"c\", \"d\", \"e\", \"f\"]) && has(this.offer) && this.offer == int(this.offer) && this.offer >= 0 && this.offer <= 30 && has(this.opponent_count) && this.opponent_count == int(this.opponent_count) && this.opponent_count >= 0 && this.opponent_count <= 12 && has(this.partners) && type(this.partners) == list && size(this.partners) <= 1 && this.partners.all(e1, type(e1) == map && size(e1) == 2 && has(e1.hand) && type(e1.hand) == list && size(e1.hand) <= 3 && e1.hand.all(e2, e2 == int(e2) && e2 >= -1 && e2 <= 40) && has(e1.seat) && type(e1.seat) == string && e1.seat in [\"a\", \"b\", \"c\", \"d\", \"e\", \"f\"]) && has(this.phase) && type(this.phase) == string && this.phase in [\"waiting\", \"dealing\", \"brink\", \"playing\", \"wager\", \"envido\", \"resolving\", \"hand_over\", \"finished\"] && has(this.plays) && type(this.plays) == list && size(this.plays) <= 18 && this.plays.all(e1, type(e1) == map && size(e1) == 7 && has(e1.card) && e1.card == int(e1.card) && e1.card >= -1 && e1.card <= 40 && has(e1.covered) && type(e1.covered) == bool && has(e1.power) && e1.power == int(e1.power) && e1.power >= -1 && e1.power <= 103 && has(e1.seat) && type(e1.seat) == string && e1.seat in [\"a\", \"b\", \"c\", \"d\", \"e\", \"f\"] && has(e1.slot) && e1.slot == int(e1.slot) && e1.slot >= 0 && e1.slot <= 2 && has(e1.trick) && e1.trick == int(e1.trick) && e1.trick >= 0 && e1.trick <= 2 && has(e1.win) && type(e1.win) == bool) && has(this.powers) && type(this.powers) == list && size(this.powers) <= 3 && this.powers.all(e1, e1 == int(e1) && e1 >= -1 && e1 <= 103) && has(this.reserved) && type(this.reserved) == bool && has(this.result) && type(this.result) == string && this.result in [\"\", \"a\", \"b\", \"c\", \"tie\", \"draw\", \"both\"] && has(this.right) && type(this.right) == string && this.right in [\"\", \"a\", \"b\", \"c\", \"tie\", \"draw\", \"both\"] && has(this.score_a) && this.score_a == int(this.score_a) && this.score_a >= 0 && this.score_a <= 30 && has(this.score_b) && this.score_b == int(this.score_b) && this.score_b >= 0 && this.score_b <= 30 && has(this.score_c) && this.score_c == int(this.score_c) && this.score_c >= 0 && this.score_c <= 30 && has(this.seat) && type(this.seat) == string && this.seat in [\"a\", \"b\", \"c\", \"d\", \"e\", \"f\"] && has(this.seating) && type(this.seating) == string && this.seating in [\"1v1\", \"2v2\", \"2v2v2\"] && has(this.seats) && type(this.seats) == list && size(this.seats) <= 6 && this.seats.all(e1, type(e1) == string && e1 in [\"a\", \"b\", \"c\", \"d\", \"e\", \"f\"]) && has(this.side) && type(this.side) == string && this.side in [\"\", \"a\", \"b\", \"c\", \"tie\", \"draw\", \"both\"] && has(this.stake) && this.stake == int(this.stake) && this.stake >= 0 && this.stake <= 30 && has(this.talk) && type(this.talk) == string && this.talk.size() <= 36 && has(this.tricks) && type(this.tricks) == list && size(this.tricks) <= 3 && this.tricks.all(e1, type(e1) == string && e1 in [\"\", \"a\", \"b\", \"c\", \"tie\", \"draw\", \"both\"]) && has(this.turn) && type(this.turn) == string && this.turn in [\"a\", \"b\", \"c\", \"d\", \"e\", \"f\"] && has(this.turn_ms) && this.turn_ms == int(this.turn_ms) && this.turn_ms >= 0 && this.turn_ms <= 86400000 && has(this.variant) && type(this.variant) == string && this.variant in [\"mineiro\", \"paulista\", \"gaucho\", \"truc\", \"argentino\", \"uruguayo\", \"paraguayo\", \"douradinha\", \"douradao\"] && has(this.vira) && this.vira == int(this.vira) && this.vira >= -1 && this.vira <= 40 && has(this.winner) && type(this.winner) == string && this.winner in [\"\", \"a\", \"b\", \"c\", \"tie\", \"draw\", \"both\"]"}
+{"entity":"TrucoMatchSeat","name":"variant","type":"text","cel":"this.size() <= 10"}
+{"entity":"TrucoMatchSeat","name":"seating","type":"text","cel":"this.size() <= 6"}
+{"entity":"TrucoMatchCommand","name":"id","type":"text","cel":"this.size() <= 128"}
+{"entity":"TrucoMatchCommand","name":"instance_id","type":"uuid","cel":null}
+{"entity":"TrucoMatchCommand","name":"actor","type":"uuid","cel":null}
+{"entity":"TrucoMatchCommand","name":"request","type":"json","cel":"type(this) == map && size(this) == 3 && has(this.event) && type(this.event) == map && size(this.event) == 2 && has(this.event.kind) && type(this.event.kind) == string && this.event.kind in [\"accept\", \"envido\", \"envido_falta\", \"envido_real\", \"envido_run\", \"envido_take\", \"flor\", \"fold\", \"next\", \"play\", \"raise\", \"resign\", \"stand\"] && has(this.event.payload) && type(this.event.payload) == map && has(this.expected_revision) && type(this.expected_revision) == string && this.expected_revision.size() <= 20 && has(this.version) && this.version == int(this.version) && this.version >= 1 && this.version <= 9007199254740991"}
+{"entity":"TrucoMatchCommand","name":"revision","type":"bigint","cel":null}
+{"entity":"TrucoMatchCommand","name":"outcome","type":"text","cel":"this in ['', 'accepted', 'rejected']"}
+{"entity":"TrucoMatchCommand","name":"reason","type":"text","cel":"this.size() <= 64"}
+{"entity":"TrucoMatchOpen","name":"id","type":"text","cel":"this.size() <= 128"}
+{"entity":"TrucoMatchOpen","name":"instance_id","type":"uuid","cel":null}
+{"entity":"TrucoMatchOpen","name":"actor","type":"uuid","cel":null}
+{"entity":"TrucoMatchOpen","name":"kind","type":"text","cel":"this in ['create', 'join']"}
+{"entity":"TrucoMatchOpen","name":"input","type":"json","cel":null}
+{"entity":"TrucoMatchOpen","name":"outcome","type":"text","cel":"this in ['', 'accepted', 'rejected']"}
+{"entity":"TrucoMatchOpen","name":"reason","type":"text","cel":"this.size() <= 64"}
+{"entity":"TrucoMatchPublic","name":"id","type":"text","cel":"this.size() <= 36"}
+{"entity":"TrucoMatchPublic","name":"variant","type":"text","cel":"this.size() <= 10"}
+{"entity":"TrucoMatchPublic","name":"seating","type":"text","cel":"this.size() <= 6"}
+{"entity":"TrucoMatchPublic","name":"seated","type":"int","cel":"this >= 0 && this <= 6"}
+{"entity":"TrucoMatchPublic","name":"places","type":"int","cel":"this >= 2 && this <= 6"}
+{"entity":"TrucoMatchPublic","name":"talk","type":"text","cel":"this.size() <= 36"}
+{"entity":"TrucoPresenceSeat","name":"id","type":"text","cel":"this.size() <= 64"}
+{"entity":"TrucoPresenceSeat","name":"instance_id","type":"uuid","cel":null}
+{"entity":"TrucoPresenceSeat","name":"actor","type":"uuid","cel":null}
+{"entity":"TrucoPresenceSeat","name":"seat","type":"text","cel":"this.size() <= 16"}
+{"entity":"TrucoPresenceSeat","name":"revision","type":"bigint","cel":null}
+{"entity":"TrucoPresenceSeat","name":"phase","type":"text","cel":"this.size() <= 16"}
+{"entity":"TrucoPresenceSeat","name":"view","type":"json","cel":"type(this) == map && size(this) == 3 && has(this.leases) && type(this.leases) == list && size(this.leases) <= 16 && this.leases.all(e1, type(e1) == map && size(e1) == 2 && has(e1.id) && type(e1.id) == string && e1.id.size() <= 36 && has(e1.until) && e1.until == int(e1.until) && e1.until >= 0 && e1.until <= 9007199254740991) && has(this.name) && type(this.name) == string && this.name.size() <= 32 && has(this.phase) && type(this.phase) == string && this.phase in [\"hidden\", \"visible\"]"}
+{"entity":"TrucoPresenceSeat","name":"name","type":"text","cel":"this.size() <= 32"}
+{"entity":"TrucoPresenceCommand","name":"id","type":"text","cel":"this.size() <= 128"}
+{"entity":"TrucoPresenceCommand","name":"instance_id","type":"uuid","cel":null}
+{"entity":"TrucoPresenceCommand","name":"actor","type":"uuid","cel":null}
+{"entity":"TrucoPresenceCommand","name":"request","type":"json","cel":"type(this) == map && size(this) == 3 && has(this.event) && type(this.event) == map && size(this.event) == 2 && has(this.event.kind) && type(this.event.kind) == string && this.event.kind in [\"hide\", \"show\"] && has(this.event.payload) && type(this.event.payload) == map && has(this.expected_revision) && type(this.expected_revision) == string && this.expected_revision.size() <= 20 && has(this.version) && this.version == int(this.version) && this.version >= 1 && this.version <= 9007199254740991"}
+{"entity":"TrucoPresenceCommand","name":"revision","type":"bigint","cel":null}
+{"entity":"TrucoPresenceCommand","name":"outcome","type":"text","cel":"this in ['', 'accepted', 'rejected']"}
+{"entity":"TrucoPresenceCommand","name":"reason","type":"text","cel":"this.size() <= 64"}
+{"entity":"TrucoPresencePublic","name":"id","type":"text","cel":"this.size() <= 36"}
+{"entity":"TrucoPresencePublic","name":"name","type":"text","cel":"this.size() <= 32"}
+{"entity":"TrucoPresenceLease","name":"id","type":"text","cel":"this.size() == 36"}
+{"entity":"TrucoPresenceLease","name":"actor","type":"uuid","cel":null}
+{"entity":"TrucoPresenceLease","name":"beat","type":"int","cel":"this >= 0"}
+{"entity":"TrucoChallengeSeat","name":"id","type":"text","cel":"this.size() <= 64"}
+{"entity":"TrucoChallengeSeat","name":"instance_id","type":"uuid","cel":null}
+{"entity":"TrucoChallengeSeat","name":"actor","type":"uuid","cel":null}
+{"entity":"TrucoChallengeSeat","name":"seat","type":"text","cel":"this.size() <= 16"}
+{"entity":"TrucoChallengeSeat","name":"revision","type":"bigint","cel":null}
+{"entity":"TrucoChallengeSeat","name":"phase","type":"text","cel":"this.size() <= 16"}
+{"entity":"TrucoChallengeSeat","name":"view","type":"json","cel":"type(this) == map && size(this) == 9 && has(this.inviter) && type(this.inviter) == string && this.inviter.size() <= 36 && has(this.inviter_name) && type(this.inviter_name) == string && this.inviter_name.size() <= 32 && has(this.phase) && type(this.phase) == string && this.phase in [\"offered\", \"accepted\", \"declined\", \"cancelled\", \"expired\"] && has(this.room) && type(this.room) == string && this.room.size() <= 36 && has(this.seating) && type(this.seating) == string && this.seating in [\"1v1\", \"2v2\", \"2v2v2\"] && has(this.talk) && type(this.talk) == string && this.talk.size() <= 36 && has(this.target) && type(this.target) == string && this.target.size() <= 36 && has(this.target_name) && type(this.target_name) == string && this.target_name.size() <= 32 && has(this.variant) && type(this.variant) == string && this.variant in [\"mineiro\", \"paulista\", \"gaucho\", \"truc\", \"argentino\", \"uruguayo\", \"paraguayo\", \"douradinha\", \"douradao\"]"}
+{"entity":"TrucoChallengeSeat","name":"inviter_name","type":"text","cel":"this.size() <= 32"}
+{"entity":"TrucoChallengeSeat","name":"target_name","type":"text","cel":"this.size() <= 32"}
+{"entity":"TrucoChallengeSeat","name":"variant","type":"text","cel":"this.size() <= 10"}
+{"entity":"TrucoChallengeSeat","name":"seating","type":"text","cel":"this.size() <= 6"}
+{"entity":"TrucoChallengeSeat","name":"room","type":"text","cel":"this.size() <= 36"}
+{"entity":"TrucoChallengeCommand","name":"id","type":"text","cel":"this.size() <= 128"}
+{"entity":"TrucoChallengeCommand","name":"instance_id","type":"uuid","cel":null}
+{"entity":"TrucoChallengeCommand","name":"actor","type":"uuid","cel":null}
+{"entity":"TrucoChallengeCommand","name":"request","type":"json","cel":"type(this) == map && size(this) == 3 && has(this.event) && type(this.event) == map && size(this.event) == 2 && has(this.event.kind) && type(this.event.kind) == string && this.event.kind in [\"accept\", \"cancel\", \"decline\"] && has(this.event.payload) && type(this.event.payload) == map && has(this.expected_revision) && type(this.expected_revision) == string && this.expected_revision.size() <= 20 && has(this.version) && this.version == int(this.version) && this.version >= 1 && this.version <= 9007199254740991"}
+{"entity":"TrucoChallengeCommand","name":"revision","type":"bigint","cel":null}
+{"entity":"TrucoChallengeCommand","name":"outcome","type":"text","cel":"this in ['', 'accepted', 'rejected']"}
+{"entity":"TrucoChallengeCommand","name":"reason","type":"text","cel":"this.size() <= 64"}
+{"entity":"TrucoCallSeat","name":"id","type":"text","cel":"this.size() <= 64"}
+{"entity":"TrucoCallSeat","name":"instance_id","type":"uuid","cel":null}
+{"entity":"TrucoCallSeat","name":"actor","type":"uuid","cel":null}
+{"entity":"TrucoCallSeat","name":"seat","type":"text","cel":"this.size() <= 16"}
+{"entity":"TrucoCallSeat","name":"revision","type":"bigint","cel":null}
+{"entity":"TrucoCallSeat","name":"phase","type":"text","cel":"this.size() <= 16"}
+{"entity":"TrucoCallSeat","name":"view","type":"json","cel":"type(this) == map && size(this) == 9 && has(this.caller) && type(this.caller) == string && this.caller.size() <= 36 && has(this.caller_name) && type(this.caller_name) == string && this.caller_name.size() <= 32 && has(this.chair) && type(this.chair) == string && this.chair in [\"a\", \"b\", \"c\", \"d\", \"e\", \"f\"] && has(this.phase) && type(this.phase) == string && this.phase in [\"offered\", \"accepted\", \"declined\", \"cancelled\", \"expired\"] && has(this.room) && type(this.room) == string && this.room.size() <= 36 && has(this.seating) && type(this.seating) == string && this.seating in [\"1v1\", \"2v2\", \"2v2v2\"] && has(this.target) && type(this.target) == string && this.target.size() <= 36 && has(this.target_name) && type(this.target_name) == string && this.target_name.size() <= 32 && has(this.variant) && type(this.variant) == string && this.variant in [\"mineiro\", \"paulista\", \"gaucho\", \"truc\", \"argentino\", \"uruguayo\", \"paraguayo\", \"douradinha\", \"douradao\"]"}
+{"entity":"TrucoCallSeat","name":"caller_name","type":"text","cel":"this.size() <= 32"}
+{"entity":"TrucoCallSeat","name":"room","type":"text","cel":"this.size() <= 36"}
+{"entity":"TrucoCallSeat","name":"chair","type":"text","cel":"this.size() <= 1"}
+{"entity":"TrucoCallSeat","name":"variant","type":"text","cel":"this.size() <= 10"}
+{"entity":"TrucoCallSeat","name":"seating","type":"text","cel":"this.size() <= 6"}
+{"entity":"TrucoCallCommand","name":"id","type":"text","cel":"this.size() <= 128"}
+{"entity":"TrucoCallCommand","name":"instance_id","type":"uuid","cel":null}
+{"entity":"TrucoCallCommand","name":"actor","type":"uuid","cel":null}
+{"entity":"TrucoCallCommand","name":"request","type":"json","cel":"type(this) == map && size(this) == 3 && has(this.event) && type(this.event) == map && size(this.event) == 2 && has(this.event.kind) && type(this.event.kind) == string && this.event.kind in [\"accept\", \"cancel\", \"decline\"] && has(this.event.payload) && type(this.event.payload) == map && has(this.expected_revision) && type(this.expected_revision) == string && this.expected_revision.size() <= 20 && has(this.version) && this.version == int(this.version) && this.version >= 1 && this.version <= 9007199254740991"}
+{"entity":"TrucoCallCommand","name":"revision","type":"bigint","cel":null}
+{"entity":"TrucoCallCommand","name":"outcome","type":"text","cel":"this in ['', 'accepted', 'rejected']"}
+{"entity":"TrucoCallCommand","name":"reason","type":"text","cel":"this.size() <= 64"}
+{"entity":"TrucoCallOpen","name":"id","type":"text","cel":"this.size() <= 128"}
+{"entity":"TrucoCallOpen","name":"instance_id","type":"uuid","cel":null}
+{"entity":"TrucoCallOpen","name":"actor","type":"uuid","cel":null}
+{"entity":"TrucoCallOpen","name":"kind","type":"text","cel":"this in ['create', 'join']"}
+{"entity":"TrucoCallOpen","name":"input","type":"json","cel":null}
+{"entity":"TrucoCallOpen","name":"outcome","type":"text","cel":"this in ['', 'accepted', 'rejected']"}
+{"entity":"TrucoCallOpen","name":"reason","type":"text","cel":"this.size() <= 64"}
+{"entity":"TrucoVoiceSeat","name":"id","type":"text","cel":"this.size() <= 64"}
+{"entity":"TrucoVoiceSeat","name":"instance_id","type":"uuid","cel":null}
+{"entity":"TrucoVoiceSeat","name":"actor","type":"uuid","cel":null}
+{"entity":"TrucoVoiceSeat","name":"seat","type":"text","cel":"this.size() <= 16"}
+{"entity":"TrucoVoiceSeat","name":"revision","type":"bigint","cel":null}
+{"entity":"TrucoVoiceSeat","name":"phase","type":"text","cel":"this.size() <= 16"}
+{"entity":"TrucoVoiceSeat","name":"view","type":"json","cel":"type(this) == map && size(this) == 7 && has(this.n) && this.n == int(this.n) && this.n >= 0 && this.n <= 9007199254740991 && has(this.name) && type(this.name) == string && this.name.size() <= 32 && has(this.phase) && type(this.phase) == string && this.phase in [\"quiet\", \"seated\"] && has(this.room) && type(this.room) == string && this.room.size() <= 36 && has(this.seat) && type(this.seat) == string && this.seat in [\"\", \"a\", \"b\", \"c\", \"d\", \"e\", \"f\"] && has(this.talk) && type(this.talk) == string && this.talk.size() <= 36 && has(this.word) && type(this.word) == string && this.word in [\"\", \"chama\", \"manda\", \"desce\", \"chorou\", \"peek0\", \"peek1\", \"peek2\"]"}
+{"entity":"TrucoVoiceCommand","name":"id","type":"text","cel":"this.size() <= 128"}
+{"entity":"TrucoVoiceCommand","name":"instance_id","type":"uuid","cel":null}
+{"entity":"TrucoVoiceCommand","name":"actor","type":"uuid","cel":null}
+{"entity":"TrucoVoiceCommand","name":"request","type":"json","cel":"type(this) == map && size(this) == 3 && has(this.event) && type(this.event) == map && size(this.event) == 2 && has(this.event.kind) && type(this.event.kind) == string && this.event.kind in [\"rise\", \"shout\", \"sit\"] && has(this.event.payload) && type(this.event.payload) == map && has(this.expected_revision) && type(this.expected_revision) == string && this.expected_revision.size() <= 20 && has(this.version) && this.version == int(this.version) && this.version >= 1 && this.version <= 9007199254740991"}
+{"entity":"TrucoVoiceCommand","name":"revision","type":"bigint","cel":null}
+{"entity":"TrucoVoiceCommand","name":"outcome","type":"text","cel":"this in ['', 'accepted', 'rejected']"}
+{"entity":"TrucoVoiceCommand","name":"reason","type":"text","cel":"this.size() <= 64"}
+{"entity":"TrucoVoiceOpen","name":"id","type":"text","cel":"this.size() <= 128"}
+{"entity":"TrucoVoiceOpen","name":"instance_id","type":"uuid","cel":null}
+{"entity":"TrucoVoiceOpen","name":"actor","type":"uuid","cel":null}
+{"entity":"TrucoVoiceOpen","name":"kind","type":"text","cel":"this in ['create', 'join']"}
+{"entity":"TrucoVoiceOpen","name":"input","type":"json","cel":null}
+{"entity":"TrucoVoiceOpen","name":"outcome","type":"text","cel":"this in ['', 'accepted', 'rejected']"}
+{"entity":"TrucoVoiceOpen","name":"reason","type":"text","cel":"this.size() <= 64"}
+{"entity":"TrucoVoicePublic","name":"id","type":"text","cel":"this.size() <= 36"}
+{"entity":"TrucoVoicePublic","name":"talk","type":"text","cel":"this.size() <= 36"}
+{"entity":"TrucoVoicePublic","name":"seat","type":"text","cel":"this.size() <= 1"}
+{"entity":"TrucoVoicePublic","name":"name","type":"text","cel":"this.size() <= 32"}
+{"entity":"TrucoVoicePublic","name":"word","type":"text","cel":"this.size() <= 12"}
+{"entity":"TrucoVoicePublic","name":"n","type":"bigint","cel":"this >= 0"}
+{"entity":"TrucoChallengeOpen","name":"id","type":"text","cel":"this.size() <= 128"}
+{"entity":"TrucoChallengeOpen","name":"instance_id","type":"uuid","cel":null}
+{"entity":"TrucoChallengeOpen","name":"actor","type":"uuid","cel":null}
+{"entity":"TrucoChallengeOpen","name":"kind","type":"text","cel":"this in ['create', 'join']"}
+{"entity":"TrucoChallengeOpen","name":"input","type":"json","cel":null}
+{"entity":"TrucoChallengeOpen","name":"outcome","type":"text","cel":"this in ['', 'accepted', 'rejected']"}
+{"entity":"TrucoChallengeOpen","name":"reason","type":"text","cel":"this.size() <= 64"}

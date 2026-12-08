@@ -6,6 +6,9 @@
 // passes at once, a draw comes from a list), and re-run the seated fold until
 // it writes nothing. The mounted cases run the real screen on the harness's
 // held clock.
+import { suite } from "./battery.ts";
+const testCase = suite({ id: "arena", host: "omnishell-dom", origin: "authored" });
+
 import { assert, mountApp, type Mounted, only, evaluateRole, parseMessage } from "./platform.ts";
 
 // The assertions below state a leaf's world and its event side by side; the
@@ -19,7 +22,7 @@ type Row = Record<string, string>;
 type Update = { op: string; entity: string; id: string; row?: Row };
 type Then = { type: string; delay?: number; seed?: boolean; with?: unknown };
 type Fold = (state: { rows: Record<string, Row[]> }, event: Record<string, unknown>) => { updates: Update[]; then?: Then };
-const manifest = JSON.parse(await Deno.readTextFile(new URL("shell/shell.json", APP)));
+const manifest = JSON.parse(await Deno.readTextFile(new URL(".pronto/shell/index.json", APP)));
 const endowments: string[] = manifest.endowments["shell/handlers/arena.js"];
 assert(endowments.includes("Statechart"));
 const arena = positional(await evaluateRole(await Deno.readTextFile(new URL("shell/handlers/arena.js", APP)), "handler", endowments)) as Fold;
@@ -92,7 +95,7 @@ const TABLES = [
   ["douradinha", "2v2v2"], ["douradao", "2v2v2"],
 ];
 
-Deno.test("a first visit deals a game from the terminal's draw, and the first hand is yours to lead", () => {
+testCase("a first visit deals a game from the terminal's draw, and the first hand is yours to lead", () => {
   const t = terminal([4242]);
   t.settle();
   assert(t.table().seed === "4242" && t.game().id === "g4242", `the table carries seed ${t.table().seed}`);
@@ -103,7 +106,7 @@ Deno.test("a first visit deals a game from the terminal's draw, and the first ha
   assert(t.rows.intent.length === 0, "intents outlived the deal");
 });
 
-Deno.test("the same draws and the same clicks replay the same game, row for row", () => {
+testCase("the same draws and the same clicks replay the same game, row for row", () => {
   const play = () => {
     const t = terminal([7, 99, 123]);
     t.settle();
@@ -113,7 +116,7 @@ Deno.test("the same draws and the same clicks replay the same game, row for row"
   assert(JSON.stringify(play()) === JSON.stringify(play()), "two tables seeded and played alike diverged");
 });
 
-Deno.test("every table plays to its goal, the house choosing from each seat's own view", () => {
+testCase("every table plays to its goal, the house choosing from each seat's own view", () => {
   for (const [variant, seats] of TABLES) {
     const t = terminal([1, 2, 3], seated(variant, seats));
     t.settle();
@@ -130,7 +133,7 @@ Deno.test("every table plays to its goal, the house choosing from each seat's ow
   }
 });
 
-Deno.test("your card lands on the felt from its slot, and the house answers", () => {
+testCase("your card lands on the felt from its slot, and the house answers", () => {
   const t = terminal([4242]);
   t.settle();
   const card = t.yours()[1];
@@ -141,7 +144,7 @@ Deno.test("your card lands on the felt from its slot, and the house answers", ()
   assert(theirs.length > 0 && theirs.every((p) => p.seq > mine.seq), "the house did not answer after you");
 });
 
-Deno.test("a click made twice is one intent, and one made on a stale table is dropped", () => {
+testCase("a click made twice is one intent, and one made on a stale table is dropped", () => {
   const t = terminal([4242]);
   t.settle();
   const card = t.yours()[0];
@@ -156,7 +159,7 @@ Deno.test("a click made twice is one intent, and one made on a stale table is dr
   assert(t.table().status === "playing" && t.rows.intent.length === 0, "a stale resign was applied or kept");
 });
 
-Deno.test("folding a hand concedes only that hand, while resigning hands the house the match", () => {
+testCase("folding a hand concedes only that hand, while resigning hands the house the match", () => {
   const t = terminal([4242, 777]);
   t.settle();
   const first = t.hand().id;
@@ -175,7 +178,7 @@ Deno.test("folding a hand concedes only that hand, while resigning hands the hou
   assert(t.rows.round.find((r) => r.id === second)?.current === "no", "the finished hand is still on the felt");
 });
 
-Deno.test("a rules pick deals a new game under the rule picked", () => {
+testCase("a rules pick deals a new game under the rule picked", () => {
   const t = terminal([4242, 31337]);
   t.settle();
   Object.assign(t.table(), { variant: "paulista" });
@@ -184,7 +187,7 @@ Deno.test("a rules pick deals a new game under the rule picked", () => {
   assert(t.table().stake === "1" && t.hand().vira !== "" && t.hand().manilha !== "fixas", "paulista turned up no vira");
 });
 
-Deno.test("encobrir lays your card face down, and nobody reads it", () => {
+testCase("encobrir lays your card face down, and nobody reads it", () => {
   const t = terminal([4242]);
   t.settle();
   t.click("btn-encobrir");
@@ -200,7 +203,7 @@ Deno.test("encobrir lays your card face down, and nobody reads it", () => {
   assert(theirPlayed.length === 2 && theirHeld.join(",") === "2", `played ${theirPlayed.join(",")} left ${theirHeld.join(",")}`);
 });
 
-Deno.test("every click is its own, taken in the order it was made", () => {
+testCase("every click is its own, taken in the order it was made", () => {
   // Two clicks of one kind at one revision named one intent and restated the
   // row that wakes the fold, so the second never woke it; the next click woke
   // it to both, applied the first by name and dropped the card.
@@ -213,7 +216,7 @@ Deno.test("every click is its own, taken in the order it was made", () => {
   assert(t.rows.play.some((p) => p.kind === "card" && p.seat === "you"), "the card after them was dropped");
 });
 
-Deno.test("a quick shout is shouted from your seat and fades on the terminal's clock", () => {
+testCase("a quick shout is shouted from your seat and fades on the terminal's clock", () => {
   const t = terminal([4242]);
   t.settle();
   t.click("shout-chama");
@@ -221,7 +224,7 @@ Deno.test("a quick shout is shouted from your seat and fades on the terminal's c
   assert(t.game().face.shouts === 1, "the shout was not counted");
 });
 
-Deno.test("the felt says what the envido said: the mano's count, and son buenas from a side that cannot beat it", () => {
+testCase("the felt says what the envido said: the mano's count, and son buenas from a side that cannot beat it", () => {
   let seen = 0;
   for (let seed = 1; seed < 60; seed++) {
     const t = terminal([seed], seated("argentino", "1v1"));
@@ -238,7 +241,7 @@ Deno.test("the felt says what the envido said: the mano's count, and son buenas 
   assert(seen > 0, "no seed dealt an envido the house took");
 });
 
-Deno.test("the felt draws the brink: the side on it decides, sees its partner's cards, and the truco is closed", () => {
+testCase("the felt draws the brink: the side on it decides, sees its partner's cards, and the truco is closed", () => {
   const t = terminal([4242, 5], seated("mineiro", "2v2"));
   t.settle();
   const game = t.game();
@@ -255,7 +258,7 @@ Deno.test("the felt draws the brink: the side on it decides, sees its partner's 
 
 const ladders = new Map([...(await Deno.readTextFile(new URL("machines/match.js", APP))).matchAll(/^ {2}(\w+): \{ladder: \[([\d, ]+)\]/gm)].map(([, name, list]) => [name, list.split(",").map(Number)]));
 
-Deno.test("every variant the felt offers is one the rules can deal, at the goal its menu names", async () => {
+testCase("every variant the felt offers is one the rules can deal, at the goal its menu names", async () => {
   const markup = await Deno.readTextFile(new URL("arena.cue", APP));
   const offered = [...markup.matchAll(/\{name: "(\w+)", label: "[^"]*", item: "[^"]*", msg: "msg\.variant_/g)].map(([, v]) => v);
   assert(offered.length === 9 && offered.every((v) => ladders.has(v)), `the menu offers ${offered.join(", ")}; the rules deal ${[...ladders.keys()].join(", ")}`);
@@ -273,7 +276,7 @@ Deno.test("every variant the felt offers is one the rules can deal, at the goal 
   }
 });
 
-Deno.test("every ladder the rules climb is drawn on the rules screen and voiced at the table", async () => {
+testCase("every ladder the rules climb is drawn on the rules screen and voiced at the table", async () => {
   const rules = await Deno.readTextFile(new URL("shell/screens/regras.html", APP));
   const families = new Map<string, string[]>();
   for (const [, family, rung] of rules.matchAll(/<li data-v="(\w+)"[^>]*><b>(\d+)<\/b>/g)) families.set(family, [...(families.get(family) ?? []), rung]);
@@ -293,7 +296,7 @@ Deno.test("every ladder the rules climb is drawn on the rules screen and voiced 
 
 // A cast name missing from a select over `opponent` falls to `other`, which
 // binds the empty handle: the line names nobody.
-Deno.test("every select over the opponent names each cast member as that catalogue's cast names them", async () => {
+testCase("every select over the opponent names each cast member as that catalogue's cast names them", async () => {
   type Field = { name: string; cel?: string };
   const { entities } = JSON.parse(await Deno.readTextFile(new URL(".pronto/check-inputs.json", APP))) as { entities: Record<string, { fields: Field[] }> };
   const cel = entities.Match.fields.find((f) => f.name === "opponent")?.cel ?? "";
@@ -348,7 +351,7 @@ const sitting = (m: Mounted) => only(m.rows("match").filter((r) => r.current ===
 const onFelt = (m: Mounted) => only(m.rows("round").filter((r) => r.current === "yes"), "the hand on the felt");
 const playable = (m: Mounted) => m.all(".seat-row.mine .card").filter((el) => !el.hasAttribute("disabled"));
 
-Deno.test({
+testCase({
   name: "the screen deals on arrival, and a card you lay is answered on the terminal's clock",
   sanitizeOps: false,
   sanitizeResources: false,
@@ -365,7 +368,7 @@ Deno.test({
   },
 });
 
-Deno.test({
+testCase({
   name: "a reload sits back down at the game on the table's row, mid-hand",
   sanitizeOps: false,
   sanitizeResources: false,
@@ -388,7 +391,7 @@ Deno.test({
   },
 });
 
-Deno.test({
+testCase({
   name: "the join box asks for a table's code, and says so when given anything else",
   sanitizeOps: false,
   sanitizeResources: false,
@@ -420,7 +423,7 @@ Deno.test({
   },
 });
 
-Deno.test({
+testCase({
   name: "a reload between hands deals the next one",
   sanitizeOps: false,
   sanitizeResources: false,
@@ -452,7 +455,7 @@ Deno.test({
   },
 });
 
-Deno.test({
+testCase({
   name: "a finished game opened again in a new tab opens a fresh sitting",
   sanitizeOps: false,
   sanitizeResources: false,
@@ -474,7 +477,7 @@ Deno.test({
   },
 });
 
-Deno.test({
+testCase({
   name: "a rules pick on the screen deals a new game under it",
   sanitizeOps: false,
   sanitizeResources: false,
@@ -492,7 +495,7 @@ Deno.test({
   },
 });
 
-Deno.test({
+testCase({
   name: "your name is a row, so a screen mounted on the store shows the name it holds",
   sanitizeOps: false,
   sanitizeResources: false,
@@ -521,7 +524,7 @@ Deno.test({
   },
 });
 
-Deno.test({
+testCase({
   name: "the arena resolves localized messages across Brazil and the three Spanish-speaking countries",
   sanitizeOps: false,
   sanitizeResources: false,
@@ -561,7 +564,7 @@ for (const [params, priced] of [
   [{}, (n: number) => `vale ${n} pontos`],
   [{ locale: "es-AR" }, (n: number) => `vale ${n} puntos`],
 ] as [Record<string, string>, (n: number) => string][]) {
-  Deno.test({
+  testCase({
     name: `what accepting costs is priced as a plural of [${params.locale ?? "pt-BR"}]`,
     sanitizeOps: false,
     sanitizeResources: false,
@@ -576,7 +579,7 @@ for (const [params, priced] of [
   });
 }
 
-Deno.test({
+testCase({
   name: "the felt's lines bind the opponent's name, the stake and the next rung from the hand's row",
   sanitizeOps: false,
   sanitizeResources: false,
@@ -614,7 +617,7 @@ Deno.test({
   },
 });
 
-Deno.test({
+testCase({
   name: "the felt renders its phase, speech and wager authority without host effects",
   sanitizeOps: false,
   sanitizeResources: false,
@@ -624,13 +627,13 @@ Deno.test({
     assert(m.one(".play").getAttribute("data-phase") === "your-turn", "the felt did not read the hand");
     assert(m.one(".talk").textContent?.trim() === "Você é mão. Sua vez.", `the table said ${m.one(".talk").textContent}`);
     assert(!m.one("#btn-truco").hasAttribute("disabled"), "the opening wager is disabled");
-    const config = JSON.parse(await Deno.readTextFile(new URL("shell/shell.json", APP)));
+    const config = JSON.parse(await Deno.readTextFile(new URL(".pronto/shell/index.json", APP)));
     assert(Object.keys(config.hostDom ?? {}).length === 0, "the app still mounts ambient code");
     await m.stop();
   },
 });
 
-Deno.test("successive shouts and announcements keep selecting an entrance animation", () => {
+testCase("successive shouts and announcements keep selecting an entrance animation", () => {
   const t = terminal([4242]);
   t.settle();
   let animation = t.hand().shout_anim;
@@ -646,7 +649,7 @@ Deno.test("successive shouts and announcements keep selecting an entrance animat
   }
 });
 
-Deno.test({
+testCase({
   name: "a country pick shares the variant's consequences and keeps a compatible game",
   sanitizeOps: false,
   sanitizeResources: false,
@@ -667,7 +670,7 @@ Deno.test({
   },
 });
 
-Deno.test({
+testCase({
   name: "the run fades after 1800ms so the paid result can be read before the next hand",
   sanitizeOps: false,
   sanitizeResources: false,
@@ -698,7 +701,7 @@ Deno.test({
   },
 });
 
-Deno.test("a faded quick shout cannot mask a later wager or its answer", () => {
+testCase("a faded quick shout cannot mask a later wager or its answer", () => {
   const t = terminal([4242]);
   t.settle();
   t.click("shout-chama");
@@ -707,7 +710,7 @@ Deno.test("a faded quick shout cannot mask a later wager or its answer", () => {
   assert(t.hand().shout_kind !== "quick", "the expired quick shout masked the wager");
 });
 
-Deno.test({
+testCase({
   name: "a quick shout expires across an immediate raise",
   sanitizeOps: false,
   sanitizeResources: false,
@@ -732,7 +735,7 @@ Deno.test({
   },
 });
 
-Deno.test("shout timers follow the shout rather than the game revision", () => {
+testCase("shout timers follow the shout rather than the game revision", () => {
   const t = terminal([4242]);
   t.settle();
   const game = t.game();
@@ -753,7 +756,7 @@ Deno.test("shout timers follow the shout rather than the game revision", () => {
   }
 });
 
-Deno.test("paraguayo envido chain accepts all four calls and marks the responder's turn and dialogue", () => {
+testCase("paraguayo envido chain accepts all four calls and marks the responder's turn and dialogue", () => {
   // Regression: envido_chain capped maxItems at 3 so envido -> envido -> real -> falta threw,
   // and house envido calls left felt_phase="waiting", turn_seat="", and dialogue_key="idle_osvaldo".
   const t = terminal([4242], seated("paraguayo", "1v1", "osvaldo"));
@@ -779,7 +782,7 @@ Deno.test("paraguayo envido chain accepts all four calls and marks the responder
   assert(t.game().state.envido_chain.length === 4 || t.game().state.envido_done !== "", "four-step envido chain failed");
 });
 
-Deno.test({
+testCase({
   name: "resigning mid-hand removes held cards from the DOM so the verdict banner is unobscured",
   sanitizeOps: false,
   sanitizeResources: false,

@@ -1,0 +1,45 @@
+{
+  "keep": 0,
+  "path": "/",
+  "screen": "arena",
+  "nav": {
+    "key": "nav_table",
+    "label": "Mesa",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/arena.js",
+      "shell/handlers/country.js",
+      "shell/handlers/lease.js",
+      "shell/handlers/lobby.js",
+      "shell/handlers/seats2.js",
+      "shell/handlers/variant2.js",
+      "shell/handlers/variant3.js"
+    ],
+    "shared": [
+      "shell/shared/table.css",
+      "shell/shared/lobby.css"
+    ],
+    "renderers": [
+      "shell/renderers/initial.js",
+      "shell/renderers/uppercase.js"
+    ],
+    "html": "shell/screens/arena.html",
+    "css": "shell/screens/arena.css"
+  },
+  "ssr": "spa",
+  "states": [
+    "loading",
+    "empty",
+    "populated",
+    "raised",
+    "resolved",
+    "match-over",
+    "picking",
+    "populated-dark",
+    "raised-dark",
+    "network-error"
+  ]
+}

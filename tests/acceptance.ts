@@ -8,6 +8,16 @@
 // rather than a value it merely displays.
 
 import { baseUrl } from "./platform.ts";
+import { localhostDoor } from "./localhost-door.ts";
+import {
+  assertBattery,
+  type BatteryCase,
+  type BatteryCaseOutcome,
+  reportBattery,
+  runBatteryCase,
+} from "@bonisoft3/mecha/packages/machine-test/battery.ts";
+import { writeBatteryReport } from "@bonisoft3/mecha/packages/machine-test/battery-deno.ts";
+import { batterySeed } from "@bonisoft3/mecha/packages/machine-test/seed.ts";
 
 type Case = { id: string; accepts: string[]; serial?: boolean; run: (p: Page) => Promise<void> };
 // deno-lint-ignore no-explicit-any
@@ -1842,11 +1852,15 @@ async function reader(p: Page): Promise<Page> {
 
 async function main(): Promise<number> {
   const { chromium } = await import("npm:playwright@1.65.1");
-  const base = await baseUrl(APP);
+  const rawBase = await baseUrl(APP);
+  const door = new URL(rawBase).hostname === "localhost" ? null : localhostDoor(rawBase);
+  const base = door ? door.origin : rawBase;
   // A deployment is a worker and the files it fetches, which a case serves by
   // routing; Chromium routes a worker's requests only behind this switch.
   Deno.env.set("PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS", "1");
-  const browser = await chromium.launch({ args: ["--ignore-certificate-errors"] });
+  let failure: unknown;
+  try {
+    const browser = await chromium.launch({ args: ["--ignore-certificate-errors"] });
   const errors: string[] = [];
   // A reader per case: a context is a guest of its own, so no case inherits
   // another's sitting, name or presence. One guest loading the table a
@@ -1876,23 +1890,58 @@ async function main(): Promise<number> {
     return { page, caseErrors };
   };
 
-  let failed = 0;
-  const filter = Deno.args[1];
+  const filter = Deno.args[1] ?? Deno.env.get("CASE_FILTER");
   const cases = filter ? CASES.filter((c) => c.id.includes(filter)) : CASES;
-  const runCase = async (c: Case) => {
-    // Every case starts from a dealt table.
-    const { page, caseErrors } = await readerFor(Boolean(c.serial));
-    try {
-      await freshTable(page, base, c.serial ? "real" : "fast");
-      caseErrors.length = 0;
-      await c.run(page);
-      errors.push(...caseErrors);
-      console.log(`PASS  ${c.id}  [${c.accepts.join(" ")}]`);
-    } catch (err) {
-      failed++;
-      console.log(`FAIL  ${c.id}  [${c.accepts.join(" ")}]\n      ${err instanceof Error ? err.message : err}`);
-    } finally {
-      await closeContext(page.context());
+  const selectedIds = new Set([...cases.map((c) => c.id), "the console stayed clean"]);
+  const toBatteryCase = (c: Case): BatteryCase => ({
+    id: c.id,
+    title: c.id,
+    origin: "authored",
+    host: "playwright-chromium",
+    isolation: c.serial ? "shared" : "isolated",
+    planningCost: 1,
+    obligations: [...c.accepts, `case:${c.id}`],
+    reuse: "opaque",
+    run: async () => {
+      // Every case starts from a dealt table.
+      const { page, caseErrors } = await readerFor(Boolean(c.serial));
+      try {
+        await freshTable(page, base, c.serial ? "real" : "fast");
+        caseErrors.length = 0;
+        await c.run(page);
+        errors.push(...caseErrors);
+      } finally {
+        await closeContext(page.context());
+      }
+    },
+  });
+  const allBatteryCases: BatteryCase[] = [
+    ...CASES.map(toBatteryCase),
+    {
+      id: "the console stayed clean",
+      title: "the console stayed clean",
+      origin: "authored",
+      host: "playwright-chromium",
+      isolation: "shared",
+      planningCost: 1,
+      obligations: ["console-clean"],
+      reuse: "opaque",
+      run: () => {
+        if (errors.length > 0) {
+          throw new Error(errors.slice(0, 5).join("\n      "));
+        }
+      },
+    },
+  ];
+  const outcomes: BatteryCaseOutcome[] = [];
+  const logOutcome = (accepts: readonly string[], outcome: BatteryCaseOutcome) => {
+    outcomes.push(outcome);
+    const tag = accepts.length ? `  [${accepts.join(" ")}]` : "";
+    if (outcome.status === "passed") {
+      console.log(`PASS  ${outcome.id}${tag}`);
+    } else {
+      const msg = outcome.history.errors.map((e) => e.message).join("; ") || outcome.blocked || outcome.status;
+      console.log(`FAIL  ${outcome.id}${tag}\n      ${msg}`);
     }
   };
   const LANES = 6;
@@ -1916,23 +1965,48 @@ async function main(): Promise<number> {
     await Promise.all(
       Array.from({ length: Math.min(LANES, parallel.length) }, async () => {
         while (next < parallel.length) {
-          await runCase(parallel[next++]);
+          const c = parallel[next++];
+          logOutcome(c.accepts, await runBatteryCase(toBatteryCase(c)));
         }
       }),
     );
     for (const c of serial) {
-      await runCase(c);
+      logOutcome(c.accepts, await runBatteryCase(toBatteryCase(c)));
     }
   } finally {
     await browser.close();
   }
 
-  if (errors.length > 0) {
-    failed++;
-    console.log(`FAIL  the console stayed clean\n      ${errors.slice(0, 5).join("\n      ")}`);
-  }
+  logOutcome([], await runBatteryCase(allBatteryCases.at(-1)!));
+  const report = reportBattery(
+    allBatteryCases,
+    {
+      seed: batterySeed().seed,
+      filter: (test) => selectedIds.has(test.id),
+      ...(filter ? { requiredObligations: allBatteryCases.filter((t) => selectedIds.has(t.id)).flatMap((t) => t.obligations) } : {}),
+    },
+    outcomes,
+  );
+  await writeBatteryReport("acceptance", report, new URL("../", import.meta.url));
+  const failed = report.statuses.failed + report.statuses.blocked + report.uncoveredObligations.length;
   console.log(failed === 0 ? `\nacceptance: ${cases.length}/${cases.length} PASS` : `\nacceptance: ${failed} failing`);
-  return failed === 0 ? 0 : 1;
+  assertBattery(report);
+  } catch (error) {
+    failure = error;
+  } finally {
+    try {
+      await door?.close();
+    } catch (closeErr) {
+      failure = failure === undefined
+        ? closeErr
+        : new AggregateError([failure, closeErr], "acceptance failed and tunnel close failed");
+    }
+  }
+  if (failure !== undefined) {
+    console.error(failure);
+    return 1;
+  }
+  return 0;
 }
 
 if (import.meta.main) Deno.exit(await main());

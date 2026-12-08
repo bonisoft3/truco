@@ -202,18 +202,55 @@ BEGIN
     ON CONFLICT (table_name) DO UPDATE SET reason = EXCLUDED.reason WHERE rls_exempt.reason IS DISTINCT FROM EXCLUDED.reason;
   END IF;
 END $$;
+PRONTO_BUNDLE_SQL
+  # A timer interpreter the database runs changes only with its deadlines'
+  # migration (emit.cue's timer check), checked under the replay lock before
+  # any replayed step stamps a new signature over old deadlines.
+  if [ "$mode" = "apply" ]; then
+    for file in "$@"; do
+      if grep -q '^COMMENT ON FUNCTION "[^"]*_timer_arm"() IS ' "$file"; then
+        base=${file##*/}
+        sq_base=$(printf "%s" "$base" | sed "s/'/''/g")
+        grep '^COMMENT ON FUNCTION "[^"]*_timer_arm"() IS ' "$file" | while IFS= read -r line; do
+          fn=${line#*\"}; fn=${fn%%\"*}; sig=${line#*\'}; sig=${sig%\'*}
+          sq_fn=$(printf "%s" "$fn" | sed "s/'/''/g")
+          sq_sig=$(printf "%s" "$sig" | sed "s/'/''/g")
+          cat >> "$work/apply.sql" <<PRONTO_TIMER_SQL
+DO \$\$
+DECLARE installed text := obj_description(to_regprocedure('"$fn"()'), 'pg_proc');
+BEGIN
+  IF installed IS NOT NULL AND installed <> '$sq_sig' THEN
+    RAISE EXCEPTION 'initdb: % changes %, a timer interpreter the database runs: migrate it and its state-entry deadlines, holding the step as applied', '$sq_base', '$sq_fn';
+  END IF;
+END \$\$;
+PRONTO_TIMER_SQL
+        done
+      fi
+    done
+  fi
+  cat >> "$work/apply.sql" <<'PRONTO_BUNDLE_SQL'
 SELECT :'pronto_mode' = 'apply' AND NOT EXISTS (SELECT 1 FROM _pronto_initdb.bundle WHERE sha256 = :'pronto_digest') AS pronto_apply \gset
 \if :pronto_apply
 PRONTO_BUNDLE_SQL
   for file in "$@"; do
-    printf '%s\n' "\i '$file'" 'RESET ROLE; RESET ALL; SET client_min_messages = warning;' >> "$work/apply.sql"
+    base=${file##*/}
+    sq_file=$(printf "%s" "$file" | sed "s/'/''/g")
+    sq_base=$(printf "%s" "$base" | sed "s/'/''/g")
+    printf '%s\n' "\i '$sq_file'" 'RESET ROLE; RESET ALL; SET client_min_messages = warning;' "DO \$\$ BEGIN IF to_regclass('public._pronto_migrations') IS NOT NULL THEN INSERT INTO public._pronto_migrations (name) VALUES ('$sq_base') ON CONFLICT DO NOTHING; END IF; END \$\$;" >> "$work/apply.sql"
   done
   cat >> "$work/apply.sql" <<'PRONTO_BUNDLE_SQL'
 \endif
+DO $$ BEGIN
+  IF to_regclass('mecha.rls_exempt') IS NOT NULL THEN
+    INSERT INTO mecha.rls_exempt (table_name, reason)
+    VALUES ('_pronto_initdb.bundle', 'initialization hashes: accessible only to the migration owner, never application roles')
+    ON CONFLICT (table_name) DO UPDATE SET reason = EXCLUDED.reason WHERE rls_exempt.reason IS DISTINCT FROM EXCLUDED.reason;
+  END IF;
+END $$;
 INSERT INTO _pronto_initdb.bundle (singleton, sha256) VALUES (true, :'pronto_digest')
 ON CONFLICT (singleton) DO UPDATE SET sha256 = EXCLUDED.sha256 WHERE bundle.sha256 <> EXCLUDED.sha256;
 PRONTO_BUNDLE_SQL
-  pronto_initdb_psql -Xq -v ON_ERROR_STOP=1 -v pronto_digest="$digest" -v pronto_mode="$mode" -f "$work/apply.sql"
+  (pronto_initdb_psql -Xq -v ON_ERROR_STOP=1 -v pronto_digest="$digest" -v pronto_mode="$mode" -f "$work/apply.sql")
   recorded=$(pronto_initdb_psql -XqAt -v ON_ERROR_STOP=1 -c 'SELECT sha256 FROM _pronto_initdb.bundle WHERE singleton')
   if [ "$recorded" != "$digest" ]; then
     echo 'initdb: initialization digest was not committed' >&2
@@ -252,7 +289,8 @@ SQL
 pronto_replay_generated() (
   mode=$1
   set --
-  for f in /docker-entrypoint-initdb.d/005_create_tables.sql /docker-entrypoint-initdb.d/006_policies.sql /docker-entrypoint-initdb.d/007_txid.sql /docker-entrypoint-initdb.d/008_publication.sql /docker-entrypoint-initdb.d/[0-7][0-9][0-9]_mecha_actors.sql; do
+  for f in /docker-entrypoint-initdb.d/000_extensions.sql /docker-entrypoint-initdb.d/005_create_tables.sql /docker-entrypoint-initdb.d/006_policies.sql /docker-entrypoint-initdb.d/007_txid.sql /docker-entrypoint-initdb.d/008_publication.sql /docker-entrypoint-initdb.d/[0-7][0-9][0-9]_functions.sql /docker-entrypoint-initdb.d/[0-7][0-9][0-9]_machines.sql /docker-entrypoint-initdb.d/[0-7][0-9][0-9]_validations.sql /docker-entrypoint-initdb.d/[0-7][0-9][0-9]_mecha_actors.sql /docker-entrypoint-initdb.d/802_signals.sql; do
+    case ' 003_rls.sql 005_create_tables.sql 006_policies.sql 008_publication.sql 016_mecha_actors.sql 012_lobby.sql 013_networked_shouts.sql 014_retire_online_writes.sql 017_table_indexes.sql ' in *" ${f##*/} "*) continue ;; esac
     if [ -f "$f" ]; then
       set -- "$@" "$f"
     fi
@@ -262,28 +300,32 @@ pronto_replay_generated() (
 marker=$(psql "$PRONTO_ADMIN_DB_URL" -v ON_ERROR_STOP=1 -XtAc "SELECT shobj_description(oid, 'pg_database') FROM pg_database WHERE datname = current_database()")
 if [ "$marker" = "pronto initdb" ]; then
   echo "initdb: already built"
-  pronto_replay_generated apply
   has_ledger=$(psql "$PRONTO_ADMIN_DB_URL" -v ON_ERROR_STOP=1 -XtAc "SELECT to_regclass('public._pronto_migrations') IS NOT NULL")
   if [ "$has_ledger" = "t" ]; then
     for f in /docker-entrypoint-initdb.d/*.sql; do
       [ -f "$f" ] || continue
-      base=$(basename "$f")
-      case "$base" in *seed*|005_create_tables.sql|006_policies.sql|007_txid.sql|008_publication.sql|[0-7][0-9][0-9]_mecha_actors.sql) continue;; esac
+      base=${f##*/}
+      case "$base" in *seed*) continue ;; esac
+      case ' 003_rls.sql 005_create_tables.sql 006_policies.sql 008_publication.sql 016_mecha_actors.sql 012_lobby.sql 013_networked_shouts.sql 014_retire_online_writes.sql 017_table_indexes.sql ' in
+        *" $base "*) ;;
+        *) case "$base" in 000_extensions.sql|005_create_tables.sql|006_policies.sql|007_txid.sql|008_publication.sql|[0-7][0-9][0-9]_functions.sql|[0-7][0-9][0-9]_machines.sql|[0-7][0-9][0-9]_validations.sql|[0-7][0-9][0-9]_mecha_actors.sql|802_signals.sql) continue ;; esac ;;
+      esac
       applied=$(psql "$PRONTO_ADMIN_DB_URL" -v ON_ERROR_STOP=1 -XtA -v name="$base" <<'SQL'
-SELECT count(*) FROM _pronto_migrations WHERE name = :'name';
+SELECT count(*) FROM public._pronto_migrations WHERE name = :'name';
 SQL
 )
       if [ "$applied" = "0" ]; then
         echo "Applying pending migration $f..."
         psql "$PRONTO_ADMIN_DB_URL" -v ON_ERROR_STOP=1 -X -f "$f"
         psql "$PRONTO_ADMIN_DB_URL" -v ON_ERROR_STOP=1 -X -v name="$base" <<'SQL'
-INSERT INTO _pronto_migrations (name) VALUES (:'name') ON CONFLICT DO NOTHING;
+INSERT INTO public._pronto_migrations (name) VALUES (:'name') ON CONFLICT DO NOTHING;
 SQL
       fi
     done
   fi
+  pronto_replay_generated apply
 else
-  psql "$PRONTO_ADMIN_DB_URL" -v ON_ERROR_STOP=1 -X -c "CREATE TABLE IF NOT EXISTS _pronto_migrations (name text primary key, applied_at timestamptz default now())"
+  psql "$PRONTO_ADMIN_DB_URL" -v ON_ERROR_STOP=1 -X -c "CREATE TABLE IF NOT EXISTS public._pronto_migrations (name text primary key, applied_at timestamptz default now())"
   docker_process_sql() { psql "$PRONTO_ADMIN_DB_URL" -v ON_ERROR_STOP=1 -X "$@"; }
   for f in /docker-entrypoint-initdb.d/*; do
     [ -f "$f" ] || continue
@@ -293,7 +335,7 @@ else
         psql "$PRONTO_ADMIN_DB_URL" -v ON_ERROR_STOP=1 -X -f "$f"
         base=$(basename "$f")
         psql "$PRONTO_ADMIN_DB_URL" -v ON_ERROR_STOP=1 -X -v name="$base" <<'SQL'
-INSERT INTO _pronto_migrations (name) VALUES (:'name') ON CONFLICT DO NOTHING;
+INSERT INTO public._pronto_migrations (name) VALUES (:'name') ON CONFLICT DO NOTHING;
 SQL
         ;;
       *.sh)
@@ -342,9 +384,6 @@ if [ -z "${PGHOST:-}" ]; then
   exit 1
 fi
 /usr/local/bin/appliance-external-initdb.sh
-if [ -f /airlock-upgrade.sql ]; then
-  psql "$PRONTO_ADMIN_DB_URL" -X --set=ON_ERROR_STOP=1 --single-transaction --file=/airlock-upgrade.sql
-fi
 if [ -f /migrate.sh ]; then
   DATABASE_URL="$PRONTO_ADMIN_DB_URL" REQUIRED_TABLES="${REQUIRED_TABLES:-}" bash /migrate.sh /pgroll 00_initdb
 fi
@@ -358,7 +397,7 @@ RUN grep -v -e AIRLOCK_SEAL_DEV -e PRONTO_DEPLOYMENT=dev /.bayt/process-compose.
 ARG PRONTO_DEPLOYMENT
 RUN case "$PRONTO_DEPLOYMENT" in docker) ;; *) echo "release-docker: PRONTO_DEPLOYMENT is '$PRONTO_DEPLOYMENT': release@docker names the deployment the appliance runs as, one of docker" >&2; exit 1;; esac
 ENV PRONTO_DEPLOYMENT=$PRONTO_DEPLOYMENT
-RUN nu -c 'let f = "/.bayt/process-compose.yaml"; let doc = (open $f); let procs = ($doc.processes | items {|k, v| let e = ($v | get -o environment); let next = (if $e == null { $v } else if $k in ["auth" "migrate" "conduit" "compute" "airlock" "rclone-s3"] { $v | upsert environment ($e | where {|x| not ($x | str starts-with "DATABASE_URL=") } | append "DATABASE_URL=${PRONTO_ADMIN_DB_URL}") } else if $k == "electric" { $v | upsert environment ($e | where {|x| not (($x | str starts-with "ADMIN_DATABASE_URL=") or ($x | str starts-with "DATABASE_URL=")) } | append ["ADMIN_DATABASE_URL=${PRONTO_ADMIN_DB_URL}" "DATABASE_URL=${PRONTO_ELECTRIC_DB_URL}"]) } else if $k == "crud" { $v | upsert environment ($e | where {|x| not ($x | str starts-with "PGRST_DB_URI=") } | append "PGRST_DB_URI=${PRONTO_CRUD_DB_URI}") } else if $k in ["timer-check" "airlock-upgrade"] { $v | upsert environment ($e | where {|x| not (($x | str starts-with "PGHOST=") or ($x | str starts-with "PGPORT=") or ($x | str starts-with "PGDATABASE=") or ($x | str starts-with "PGUSER=") or ($x | str starts-with "PGPASSWORD=")) } | append ["PGHOST=${PRONTO_PGHOST}" "PGPORT=${PRONTO_PGPORT}" "PGDATABASE=${POSTGRES_DB}" "PGUSER=${POSTGRES_USER}" "PGPASSWORD=${POSTGRES_PASSWORD}"]) } else { $v }); {key: $k, val: $next} } | reduce -f {} {|it, acc| $acc | insert $it.key $it.val }); $doc | upsert processes $procs | reject -o processes.airlock-mesh.depends_on | to yaml | save -f $f'
+RUN nu -c 'let f = "/.bayt/process-compose.yaml"; let doc = (open $f); let procs = ($doc.processes | items {|k, v| let e = ($v | get -o environment); let next = (if $e == null { $v } else if $k in ["auth" "migrate" "conduit" "compute" "airlock" "rclone-s3"] { $v | upsert environment ($e | where {|x| not ($x | str starts-with "DATABASE_URL=") } | append "DATABASE_URL=${PRONTO_ADMIN_DB_URL}") } else if $k == "electric" { $v | upsert environment ($e | where {|x| not (($x | str starts-with "ADMIN_DATABASE_URL=") or ($x | str starts-with "DATABASE_URL=")) } | append ["ADMIN_DATABASE_URL=${PRONTO_ADMIN_DB_URL}" "DATABASE_URL=${PRONTO_ELECTRIC_DB_URL}"]) } else if $k == "crud" { $v | upsert environment ($e | where {|x| not ($x | str starts-with "PGRST_DB_URI=") } | append "PGRST_DB_URI=${PRONTO_CRUD_DB_URI}") } else if $k == "timer-check" { $v | upsert environment ($e | where {|x| not (($x | str starts-with "PGHOST=") or ($x | str starts-with "PGPORT=") or ($x | str starts-with "PGDATABASE=") or ($x | str starts-with "PGUSER=") or ($x | str starts-with "PGPASSWORD=")) } | append ["PGHOST=${PRONTO_PGHOST}" "PGPORT=${PRONTO_PGPORT}" "PGDATABASE=${POSTGRES_DB}" "PGUSER=${POSTGRES_USER}" "PGPASSWORD=${POSTGRES_PASSWORD}"]) } else { $v }); {key: $k, val: $next} } | reduce -f {} {|it, acc| $acc | insert $it.key $it.val }); $doc | upsert processes $procs | reject -o processes.airlock-mesh.depends_on | to yaml | save -f $f'
 COPY <<'BLOCK_ENV' /usr/local/lib/block-env.nu
 def collect [v: any]: nothing -> list<string> {
   match ($v | describe -d | get type) {

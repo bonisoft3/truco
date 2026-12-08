@@ -1,0 +1,495 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "bounds": {
+        "sizeMax": 64
+      },
+      "name": "id",
+      "pk": true,
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 64
+      },
+      "name": "match_id",
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 1
+      },
+      "name": "hand_no",
+      "type": "int",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 4
+      },
+      "name": "vira",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "manilha",
+      "type": "text",
+      "required": true
+    },
+    {
+      "enum": [
+        "dealt",
+        "v1",
+        "v2",
+        "v3",
+        "result"
+      ],
+      "name": "phase",
+      "type": "text",
+      "required": true
+    },
+    {
+      "enum": [
+        "",
+        "us",
+        "them",
+        "others"
+      ],
+      "name": "ran",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "us",
+        "them",
+        "others",
+        "tie"
+      ],
+      "name": "v1",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "us",
+        "them",
+        "others",
+        "tie"
+      ],
+      "name": "v2",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "us",
+        "them",
+        "others",
+        "tie"
+      ],
+      "name": "v3",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "6",
+        "8",
+        "9",
+        "10",
+        "12"
+      ],
+      "name": "stake",
+      "type": "int",
+      "required": true
+    },
+    {
+      "enum": [
+        "",
+        "us",
+        "them",
+        "others",
+        "draw",
+        "settled"
+      ],
+      "name": "result",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "you",
+        "parca",
+        "eles1",
+        "eles2",
+        "eles3",
+        "eles4"
+      ],
+      "name": "leader",
+      "type": "text",
+      "required": true
+    },
+    {
+      "enum": [
+        "",
+        "you",
+        "parca",
+        "eles1",
+        "eles2",
+        "eles3",
+        "eles4"
+      ],
+      "name": "asked",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "us",
+        "them",
+        "others"
+      ],
+      "name": "raised",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 12
+      },
+      "name": "rung",
+      "type": "int",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "us",
+        "them",
+        "both"
+      ],
+      "name": "brink",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "called",
+        "scored",
+        "ran",
+        "flor"
+      ],
+      "name": "envido",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "you",
+        "parca",
+        "eles1",
+        "eles2",
+        "eles3",
+        "eles4"
+      ],
+      "name": "envido_asked",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 30
+      },
+      "name": "envido_rung",
+      "type": "int",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 40
+      },
+      "name": "envido_calls",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 33
+      },
+      "name": "envido_us",
+      "type": "int",
+      "required": false
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 33
+      },
+      "name": "envido_them",
+      "type": "int",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "us",
+        "them",
+        "others"
+      ],
+      "name": "envido_result",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 60
+      },
+      "name": "said",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "live",
+        "gone"
+      ],
+      "name": "shout_state",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 60
+      },
+      "name": "shout_word",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 16
+      },
+      "name": "shout_from",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "call",
+        "accept",
+        "run",
+        "win",
+        "close",
+        "quick"
+      ],
+      "name": "shout_kind",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 16
+      },
+      "name": "shout_t",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "yes",
+        "no"
+      ],
+      "name": "shout_done",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "yes",
+        "no"
+      ],
+      "name": "oculta",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "you",
+        "parca",
+        "eles1",
+        "eles2",
+        "eles3",
+        "eles4"
+      ],
+      "name": "turn_seat",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "you",
+        "parca",
+        "eles1",
+        "eles2",
+        "eles3",
+        "eles4"
+      ],
+      "name": "shout_seat",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "yes",
+        "no"
+      ],
+      "name": "current",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "created_at",
+      "type": "timestamptz",
+      "required": false
+    },
+    {
+      "name": "felt_phase",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "truco_label",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "truco_title",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "truco_blocked",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "raise_label",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "raise_blocked",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "next_rung",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "name_handle",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "worth",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "opponent_name",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "opponent_handle",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "opponent",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "dialogue_key",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "dialogue_state",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "player_shout_state",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "over_key",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "tell",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "said_t",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "raise_hint",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "1",
+        "2"
+      ],
+      "name": "shout_anim",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "uniques": [
+    {
+      "name": "uq_round_current",
+      "cols": [
+        "current"
+      ],
+      "where": "current=eq.yes"
+    }
+  ]
+}

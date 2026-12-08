@@ -43,6 +43,11 @@
       "watch": true
     },
     {
+      "file": "interpreter/time.js",
+      "target": "/omnishell/interpreter/time.js",
+      "watch": true
+    },
+    {
       "file": "interpreter/fragment.js",
       "target": "/omnishell/interpreter/fragment.js",
       "watch": true
@@ -50,6 +55,11 @@
     {
       "file": "interpreter/data-sync.js",
       "target": "/omnishell/interpreter/data-sync.js",
+      "watch": true
+    },
+    {
+      "file": "interpreter/feature-flags.js",
+      "target": "/omnishell/interpreter/feature-flags.js",
       "watch": true
     },
     {
@@ -238,6 +248,16 @@
       "watch": true
     },
     {
+      "file": "interpreter/vendor/flagd.js",
+      "target": "/omnishell/interpreter/vendor/flagd.js",
+      "watch": true
+    },
+    {
+      "file": "interpreter/vendor/openfeature.js",
+      "target": "/omnishell/interpreter/vendor/openfeature.js",
+      "watch": true
+    },
+    {
       "file": "interpreter/vendor/xstate.js",
       "target": "/omnishell/interpreter/vendor/xstate.js",
       "watch": true
@@ -303,13 +323,153 @@
       "watch": true
     },
     {
-      "file": "shell/shell.yaml",
-      "target": "/srv/shell/shell.yaml",
+      "file": ".pronto/shell/index.json",
+      "target": "/srv/.pronto/shell/index.json",
       "watch": true
     },
     {
-      "file": "shell/shell.json",
-      "target": "/srv/shell/shell.json",
+      "file": ".pronto/shell/schema/chair.json",
+      "target": "/srv/.pronto/shell/schema/chair.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/held.json",
+      "target": "/srv/.pronto/shell/schema/held.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/intent.json",
+      "target": "/srv/.pronto/shell/schema/intent.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/listed_table.json",
+      "target": "/srv/.pronto/shell/schema/listed_table.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/lobby_tab.json",
+      "target": "/srv/.pronto/shell/schema/lobby_tab.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/match.json",
+      "target": "/srv/.pronto/shell/schema/match.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/play.json",
+      "target": "/srv/.pronto/shell/schema/play.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/player.json",
+      "target": "/srv/.pronto/shell/schema/player.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/round.json",
+      "target": "/srv/.pronto/shell/schema/round.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/truco_call_command.json",
+      "target": "/srv/.pronto/shell/schema/truco_call_command.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/truco_call_open.json",
+      "target": "/srv/.pronto/shell/schema/truco_call_open.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/truco_call_seat.json",
+      "target": "/srv/.pronto/shell/schema/truco_call_seat.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/truco_challenge_command.json",
+      "target": "/srv/.pronto/shell/schema/truco_challenge_command.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/truco_challenge_open.json",
+      "target": "/srv/.pronto/shell/schema/truco_challenge_open.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/truco_challenge_seat.json",
+      "target": "/srv/.pronto/shell/schema/truco_challenge_seat.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/truco_match_command.json",
+      "target": "/srv/.pronto/shell/schema/truco_match_command.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/truco_match_open.json",
+      "target": "/srv/.pronto/shell/schema/truco_match_open.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/truco_match_public.json",
+      "target": "/srv/.pronto/shell/schema/truco_match_public.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/truco_match_seat.json",
+      "target": "/srv/.pronto/shell/schema/truco_match_seat.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/truco_presence_command.json",
+      "target": "/srv/.pronto/shell/schema/truco_presence_command.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/truco_presence_lease.json",
+      "target": "/srv/.pronto/shell/schema/truco_presence_lease.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/truco_presence_public.json",
+      "target": "/srv/.pronto/shell/schema/truco_presence_public.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/truco_presence_seat.json",
+      "target": "/srv/.pronto/shell/schema/truco_presence_seat.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/truco_voice_command.json",
+      "target": "/srv/.pronto/shell/schema/truco_voice_command.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/truco_voice_open.json",
+      "target": "/srv/.pronto/shell/schema/truco_voice_open.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/truco_voice_public.json",
+      "target": "/srv/.pronto/shell/schema/truco_voice_public.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/truco_voice_seat.json",
+      "target": "/srv/.pronto/shell/schema/truco_voice_seat.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/routes/arena.json",
+      "target": "/srv/.pronto/shell/routes/arena.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/routes/regras.json",
+      "target": "/srv/.pronto/shell/routes/regras.json",
       "watch": true
     },
     {
@@ -418,27 +578,27 @@
       "watch": true
     },
     {
-      "file": "documents/ar/reglas/index.html",
+      "file": ".pronto/documents/ar/reglas/index.html",
       "target": "/srv/ar/reglas/index.html",
       "watch": true
     },
     {
-      "file": "documents/ca/regles/index.html",
+      "file": ".pronto/documents/ca/regles/index.html",
       "target": "/srv/ca/regles/index.html",
       "watch": true
     },
     {
-      "file": "documents/py/reglas/index.html",
+      "file": ".pronto/documents/py/reglas/index.html",
       "target": "/srv/py/reglas/index.html",
       "watch": true
     },
     {
-      "file": "documents/regras/index.html",
+      "file": ".pronto/documents/regras/index.html",
       "target": "/srv/regras/index.html",
       "watch": true
     },
     {
-      "file": "documents/uy/reglas/index.html",
+      "file": ".pronto/documents/uy/reglas/index.html",
       "target": "/srv/uy/reglas/index.html",
       "watch": true
     },
@@ -533,8 +693,18 @@
       "watch": true
     },
     {
-      "file": "ir/card.css",
-      "target": "/srv/docs/ir/card.css",
+      "file": ".pronto/ir/card.css",
+      "target": "/srv/docs/.pronto/ir/card.css",
+      "watch": true
+    },
+    {
+      "file": ".pronto/ir/cards.js",
+      "target": "/srv/docs/.pronto/ir/cards.js",
+      "watch": true
+    },
+    {
+      "file": ".pronto/ir/cards.json",
+      "target": "/srv/docs/.pronto/ir/cards.json",
       "watch": true
     },
     {
@@ -548,18 +718,18 @@
       "watch": true
     },
     {
-      "file": "ir/neighbourhood-app.svg",
-      "target": "/srv/docs/ir/neighbourhood-app.svg",
+      "file": ".pronto/ir/neighbourhood-app.svg",
+      "target": "/srv/docs/.pronto/ir/neighbourhood-app.svg",
       "watch": true
     },
     {
-      "file": "ir/neighbourhood-arena.svg",
-      "target": "/srv/docs/ir/neighbourhood-arena.svg",
+      "file": ".pronto/ir/neighbourhood-arena.svg",
+      "target": "/srv/docs/.pronto/ir/neighbourhood-arena.svg",
       "watch": true
     },
     {
-      "file": "ir/neighbourhood-regras.svg",
-      "target": "/srv/docs/ir/neighbourhood-regras.svg",
+      "file": ".pronto/ir/neighbourhood-regras.svg",
+      "target": "/srv/docs/.pronto/ir/neighbourhood-regras.svg",
       "watch": true
     },
     {

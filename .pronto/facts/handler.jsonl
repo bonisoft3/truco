@@ -1,0 +1,9 @@
+{"path":"shell/handlers/arena.js","completion":"arrow","role":"handler"}
+{"path":"shell/handlers/country.js","completion":"arrow","role":"handler"}
+{"path":"shell/handlers/lease.js","completion":"arrow","role":"handler"}
+{"path":"shell/handlers/lobby.js","completion":"arrow","role":"handler"}
+{"path":"shell/handlers/seats2.js","completion":"arrow","role":"handler"}
+{"path":"shell/handlers/variant2.js","completion":"arrow","role":"handler"}
+{"path":"shell/handlers/variant3.js","completion":"arrow","role":"handler"}
+{"path":"shell/renderers/initial.js","completion":"arrow","role":"renderer"}
+{"path":"shell/renderers/uppercase.js","completion":"arrow","role":"renderer"}

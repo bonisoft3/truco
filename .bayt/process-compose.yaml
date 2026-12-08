@@ -14,194 +14,6 @@ processes:
     - microcheck
     - httpcheck
     - --help
-  replay:
-    depends_on:
-      database:
-        condition: process_healthy
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - "let pronto = (if (($$env.PRONTO_DIR? | default '') != '') { $$env.PRONTO_DIR } else { (^mise where github:bonisoft3/pronto | str trim) }); if (($$env.BAYT_LOCAL_WORK_DIR? | default '') != '') { let work = $$env.BAYT_LOCAL_WORK_DIR; let pgroll = ($$work | path join 'pgroll'); if ('.bayt/bayt.migrate.json' | path exists) and (not ($$pgroll | path exists)) { mkdir $$pgroll; let m = (open .bayt/bayt.migrate.json | get dockerfile); ($$m | get -o copy | default []) | each {|c| cp ($$c.srcs.0) ($$pgroll | path join ($$c.dst | path basename)) } | ignore; ($$m | get -o epilogue | default []) | each {|e| let lines = ($$e | lines); if ($$lines.0 | str starts-with \"COPY <<'PGROLL' /tmp/\") { let name = ($$lines.0 | parse \"COPY <<'PGROLL' /tmp/{name}.parts\" | get 0.name); ($$lines | skip 1 | take while {|l| $$l != \"PGROLL\" } | str join \"\" | decode base64) | save --raw -f ($$pgroll | path join $$name) } else if ($$lines.0 | str starts-with \"COPY <<'PGROLL' /pgroll/\") { let name = ($$lines.0 | parse \"COPY <<'PGROLL' /pgroll/{name}\" | get 0.name); $$lines.1 | save --raw -f ($$pgroll | path join $$name) } else if ($$lines.0 | str starts-with \"COPY <<'RECONCILE' /pgroll/\") { let name = ($$lines.0 | parse \"COPY <<'RECONCILE' /pgroll/{name}\" | get 0.name); ($$lines | skip 1 | drop 1 | str join \"\\\\n\") | save --raw -f ($$pgroll | path join $$name) } } | ignore }; let os = (match $$nu.os-info.name { 'macos' => 'macos', 'windows' => 'windows', _ => 'linux' }); let sh = (if ('services/migrate/migrate.nu' | path exists) { 'services/migrate/migrate.nu' } else if ('services/migrate/migrate.sh' | path exists) and ($$os != 'windows') { 'services/migrate/migrate.sh' } else { ((^mise where github:bonisoft3/mecha | str trim) | path join 'services/migrate/migrate.nu') }); with-env { PRONTO_REPLAY_INITDB: ($$work | path join 'initdb.d'), PRONTO_REPLAY_PGROLL_DIR: $$pgroll, PRONTO_MIGRATE_SH: $$sh } { ^deno run --config ($$pronto | path join 'deno.json') --allow-read --allow-write --allow-run --allow-env ($$pronto | path join 'check-replay.ts') . } } else { ^deno run --config ($$pronto | path join 'deno.json') --allow-read --allow-write --allow-run --allow-env ($$pronto | path join 'check-replay.ts') . }"
-    availability:
-      exit_on_skipped: true
-    environment:
-    - AUTHENTICATOR_PASSWORD=${AUTHENTICATOR_PASSWORD:-dev-authenticator-password}
-    - ELECTRIC_PASSWORD=${ELECTRIC_PASSWORD:-dev-electric-password}
-    - PGHOST=127.0.0.1
-    - PGPORT=${DATABASE_PG_PORT:-29225}
-    - PGRST_JWT_SECRET=${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}
-    - POSTGRES_DB=${POSTGRES_DB:-truco}
-    - >-
-      POSTGRES_INITDB_ARGS=--no-sync --encoding=UTF8 --auth=trust
-      --locale-provider=icu --icu-locale=und --locale=C
-    - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
-    - POSTGRES_USER=${POSTGRES_USER:-postgres}
-  launch:
-    depends_on:
-      raster:
-        condition: process_healthy
-      conversation:
-        condition: process_healthy
-      whatsapp:
-        condition: process_healthy
-      caddy:
-        condition: process_healthy
-      database:
-        condition: process_healthy
-      crud:
-        condition: process_healthy
-      electric:
-        condition: process_healthy
-      auth:
-        condition: process_started
-      clock:
-        condition: process_started
-      "launch:build":
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - loop { sleep 1hr }
-    availability:
-      exit_on_skipped: true
-    readiness_probe:
-      exec:
-        command: mise x -- nu -c exit
-      period_seconds: 1
-      timeout_seconds: 5
-      failure_threshold: 10
-    shutdown:
-      timeout_seconds: 10
-  visual:
-    depends_on:
-      launch:
-        condition: process_healthy
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      if ('tests/visual-fixture.ts' | path exists) { ^deno run --no-lock --allow-env
-      --allow-net --unsafely-ignore-certificate-errors=caddy,localhost,127.0.0.1
-      tests/visual-fixture.ts }; let omni = (if (($$env.OMNISHELL_DIR? | default '') != '') {
-      $$env.OMNISHELL_DIR } else { (^mise where github:bonisoft3/omnishell | str trim)
-      }); ^deno run --node-modules-dir=auto --allow-all
-      --unsafely-ignore-certificate-errors=caddy,localhost,127.0.0.1 ($$omni | path join 'check-visual.ts') .
-    availability:
-      exit_on_skipped: true
-    environment:
-    - APP_URL=https://localhost:${CADDY_TLS_HOST_PORT:-10374}
-    - SETTLE_TIMEOUT_MS=50000
-  database:
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - |-
-      if ('/docker-entrypoint-initdb.d' | path exists) { exec docker-entrypoint.sh postgres -c session_preload_libraries=pg_ivm -c wal_level=logical -c max_replication_slots=128 -c max_wal_senders=128 -c max_slot_wal_keep_size=1GB -c fsync=off -c synchronous_commit=off -c full_page_writes=off -c shared_buffers=32MB -c max_connections=200 }
-      let mecha = (if (($$env.PRONTO_INITDB_SRC_DIR? | default '') != '') { $$env.PRONTO_INITDB_SRC_DIR } else if ('services/database/rls/rls.sql' | path exists) { $$env.PWD } else { (^mise where github:bonisoft3/mecha | str trim) })
-      let initdb = (($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir) | path join 'initdb.d')
-      rm -rf $$initdb; mkdir $$initdb
-      cp -f ($$mecha | path join 'services/database/rls/rls.sql') ($$initdb | path join '003_rls.sql')
-      cp -f ($$mecha | path join 'services/database/role_passwords.sh') ($$initdb | path join '899_role_passwords.sh')
-      open .bayt/bayt.database.json | get dockerfile.copy.0.srcs | each {|s| cp -f $$s ($$initdb | path join ($$s | path basename)) } | ignore
-      exec nu ($$mecha | path join 'services/database/entrypoint.nu') $$initdb postgres -c session_preload_libraries=pg_ivm -c wal_level=logical -c max_replication_slots=128 -c max_wal_senders=128 -c max_slot_wal_keep_size=1GB -c fsync=off -c synchronous_commit=off -c full_page_writes=off -c shared_buffers=32MB -c max_connections=200
-    availability:
-      exit_on_skipped: true
-    environment:
-    - AUTHENTICATOR_PASSWORD=${AUTHENTICATOR_PASSWORD:-dev-authenticator-password}
-    - ELECTRIC_PASSWORD=${ELECTRIC_PASSWORD:-dev-electric-password}
-    - PGPORT=${DATABASE_PG_PORT:-29225}
-    - PGRST_JWT_SECRET=${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}
-    - POSTGRES_DB=${POSTGRES_DB:-truco}
-    - >-
-      POSTGRES_INITDB_ARGS=--no-sync --encoding=UTF8 --auth=trust
-      --locale-provider=icu --icu-locale=und --locale=C
-    - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
-    - POSTGRES_USER=${POSTGRES_USER:-postgres}
-    readiness_probe:
-      exec:
-        command: >-
-          mise x -- pg_isready -h localhost -p ${DATABASE_PG_PORT:-29225} -d
-          ${POSTGRES_DB:-truco} -U ${POSTGRES_USER:-postgres}
-      period_seconds: 1
-      timeout_seconds: 5
-      failure_threshold: 330
-    shutdown:
-      signal: 2
-      timeout_seconds: 5
-  migrate:
-    depends_on:
-      database:
-        condition: process_healthy
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      let os = (match $$nu.os-info.name { 'macos' => 'macos', 'windows' => 'windows',
-      _ => 'linux' }); let dir = (if (($$env.PRONTO_REPLAY_PGROLL_DIR? | default '')
-      != '') { $$env.PRONTO_REPLAY_PGROLL_DIR } else if ('/pgroll' | path exists) {
-      '/pgroll' } else { let d = (($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir) |
-      path join 'pgroll'); rm -rf $$d; mkdir $$d; let m = (open .bayt/bayt.migrate.json |
-      get dockerfile); ($$m | get -o copy | default []) | each {|c| cp ($$c.srcs.0)
-      ($$d | path join ($$c.dst | path basename)) } | ignore; ($$m | get -o epilogue |
-      default []) | each {|e| let lines = ($$e | lines); if ($$lines.0 | str starts-with
-      "COPY <<'PGROLL' /tmp/") { let name = ($$lines.0 | parse "COPY <<'PGROLL'
-      /tmp/{name}.parts" | get 0.name); ($$lines | skip 1 | take while {|l| $$l != "PGROLL" }
-      | str join "" | decode base64) | save --raw -f ($$d | path join $$name) } else if
-      ($$lines.0 | str starts-with "COPY <<'PGROLL' /pgroll/") { let name = ($$lines.0
-      | parse "COPY <<'PGROLL' /pgroll/{name}" | get 0.name); $$lines.1 | save --raw
-      -f ($$d | path join $$name) } else if ($$lines.0 | str starts-with "COPY
-      <<'RECONCILE' /pgroll/") { let name = ($$lines.0 | parse "COPY <<'RECONCILE'
-      /pgroll/{name}" | get 0.name); ($$lines | skip 1 | drop 1 | str join "\\n") | save --raw -f
-      ($$d | path join $$name) } } | ignore; $$d }); let script = (if
-      (($$env.PRONTO_MIGRATE_SH? | default '') != '') { $$env.PRONTO_MIGRATE_SH } else if
-      ('services/migrate/migrate.nu' | path exists) { 'services/migrate/migrate.nu' } else if
-      ('/migrate.sh' | path exists) and ($$os != 'windows') { '/migrate.sh' } else { ((^mise
-      where github:bonisoft3/mecha | str trim) | path join 'services/migrate/migrate.nu')
-      }); if ($$script | str ends-with '.nu') { ^nu $$script $$dir 00_initdb } else {
-      ^bash $$script $$dir 00_initdb }
-    availability:
-      exit_on_skipped: true
-    environment:
-    - >-
-      DATABASE_URL=postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@127.0.0.1:${DATABASE_PG_PORT:-29225}/${POSTGRES_DB:-truco}?sslmode=disable
-  timer-check:
-    depends_on:
-      database:
-        condition: process_healthy
-      migrate:
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      open .bayt/bayt.timer-check.json | get dockerfile.epilogue.0 | lines | skip 1 |
-      drop 1 | str join (char nl) | ^psql -X --set=ON_ERROR_STOP=1 --single-transaction
-    availability:
-      exit_on_skipped: true
-    environment:
-    - PGDATABASE=${POSTGRES_DB:-truco}
-    - PGHOST=127.0.0.1
-    - PGPASSWORD=${POSTGRES_PASSWORD:-postgres}
-    - PGPORT=${DATABASE_PG_PORT:-29225}
-    - PGUSER=${POSTGRES_USER:-postgres}
   auth:
     depends_on:
       database:
@@ -245,8 +57,9 @@ processes:
     - PORT=${AUTH_HTTP_PORT:-19816}
     - PRONTO_DEPLOYMENT=dev
     - WEBAUTHN_ORIGIN=${WEBAUTHN_ORIGIN:-https://localhost:*}
+    - WEBAUTHN_ORIGINS=${WEBAUTHN_ORIGINS:-}
     - WEBAUTHN_RP_ID=${WEBAUTHN_RP_ID:-localhost}
-  ticker:
+  caddy:
     depends_on:
       crud:
         condition: process_healthy
@@ -256,50 +69,31 @@ processes:
     - --
     - nu
     - -c
-    - >-
-      let app = (if (($$env.TICKER_APP_DIR? | default '') != '') {
-      $$env.TICKER_APP_DIR } else if ('services/ticker/main.ts' | path exists) { 'services/ticker' } else
-      { ((^mise where github:bonisoft3/mecha | str trim) | path join
-      'services/ticker') }); exec deno run --allow-net --allow-env --config ($$app | path join
-      'deno.json') ($$app | path join 'main.ts')
+    - "let origin = ($$env.ORIGIN? | default \"\"); let h = ($$origin | str replace -r '^https?://' ''); if ($$h == $$origin) or ($$h | is-empty) or ($$h !~ '^[A-Za-z0-9.:-]+$$') { print -e $$\"ORIGIN '($$origin)' is no origin: set it to the scheme and host readers reach the door at, as https://app.example\"; exit 1 }; let p = (if ($$h | str contains \":\") { $$h | split row \":\" | last } else { \"8443\" }); let tls_port = (if (($$env.CADDY_TLS_HOST_PORT? | default \"\") != \"\") { $$env.CADDY_TLS_HOST_PORT } else { $$p }); let work = ($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir); let cdir = ($$work | path join $$\"caddy-($$nu.pid)-(random int 1000..9999)\"); mkdir ($$cdir | path join \"data\") ($$cdir | path join \"config\"); let env_file = ($$cdir | path join \"env\"); let certs = (($$env.CADDY_CERT_DIR? | default \".certs\") | path expand | str replace -a (char -u 5c) '/'); let served_dir = ($$env.BAYT_LOCAL_SERVED_DIR? | default \"\"); let is_local = (($$served_dir != \"\") and (($$served_dir | path join \"srv\") | path exists)); let cfg_src = (if $$is_local { '.pronto/docker/Caddyfile' } else { ($$env.CADDY_CONFIG_FILE? | default (if ('.pronto/docker/Caddyfile' | path exists) { '.pronto/docker/Caddyfile' } else { \"/etc/caddy/Caddyfile\" })) }); mut env_lines = [$$\"CADDY_TLS_HOST_PORT=($$tls_port)\"]; mut extra_env = { XDG_DATA_HOME: ($$env.CADDY_DATA_HOME? | default ($$cdir | path join \"data\")), XDG_CONFIG_HOME: ($$cdir | path join \"config\"), CADDY_TLS_HOST_PORT: $$tls_port }; if $$is_local { let served_fwd = ($$served_dir | path expand | str replace -a (char -u 5c) '/'); let srv_root = $$\"($$served_fwd)/srv\"; let omni_root = $$\"($$served_fwd)/omnishell\"; $$env_lines = ($$env_lines | append [$$\"CADDY_DOOR_PORT=($$tls_port)\" $$\"PRONTO_SRV_ROOT=($$srv_root)\" $$\"PRONTO_OMNISHELL_ROOT=($$omni_root)\"]); $$extra_env = ($$extra_env | merge { CADDY_DOOR_PORT: $$tls_port, PRONTO_SRV_ROOT: $$srv_root, PRONTO_OMNISHELL_ROOT: $$omni_root }) }; if (($$certs | path join \"localhost.pem\") | path exists) { let tv = $$\"($$certs)/localhost.pem ($$certs)/localhost-key.pem\"; $$env_lines = ($$env_lines | append $$\"CADDY_TLS=($$tv)\"); $$extra_env = ($$extra_env | merge { CADDY_TLS: $$tv }) }; let sfile = ($$env.CADDY_SCRIPTS_FILE? | default (if (($$env.BAYT_LOCAL_SERVED_DIR? | default \"\") != \"\") { ($$env.BAYT_LOCAL_SERVED_DIR | path join \"caddy/release-scripts\") } else { \"/etc/caddy/release-scripts\" })); let rel = (if ($$sfile | path exists) { open --raw $$sfile | str trim } else { \"\" }); $$env_lines = ($$env_lines | append $$\"PRONTO_RELEASE_SCRIPTS=($$rel)\"); $$extra_env = ($$extra_env | merge { PRONTO_RELEASE_SCRIPTS: $$rel }); ($$env_lines | str join (char nl)) + (char nl) | save -f $$env_file; def roots [v: any] { match ($$v | describe | str replace -r '<.*' '') { \"record\" => { $$v | items {|k, x| if $$k == \"root\" and ($$x | describe) == \"string\" { [$$x] } else { roots $$x } } | flatten }, \"list\" | \"table\" => { $$v | each {|x| roots $$x } | flatten }, _ => [] } }; with-env $$extra_env { let adapted = (^caddy adapt --envfile $$env_file --config $$cfg_src --adapter caddyfile); for r in (roots ($$adapted | from json | get -o apps.http) | uniq) { if ($$r | path exists) { do { cd $$r; glob \"**/*\" --no-dir } | where ($$it | path type) == \"file\" and (not ($$it | str ends-with \".etag\")) | each {|f| let etag = $$\"($$f).etag\"; if (not ($$etag | path exists)) { let d = (open --raw $$f | hash sha256); ((char dquote) + $$d + (char dquote)) | save --raw -f $$etag } } | ignore } }; exec caddy run --envfile $$env_file --config $$cfg_src --adapter caddyfile }"
     availability:
       exit_on_skipped: true
-      restart: on_failure
-      backoff_seconds: 1
-      max_restarts: 15
     environment:
-    - CALL_TIMEOUT_MS=35000
-    - CRUD_URL=http://127.0.0.1:${CRUD_HTTP_PORT:-10726}
-    - PORT=${TICKER_HTTP_PORT:-13965}
-    - >-
-      SERVICE_JWT=${SERVICE_JWT:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJtZWNoYTpzdGFjayIsInJvbGUiOiJzZXJ2aWNlIiwic3ViIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIiwiZXhwIjoxOTg4MTUwNDAwfQ.K4ZX9EDs-BwPIh3r_ZOKmO9XfrQrEx18rwlw3siXcxs}
-    - WAKE_URLS=
-  clock:
-    depends_on:
-      ticker:
-        condition: process_started
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      let yml = (if (($$env.CLOCK_YAML? | default '') != '') { $$env.CLOCK_YAML }
-      else if ('services/clock/clock.yaml' | path exists) { 'services/clock/clock.yaml' }
-      else { ((^mise where github:bonisoft3/mecha | str trim) | path join
-      'services/clock/clock.yaml') }); exec redpanda-connect run --set 'http.enabled=false' $$yml
-    availability:
-      exit_on_skipped: true
-      restart: on_failure
-      backoff_seconds: 1
-      max_restarts: 15
-    environment:
-    - POKE_CALLER=compose
-    - POKE_INTERVAL=${POKE_INTERVAL:-60s}
-    - POKE_URL=http://127.0.0.1:${TICKER_HTTP_PORT:-13965}
-    - >-
-      SERVICE_JWT=${SERVICE_JWT:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJtZWNoYTpzdGFjayIsInJvbGUiOiJzZXJ2aWNlIiwic3ViIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIiwiZXhwIjoxOTg4MTUwNDAwfQ.K4ZX9EDs-BwPIh3r_ZOKmO9XfrQrEx18rwlw3siXcxs}
+    - ELECTRIC_SECRET=${ELECTRIC_SECRET:-dev-electric-secret}
+    - ORIGIN=${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT:-10374}}
+    - PORT=${CADDY_HTTP_PORT:-21704}
+    - PRONTO_UPSTREAM_AUTH=127.0.0.1:${AUTH_HTTP_PORT:-19816}
+    - PRONTO_UPSTREAM_CONVERSATION=127.0.0.1:8767
+    - PRONTO_UPSTREAM_CRUD=127.0.0.1:${CRUD_HTTP_PORT:-10726}
+    - PRONTO_UPSTREAM_ELECTRIC=127.0.0.1:${ELECTRIC_HTTP_PORT:-30934}
+    - PRONTO_UPSTREAM_TICKER=127.0.0.1:${TICKER_HTTP_PORT:-13965}
+    - PRONTO_UPSTREAM_WHATSAPP=127.0.0.1:8772
+    readiness_probe:
+      http_get:
+        scheme: http
+        host: "127.0.0.1"
+        port: ${CADDY_HTTP_PORT:-21704}
+        path: /health
+        status_code: 200
+      period_seconds: 5
+      timeout_seconds: 5
+      failure_threshold: 32
+    shutdown:
+      timeout_seconds: 10
   check-acceptance:
     depends_on:
       launch:
@@ -310,11 +104,7 @@ processes:
     - --
     - nu
     - -c
-    - >-
-      let omnishell = (^mise where github:bonisoft3/omnishell | str trim); deno run
-      --config ($$omnishell | path join test deno.json) --lock ($$omnishell | path join
-      test deno.lock) --frozen --unstable-raw-imports --allow-all
-      --unsafely-ignore-certificate-errors=caddy,localhost,127.0.0.1 tests/acceptance.ts .
+    - "let pronto = (^mise where github:bonisoft3/pronto | str trim); let omnishell = (^mise where github:bonisoft3/omnishell | str trim); let mecha = (^mise where github:bonisoft3/mecha | str trim); with-env {BATTERY_REPORT_DIR: '.pronto/development/batteries'} { deno run --import-map ([([$$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$omnishell test deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-edge deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-browser cluster.deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages machine-test deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([tests deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($$pronto | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($$omnishell | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join) '@mecha/incremental-views': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/incremental-views/runtime.ts' | str join) '@mecha/postgrest-js': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/postgrest-js/src/index.ts' | str join)}] | into record | {imports: $$in} | to json --raw | url encode | prepend 'data:application/json,' | str join) --config tests/deno.json --lock tests/deno.lock --frozen --unstable-raw-imports --allow-read --allow-write --allow-net --allow-env --allow-run --allow-sys --unsafely-ignore-certificate-errors=caddy,localhost,127.0.0.1,localhost tests/acceptance.ts . }"
     availability:
       exit_on_skipped: true
     environment:
@@ -345,42 +135,10 @@ processes:
     - DOOR=http://127.0.0.1:${CADDY_HTTP_PORT:-21704}
     - ORIGIN=${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT:-10374}}
     - SETTLE_TIMEOUT_MS=50000
-  caddy:
+  clock:
     depends_on:
-      crud:
-        condition: process_healthy
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - "let origin = ($$env.ORIGIN? | default \"\"); let h = ($$origin | str replace -r '^https?://' ''); if ($$h == $$origin) or ($$h | is-empty) or ($$h !~ '^[A-Za-z0-9.:-]+$$') { print -e $$\"ORIGIN '($$origin)' is no origin: set it to the scheme and host readers reach the door at, as https://app.example\"; exit 1 }; let p = (if ($$h | str contains \":\") { $$h | split row \":\" | last } else { \"8443\" }); let tls_port = (if (($$env.CADDY_TLS_HOST_PORT? | default \"\") != \"\") { $$env.CADDY_TLS_HOST_PORT } else { $$p }); let work = ($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir); let cdir = ($$work | path join $$\"caddy-($$nu.pid)-(random int 1000..9999)\"); mkdir ($$cdir | path join \"data\") ($$cdir | path join \"config\"); let env_file = ($$cdir | path join \"env\"); let certs = (($$env.CADDY_CERT_DIR? | default \".certs\") | path expand | str replace -a (char -u 5c) '/'); let served_dir = ($$env.BAYT_LOCAL_SERVED_DIR? | default \"\"); let is_local = (($$served_dir != \"\") and (($$served_dir | path join \"srv\") | path exists)); let cfg_src = (if $$is_local { 'docker/Caddyfile' } else { ($$env.CADDY_CONFIG_FILE? | default (if ('docker/Caddyfile' | path exists) { 'docker/Caddyfile' } else { \"/etc/caddy/Caddyfile\" })) }); mut env_lines = [$$\"CADDY_TLS_HOST_PORT=($$tls_port)\"]; mut extra_env = { XDG_DATA_HOME: ($$env.CADDY_DATA_HOME? | default ($$cdir | path join \"data\")), XDG_CONFIG_HOME: ($$cdir | path join \"config\"), CADDY_TLS_HOST_PORT: $$tls_port }; if $$is_local { let served_fwd = ($$served_dir | path expand | str replace -a (char -u 5c) '/'); let srv_root = $$\"($$served_fwd)/srv\"; let omni_root = $$\"($$served_fwd)/omnishell\"; $$env_lines = ($$env_lines | append [$$\"CADDY_DOOR_PORT=($$tls_port)\" $$\"PRONTO_SRV_ROOT=($$srv_root)\" $$\"PRONTO_OMNISHELL_ROOT=($$omni_root)\"]); $$extra_env = ($$extra_env | merge { CADDY_DOOR_PORT: $$tls_port, PRONTO_SRV_ROOT: $$srv_root, PRONTO_OMNISHELL_ROOT: $$omni_root }) }; if (($$certs | path join \"localhost.pem\") | path exists) { let tv = $$\"($$certs)/localhost.pem ($$certs)/localhost-key.pem\"; $$env_lines = ($$env_lines | append $$\"CADDY_TLS=($$tv)\"); $$extra_env = ($$extra_env | merge { CADDY_TLS: $$tv }) }; let sfile = ($$env.CADDY_SCRIPTS_FILE? | default (if (($$env.BAYT_LOCAL_SERVED_DIR? | default \"\") != \"\") { ($$env.BAYT_LOCAL_SERVED_DIR | path join \"caddy/release-scripts\") } else { \"/etc/caddy/release-scripts\" })); let rel = (if ($$sfile | path exists) { open --raw $$sfile | str trim } else { \"\" }); $$env_lines = ($$env_lines | append $$\"PRONTO_RELEASE_SCRIPTS=($$rel)\"); $$extra_env = ($$extra_env | merge { PRONTO_RELEASE_SCRIPTS: $$rel }); ($$env_lines | str join (char nl)) + (char nl) | save -f $$env_file; def roots [v: any] { match ($$v | describe | str replace -r '<.*' '') { \"record\" => { $$v | items {|k, x| if $$k == \"root\" and ($$x | describe) == \"string\" { [$$x] } else { roots $$x } } | flatten }, \"list\" | \"table\" => { $$v | each {|x| roots $$x } | flatten }, _ => [] } }; with-env $$extra_env { let adapted = (^caddy adapt --envfile $$env_file --config $$cfg_src --adapter caddyfile); for r in (roots ($$adapted | from json | get -o apps.http) | uniq) { if ($$r | path exists) { do { cd $$r; glob \"**/*\" --no-dir } | where ($$it | path type) == \"file\" and (not ($$it | str ends-with \".etag\")) | each {|f| let etag = $$\"($$f).etag\"; if (not ($$etag | path exists)) { let d = (open --raw $$f | hash sha256); ((char dquote) + $$d + (char dquote)) | save --raw -f $$etag } } | ignore } }; exec caddy run --envfile $$env_file --config $$cfg_src --adapter caddyfile }"
-    availability:
-      exit_on_skipped: true
-    environment:
-    - ELECTRIC_SECRET=${ELECTRIC_SECRET:-dev-electric-secret}
-    - ORIGIN=${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT:-10374}}
-    - PORT=${CADDY_HTTP_PORT:-21704}
-    - PRONTO_UPSTREAM_AUTH=127.0.0.1:${AUTH_HTTP_PORT:-19816}
-    - PRONTO_UPSTREAM_CONVERSATION=127.0.0.1:8767
-    - PRONTO_UPSTREAM_CRUD=127.0.0.1:${CRUD_HTTP_PORT:-10726}
-    - PRONTO_UPSTREAM_ELECTRIC=127.0.0.1:${ELECTRIC_HTTP_PORT:-30934}
-    - PRONTO_UPSTREAM_TICKER=127.0.0.1:${TICKER_HTTP_PORT:-13965}
-    - PRONTO_UPSTREAM_WHATSAPP=127.0.0.1:8772
-    readiness_probe:
-      http_get:
-        scheme: http
-        host: "127.0.0.1"
-        port: ${CADDY_HTTP_PORT:-21704}
-        path: /health
-        status_code: 200
-      period_seconds: 5
-      timeout_seconds: 5
-      failure_threshold: 32
-    shutdown:
-      timeout_seconds: 10
-  raster:
+      ticker:
+        condition: process_started
     entrypoint:
     - mise
     - x
@@ -388,30 +146,21 @@ processes:
     - nu
     - -c
     - >-
-      let omni = (if (($$env.OMNISHELL_DIR? | default '') != '') {
-      $$env.OMNISHELL_DIR } else { (^mise where github:bonisoft3/omnishell | str trim) }); ^deno run
-      --frozen --cached-only --config ($$omni | path join 'server/deno.json') --lock
-      ($$omni | path join 'server/deno.lock') --allow-all ($$omni | path join
-      'server/raster.ts')
+      let yml = (if (($$env.CLOCK_YAML? | default '') != '') { $$env.CLOCK_YAML }
+      else if ('services/clock/clock.yaml' | path exists) { 'services/clock/clock.yaml' }
+      else { ((^mise where github:bonisoft3/mecha | str trim) | path join
+      'services/clock/clock.yaml') }); exec redpanda-connect run --set 'http.enabled=false' $$yml
     availability:
       exit_on_skipped: true
       restart: on_failure
       backoff_seconds: 1
       max_restarts: 15
     environment:
-    - PORT=${RASTER_HTTP_PORT:-11822}
-    readiness_probe:
-      http_get:
-        scheme: http
-        host: "127.0.0.1"
-        port: ${RASTER_HTTP_PORT:-11822}
-        path: /health
-        status_code: 200
-      period_seconds: 1
-      timeout_seconds: 5
-      failure_threshold: 60
-    shutdown:
-      timeout_seconds: 10
+    - POKE_CALLER=compose
+    - POKE_INTERVAL=${POKE_INTERVAL:-60s}
+    - POKE_URL=http://127.0.0.1:${TICKER_HTTP_PORT:-13965}
+    - >-
+      SERVICE_JWT=${SERVICE_JWT:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJtZWNoYTpzdGFjayIsInJvbGUiOiJzZXJ2aWNlIiwic3ViIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIiwiZXhwIjoxOTg4MTUwNDAwfQ.K4ZX9EDs-BwPIh3r_ZOKmO9XfrQrEx18rwlw3siXcxs}
   conversation:
     depends_on:
       database:
@@ -459,42 +208,6 @@ processes:
       failure_threshold: 45
     shutdown:
       timeout_seconds: 10
-  whatsapp:
-    depends_on:
-      conversation:
-        condition: process_healthy
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      cd conversation/whatsmeow; ^mise install; ^mise x -- go run . --serve
-      --listen=127.0.0.1:8772 --base-path=/whatsapp --session=.session
-    availability:
-      exit_on_skipped: true
-      restart: on_failure
-      backoff_seconds: 1
-      max_restarts: 15
-    environment:
-    - >-
-      CONVERSATION_CHANNEL_TOKEN=${CONVERSATION_CHANNEL_TOKEN:-dev-conversation-channel-token}
-    - TRUCO_CONVERSATION_URL=http://127.0.0.1:8767/conversation
-    - WHATSAPP_MAX_TABLES=${WHATSAPP_MAX_TABLES:-10}
-    - WHATSAPP_SESSION_TTL=${WHATSAPP_SESSION_TTL:-1h}
-    readiness_probe:
-      http_get:
-        scheme: http
-        host: "127.0.0.1"
-        port: "8772"
-        path: /whatsapp/health
-        status_code: 200
-      period_seconds: 1
-      timeout_seconds: 5
-      failure_threshold: 90
-    shutdown:
-      timeout_seconds: 10
   crud:
     depends_on:
       database:
@@ -534,6 +247,46 @@ processes:
       failure_threshold: 36
     shutdown:
       timeout_seconds: 10
+  database:
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - |-
+      if ('/docker-entrypoint-initdb.d' | path exists) { exec docker-entrypoint.sh postgres -c session_preload_libraries=pg_ivm -c wal_level=logical -c max_replication_slots=128 -c max_wal_senders=128 -c max_slot_wal_keep_size=1GB -c fsync=off -c synchronous_commit=off -c full_page_writes=off -c shared_buffers=32MB -c max_connections=200 }
+      let mecha = (if (($$env.PRONTO_INITDB_SRC_DIR? | default '') != '') { $$env.PRONTO_INITDB_SRC_DIR } else if ('services/database/rls/rls.sql' | path exists) { $$env.PWD } else { (^mise where github:bonisoft3/mecha | str trim) })
+      let initdb = (($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir) | path join 'initdb.d')
+      rm -rf $$initdb; mkdir $$initdb
+      cp -f ($$mecha | path join 'services/database/rls/rls.sql') ($$initdb | path join '003_rls.sql')
+      cp -f ($$mecha | path join 'services/database/role_passwords.sh') ($$initdb | path join '899_role_passwords.sh')
+      open .bayt/bayt.database.json | get dockerfile.copy.0.srcs | each {|s| cp -f $$s ($$initdb | path join ($$s | path basename)) } | ignore
+      exec nu ($$mecha | path join 'services/database/entrypoint.nu') $$initdb postgres -c session_preload_libraries=pg_ivm -c wal_level=logical -c max_replication_slots=128 -c max_wal_senders=128 -c max_slot_wal_keep_size=1GB -c fsync=off -c synchronous_commit=off -c full_page_writes=off -c shared_buffers=32MB -c max_connections=200
+    availability:
+      exit_on_skipped: true
+    environment:
+    - AUTHENTICATOR_PASSWORD=${AUTHENTICATOR_PASSWORD:-dev-authenticator-password}
+    - ELECTRIC_PASSWORD=${ELECTRIC_PASSWORD:-dev-electric-password}
+    - PGPORT=${DATABASE_PG_PORT:-29225}
+    - PGRST_JWT_SECRET=${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}
+    - POSTGRES_DB=${POSTGRES_DB:-truco}
+    - >-
+      POSTGRES_INITDB_ARGS=--no-sync --encoding=UTF8 --auth=trust
+      --locale-provider=icu --icu-locale=und --locale=C
+    - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+    - POSTGRES_USER=${POSTGRES_USER:-postgres}
+    readiness_probe:
+      exec:
+        command: >-
+          mise x -- pg_isready -h localhost -p ${DATABASE_PG_PORT:-29225} -d
+          ${POSTGRES_DB:-truco} -U ${POSTGRES_USER:-postgres}
+      period_seconds: 1
+      timeout_seconds: 5
+      failure_threshold: 330
+    shutdown:
+      signal: 2
+      timeout_seconds: 5
   electric:
     depends_on:
       database:
@@ -580,5 +333,249 @@ processes:
       period_seconds: 1
       timeout_seconds: 5
       failure_threshold: 60
+    shutdown:
+      timeout_seconds: 10
+  launch:
+    depends_on:
+      raster:
+        condition: process_healthy
+      conversation:
+        condition: process_healthy
+      whatsapp:
+        condition: process_healthy
+      caddy:
+        condition: process_healthy
+      database:
+        condition: process_healthy
+      crud:
+        condition: process_healthy
+      electric:
+        condition: process_healthy
+      auth:
+        condition: process_started
+      clock:
+        condition: process_started
+      "launch:build":
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - loop { sleep 1hr }
+    availability:
+      exit_on_skipped: true
+    readiness_probe:
+      exec:
+        command: mise x -- nu -c exit
+      period_seconds: 1
+      timeout_seconds: 5
+      failure_threshold: 10
+    shutdown:
+      timeout_seconds: 10
+  migrate:
+    depends_on:
+      database:
+        condition: process_healthy
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      let os = (match $$nu.os-info.name { 'macos' => 'macos', 'windows' => 'windows',
+      _ => 'linux' }); let dir = (if (($$env.PRONTO_REPLAY_PGROLL_DIR? | default '')
+      != '') { $$env.PRONTO_REPLAY_PGROLL_DIR } else if ('/pgroll' | path exists) {
+      '/pgroll' } else { let d = (($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir) |
+      path join 'pgroll'); rm -rf $$d; mkdir $$d; let m = (open .bayt/bayt.migrate.json |
+      get dockerfile); ($$m | get -o copy | default []) | each {|c| cp ($$c.srcs.0)
+      ($$d | path join ($$c.dst | path basename)) } | ignore; ($$m | get -o epilogue |
+      default []) | each {|e| let lines = ($$e | lines); if ($$lines.0 | str starts-with
+      "COPY <<'PGROLL' /tmp/") { let name = ($$lines.0 | parse "COPY <<'PGROLL'
+      /tmp/{name}.parts" | get 0.name); ($$lines | skip 1 | take while {|l| $$l != "PGROLL" }
+      | str join "" | decode base64) | save --raw -f ($$d | path join $$name) } else if
+      ($$lines.0 | str starts-with "COPY <<'PGROLL' /pgroll/") { let name = ($$lines.0
+      | parse "COPY <<'PGROLL' /pgroll/{name}" | get 0.name); $$lines.1 | save --raw
+      -f ($$d | path join $$name) } else if ($$lines.0 | str starts-with "COPY
+      <<'RECONCILE' /pgroll/") { let name = ($$lines.0 | parse "COPY <<'RECONCILE'
+      /pgroll/{name}" | get 0.name); ($$lines | skip 1 | drop 1 | str join "\\n") | save --raw -f
+      ($$d | path join $$name) } } | ignore; $$d }); let script = (if
+      (($$env.PRONTO_MIGRATE_SH? | default '') != '') { $$env.PRONTO_MIGRATE_SH } else if
+      ('services/migrate/migrate.nu' | path exists) { 'services/migrate/migrate.nu' } else if
+      ('/migrate.sh' | path exists) and ($$os != 'windows') { '/migrate.sh' } else { ((^mise
+      where github:bonisoft3/mecha | str trim) | path join 'services/migrate/migrate.nu')
+      }); if ($$script | str ends-with '.nu') { ^nu $$script $$dir 00_initdb } else {
+      ^bash $$script $$dir 00_initdb }
+    availability:
+      exit_on_skipped: true
+    environment:
+    - >-
+      DATABASE_URL=postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@127.0.0.1:${DATABASE_PG_PORT:-29225}/${POSTGRES_DB:-truco}?sslmode=disable
+  raster:
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      let omni = (if (($$env.OMNISHELL_DIR? | default '') != '') {
+      $$env.OMNISHELL_DIR } else { (^mise where github:bonisoft3/omnishell | str trim) }); ^deno run
+      --frozen --cached-only --config ($$omni | path join 'server/deno.json') --lock
+      ($$omni | path join 'server/deno.lock') --allow-all ($$omni | path join
+      'server/raster.ts')
+    availability:
+      exit_on_skipped: true
+      restart: on_failure
+      backoff_seconds: 1
+      max_restarts: 15
+    environment:
+    - PORT=${RASTER_HTTP_PORT:-11822}
+    readiness_probe:
+      http_get:
+        scheme: http
+        host: "127.0.0.1"
+        port: ${RASTER_HTTP_PORT:-11822}
+        path: /health
+        status_code: 200
+      period_seconds: 1
+      timeout_seconds: 5
+      failure_threshold: 60
+    shutdown:
+      timeout_seconds: 10
+  replay:
+    depends_on:
+      database:
+        condition: process_healthy
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - "let pronto = (if (($$env.PRONTO_DIR? | default '') != '') { $$env.PRONTO_DIR } else { (^mise where github:bonisoft3/pronto | str trim) }); if (($$env.BAYT_LOCAL_WORK_DIR? | default '') != '') { let work = $$env.BAYT_LOCAL_WORK_DIR; let pgroll = ($$work | path join 'pgroll'); if ('.bayt/bayt.migrate.json' | path exists) and (not ($$pgroll | path exists)) { mkdir $$pgroll; let m = (open .bayt/bayt.migrate.json | get dockerfile); ($$m | get -o copy | default []) | each {|c| cp ($$c.srcs.0) ($$pgroll | path join ($$c.dst | path basename)) } | ignore; ($$m | get -o epilogue | default []) | each {|e| let lines = ($$e | lines); if ($$lines.0 | str starts-with \"COPY <<'PGROLL' /tmp/\") { let name = ($$lines.0 | parse \"COPY <<'PGROLL' /tmp/{name}.parts\" | get 0.name); ($$lines | skip 1 | take while {|l| $$l != \"PGROLL\" } | str join \"\" | decode base64) | save --raw -f ($$pgroll | path join $$name) } else if ($$lines.0 | str starts-with \"COPY <<'PGROLL' /pgroll/\") { let name = ($$lines.0 | parse \"COPY <<'PGROLL' /pgroll/{name}\" | get 0.name); $$lines.1 | save --raw -f ($$pgroll | path join $$name) } else if ($$lines.0 | str starts-with \"COPY <<'RECONCILE' /pgroll/\") { let name = ($$lines.0 | parse \"COPY <<'RECONCILE' /pgroll/{name}\" | get 0.name); ($$lines | skip 1 | drop 1 | str join \"\\\\n\") | save --raw -f ($$pgroll | path join $$name) } } | ignore }; let os = (match $$nu.os-info.name { 'macos' => 'macos', 'windows' => 'windows', _ => 'linux' }); let sh = (if ('services/migrate/migrate.nu' | path exists) { 'services/migrate/migrate.nu' } else if ('services/migrate/migrate.sh' | path exists) and ($$os != 'windows') { 'services/migrate/migrate.sh' } else { ((^mise where github:bonisoft3/mecha | str trim) | path join 'services/migrate/migrate.nu') }); with-env { PRONTO_REPLAY_INITDB: ($$work | path join 'initdb.d'), PRONTO_REPLAY_PGROLL_DIR: $$pgroll, PRONTO_MIGRATE_SH: $$sh } { ^deno run --config ($$pronto | path join 'deno.json') --allow-read --allow-write --allow-run --allow-env ($$pronto | path join 'check-replay.ts') . } } else { ^deno run --config ($$pronto | path join 'deno.json') --allow-read --allow-write --allow-run --allow-env ($$pronto | path join 'check-replay.ts') . }"
+    availability:
+      exit_on_skipped: true
+    environment:
+    - AUTHENTICATOR_PASSWORD=${AUTHENTICATOR_PASSWORD:-dev-authenticator-password}
+    - ELECTRIC_PASSWORD=${ELECTRIC_PASSWORD:-dev-electric-password}
+    - PGHOST=127.0.0.1
+    - PGPORT=${DATABASE_PG_PORT:-29225}
+    - PGRST_JWT_SECRET=${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}
+    - POSTGRES_DB=${POSTGRES_DB:-truco}
+    - >-
+      POSTGRES_INITDB_ARGS=--no-sync --encoding=UTF8 --auth=trust
+      --locale-provider=icu --icu-locale=und --locale=C
+    - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+    - POSTGRES_USER=${POSTGRES_USER:-postgres}
+  ticker:
+    depends_on:
+      crud:
+        condition: process_healthy
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      let app = (if (($$env.TICKER_APP_DIR? | default '') != '') {
+      $$env.TICKER_APP_DIR } else if ('services/ticker/main.ts' | path exists) { 'services/ticker' } else
+      { ((^mise where github:bonisoft3/mecha | str trim) | path join
+      'services/ticker') }); exec deno run --allow-net --allow-env --config ($$app | path join
+      'deno.json') ($$app | path join 'main.ts')
+    availability:
+      exit_on_skipped: true
+      restart: on_failure
+      backoff_seconds: 1
+      max_restarts: 15
+    environment:
+    - CALL_TIMEOUT_MS=35000
+    - CRUD_URL=http://127.0.0.1:${CRUD_HTTP_PORT:-10726}
+    - PORT=${TICKER_HTTP_PORT:-13965}
+    - >-
+      SERVICE_JWT=${SERVICE_JWT:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJtZWNoYTpzdGFjayIsInJvbGUiOiJzZXJ2aWNlIiwic3ViIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIiwiZXhwIjoxOTg4MTUwNDAwfQ.K4ZX9EDs-BwPIh3r_ZOKmO9XfrQrEx18rwlw3siXcxs}
+    - WAKE_URLS=
+  timer-check:
+    depends_on:
+      database:
+        condition: process_healthy
+      migrate:
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      open .bayt/bayt.timer-check.json | get dockerfile.epilogue.0 | lines | skip 1 |
+      drop 1 | str join (char nl) | ^psql -X --set=ON_ERROR_STOP=1 --single-transaction
+    availability:
+      exit_on_skipped: true
+    environment:
+    - PGDATABASE=${POSTGRES_DB:-truco}
+    - PGHOST=127.0.0.1
+    - PGPASSWORD=${POSTGRES_PASSWORD:-postgres}
+    - PGPORT=${DATABASE_PG_PORT:-29225}
+    - PGUSER=${POSTGRES_USER:-postgres}
+  visual:
+    depends_on:
+      launch:
+        condition: process_healthy
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      if ('tests/visual-fixture.ts' | path exists) { ^deno run --no-lock --allow-env
+      --allow-net --unsafely-ignore-certificate-errors=caddy,localhost,127.0.0.1
+      tests/visual-fixture.ts }; let omni = (if (($$env.OMNISHELL_DIR? | default '') != '') {
+      $$env.OMNISHELL_DIR } else { (^mise where github:bonisoft3/omnishell | str trim)
+      }); ^deno run --node-modules-dir=auto --allow-all
+      --unsafely-ignore-certificate-errors=caddy,localhost,127.0.0.1 ($$omni | path join 'check-visual.ts') .
+    availability:
+      exit_on_skipped: true
+    environment:
+    - APP_URL=https://localhost:${CADDY_TLS_HOST_PORT:-10374}
+    - SETTLE_TIMEOUT_MS=50000
+  whatsapp:
+    depends_on:
+      conversation:
+        condition: process_healthy
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      cd conversation/whatsmeow; ^mise install; ^mise x -- go run . --serve
+      --listen=127.0.0.1:8772 --base-path=/whatsapp --session=.session
+    availability:
+      exit_on_skipped: true
+      restart: on_failure
+      backoff_seconds: 1
+      max_restarts: 15
+    environment:
+    - >-
+      CONVERSATION_CHANNEL_TOKEN=${CONVERSATION_CHANNEL_TOKEN:-dev-conversation-channel-token}
+    - TRUCO_CONVERSATION_URL=http://127.0.0.1:8767/conversation
+    - WHATSAPP_MAX_TABLES=${WHATSAPP_MAX_TABLES:-10}
+    - WHATSAPP_SESSION_TTL=${WHATSAPP_SESSION_TTL:-1h}
+    readiness_probe:
+      http_get:
+        scheme: http
+        host: "127.0.0.1"
+        port: "8772"
+        path: /whatsapp/health
+        status_code: 200
+      period_seconds: 1
+      timeout_seconds: 5
+      failure_threshold: 90
     shutdown:
       timeout_seconds: 10

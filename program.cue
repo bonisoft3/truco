@@ -41,6 +41,25 @@ _conversation: _ @embed(file="services/database/sql/024_conversation.sql", type=
 _strictEngines: _ @embed(file="services/database/sql/025_strict_engines.sql", type=text)
 // The engines over SES 2.3.0; 025 keeps the bytes a database ran.
 _sesEngines: _ @embed(file="services/database/sql/026_ses_engines.sql", type=text)
+_anonPublicSelectSql: """
+	DO $$ DECLARE target text; rel char; BEGIN
+	  FOREACH target IN ARRAY ARRAY[
+	    'lobby','challenge','room_action','truco_match_public','truco_presence_public','truco_voice_public'
+	  ] LOOP
+	    SELECT c.relkind INTO rel FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+	      WHERE n.nspname = 'public' AND c.relname = target;
+	    IF rel IN ('r', 'p') THEN
+	      EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', target || '_anon_select', target);
+	      EXECUTE format('CREATE POLICY %I ON public.%I FOR SELECT TO anon USING (true)', target || '_anon_select', target);
+	    END IF;
+	    IF rel IN ('r', 'p', 'v', 'm') THEN
+	      EXECUTE format('GRANT SELECT ON public.%I TO anon', target);
+	    END IF;
+	  END LOOP;
+	END $$;
+	REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public FROM anon;
+	NOTIFY pgrst, 'reload schema';
+	"""
 // The engines that build their compartment once a connection; 026 keeps the
 // bytes a database ran.
 _cachedEngines: _ @embed(file="services/database/sql/027_cached_engines.sql", type=text)
@@ -64,11 +83,14 @@ code: pronto.#App & {
 		migrations: "024_conversation": {operations: [{sql: {up: _conversation, onComplete: true}}]}
 		migrations: "025_strict_engines": {operations: [{sql: {up: _strictEngines, onComplete: true}}]}
 		migrations: "026_ses_engines": {operations: [{sql: {up: _sesEngines, onComplete: true}}]}
+		migrations: "20261202_anon_public_select": {operations: [{sql: {up: _anonPublicSelectSql, onComplete: true}}]}
 		migrations: "027_cached_engines": {operations: [{sql: {up: _cachedEngines, onComplete: true}}]}
 		rawMigrations: [
-			{name: "003_rls.sql", src: "services/database/baseline/003_rls.txt"},
+			{name: "003_rls.sql", src: "services/database/baseline/003_rls.sql"},
 			// As deployed before atomic RLS DDL (#2444); live directories check its digest.
 			{name: "005_create_tables.sql", src: "services/database/baseline/005_create_tables.sql"},
+			{name: "006_policies.sql", src: "services/database/baseline/006_policies.sql"},
+			{name: "008_publication.sql", src: "services/database/baseline/008_publication.sql"},
 			{name: "016_mecha_actors.sql", src: "services/database/baseline/016_mecha_actors.sql"},
 			{name: "012_lobby.sql", src: "services/database/sql/012_lobby.sql"},
 			{name: "013_networked_shouts.sql", src: "services/database/sql/013_networked_shouts.sql"},
@@ -1203,7 +1225,7 @@ loop: (pronto.#DefaultLoop & {"code": code, "cluster": cluster, "terminal": term
 loop: surface: checks: "arena": {
 	verb: "test"
 	cmds: [
-		"\(pronto.#Harness.rule); deno test \(pronto.#Harness.flags) --unstable-raw-imports --no-check --allow-env --allow-read tests/arena.test.ts",
+		"\(pronto.#Platforms.rule); deno test \(_platformFlags) --unstable-raw-imports --no-check --allow-env --allow-read tests/arena.test.ts",
 	]
 	note: "the whole screen mounted against a stepped clock: one sitting, conserved score, a fresh epoch"
 }
@@ -1211,7 +1233,7 @@ loop: surface: checks: "arena": {
 loop: surface: checks: "fuel_mutations": {
 	verb: "test"
 	cmds: [
-		"\(pronto.#Harness.rule); deno test \(pronto.#Harness.flags) --unstable-raw-imports --no-check --allow-env --allow-read tests/fuel_mutations_storybook.test.ts",
+		"\(pronto.#Platforms.rule); deno test \(_platformFlags) --unstable-raw-imports --no-check --allow-env --allow-read tests/fuel_mutations_storybook.test.ts",
 	]
 	note: "deterministic fuel budget, outbox mutation lifecycle, and read-only storybook state injection"
 }
@@ -1219,9 +1241,9 @@ loop: surface: checks: "fuel_mutations": {
 loop: surface: checks: "online_machine": {
 	verb: "test"
 	cmds: [
-		"\(pronto.#Harness.rule); deno test \(pronto.#Harness.flags) --unstable-raw-imports --allow-env --allow-read tests/online-machine.test.ts tests/lobby-machine.test.ts",
-		"\((pronto.#Platform & {tree: "mecha"}).rule); deno test --no-config --import-map ($mecha | path join packages mecha-browser cluster.deno.json) --lock ($mecha | path join packages mecha-browser deno.lock) --frozen --allow-read --allow-env tests/retained-edge.test.ts",
-		"\(pronto.#Harness.rule); deno test \(pronto.#Harness.flags) --unstable-raw-imports --no-check --allow-env --allow-read tests/online-screens.test.ts",
+		"\(pronto.#Platforms.rule); deno test \(_platformFlags) --unstable-raw-imports --allow-env --allow-read tests/online-machine.test.ts tests/lobby-machine.test.ts",
+		"\(pronto.#Platforms.rule); deno test \(_platformFlags) --allow-read --allow-env tests/retained-edge.test.ts",
+		"\(pronto.#Platforms.rule); deno test \(_platformFlags) --unstable-raw-imports --no-check --allow-env --allow-read tests/online-screens.test.ts",
 	]
 	note: "complete mecha matches, wager authority, private hands, brink decisions and deadlines; the bar's and the table's folds mounted"
 }
@@ -1245,9 +1267,10 @@ build: (pronto.#DefaultBuild & {"code": code, "loop": loop, "cluster": cluster, 
 // policies, with the ticker played by inserting its ticks: the cluster's
 // database image, run by docker, and PostgREST beside it for the readers.
 loop: surface: checks: "online_integration": {
-	verb: "integrate"
+	verb:     "integrate"
+	priority: -1
 	cmds: [
-		"\(pronto.#Harness.rule); deno test \(pronto.#Harness.flags) --unstable-raw-imports --allow-env --allow-read --allow-run=docker --allow-net=127.0.0.1 tests/online.integration.test.ts",
+		"\(pronto.#Platforms.rule); with-env {BATTERY_REPORT_DIR: '.pronto/development/batteries'} { deno test \(_platformFlags) --unstable-raw-imports --allow-env --allow-read --allow-run=docker --allow-net=127.0.0.1 --allow-write=.pronto/development/batteries tests/online.integration.test.ts }",
 	]
 	note: "leases, challenges, admissions, seat races, team matches, the ticker's timeouts and two readers through PostgREST, in the cluster's PostgreSQL"
 }
@@ -1255,7 +1278,7 @@ loop: surface: checks: "online_integration": {
 build: checks: "acceptance": {
 	browser: true
 	cmds: [
-		"\(pronto.#Harness.check); deno run \(pronto.#Harness.flags) --unstable-raw-imports --allow-all --unsafely-ignore-certificate-errors=caddy tests/acceptance.ts .",
+		"\(_batteryPlatforms); with-env {BATTERY_REPORT_DIR: '.pronto/development/batteries'} { deno run --import-map \(_batteryImports) --config tests/deno.json --lock tests/deno.lock --frozen --unstable-raw-imports --allow-read --allow-write --allow-net --allow-env --allow-run --allow-sys --unsafely-ignore-certificate-errors=caddy,localhost tests/acceptance.ts . }",
 	]
 	note: "walks the brief's acceptance checklist against the running table: deal, play, raise, score, pickers, both screens"
 }

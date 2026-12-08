@@ -1,0 +1,22 @@
+{
+  "durability": "device",
+  "fields": [
+    {
+      "enum": [
+        "you"
+      ],
+      "name": "id",
+      "pk": true,
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 20
+      },
+      "name": "handle",
+      "type": "text",
+      "required": true
+    }
+  ]
+}

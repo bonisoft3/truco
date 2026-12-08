@@ -1,0 +1,64 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "bounds": {
+        "sizeMax": 96
+      },
+      "name": "id",
+      "pk": true,
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 16
+      },
+      "name": "game",
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "revision",
+      "type": "int",
+      "required": true
+    },
+    {
+      "enum": [
+        "play",
+        "raise",
+        "accept",
+        "fold",
+        "envido",
+        "envido_real",
+        "envido_falta",
+        "envido_take",
+        "envido_run",
+        "flor",
+        "next",
+        "resign",
+        "again",
+        "encobrir",
+        "shout_chama",
+        "shout_manda",
+        "shout_desce",
+        "shout_chorou"
+      ],
+      "name": "kind",
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 2
+      },
+      "name": "slot",
+      "type": "int",
+      "required": false
+    }
+  ]
+}

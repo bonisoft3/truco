@@ -7866,6 +7866,12 @@
           ],
           "reason": "not_the_opener"
         },
+        "validSeats": {
+          "reads": [
+            "seats"
+          ],
+          "reason": "invalid_seats"
+        },
         "full": {
           "reads": []
         },
@@ -8028,6 +8034,9 @@
           ],
           "on": {
             "start": {
+              "guard": [
+                "validSeats"
+              ],
               "reduce": "admit",
               "requires": [
                 {
@@ -9485,6 +9494,13 @@
             "word"
           ],
           "reason": "no_word"
+        },
+        "hasTable": {
+          "reads": [
+            "room",
+            "talk"
+          ],
+          "reason": "not_seated"
         }
       },
       "events": {
@@ -9556,6 +9572,9 @@
           "on": {
             "sit": {
               "target": "seated",
+              "guard": [
+                "hasTable"
+              ],
               "reduce": "sit",
               "requires": [
                 {
@@ -9570,6 +9589,9 @@
           "final": false,
           "on": {
             "sit": {
+              "guard": [
+                "hasTable"
+              ],
               "reduce": "sit",
               "requires": [
                 {
@@ -10095,11 +10117,19 @@
   "rawMigrations": [
     {
       "name": "003_rls.sql",
-      "src": "services/database/baseline/003_rls.txt"
+      "src": "services/database/baseline/003_rls.sql"
     },
     {
       "name": "005_create_tables.sql",
       "src": "services/database/baseline/005_create_tables.sql"
+    },
+    {
+      "name": "006_policies.sql",
+      "src": "services/database/baseline/006_policies.sql"
+    },
+    {
+      "name": "008_publication.sql",
+      "src": "services/database/baseline/008_publication.sql"
     },
     {
       "name": "016_mecha_actors.sql",

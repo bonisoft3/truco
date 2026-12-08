@@ -1,0 +1,105 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "enum": [
+        "the"
+      ],
+      "name": "id",
+      "pk": true,
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 36
+      },
+      "name": "lease",
+      "type": "text",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 36
+      },
+      "name": "me",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 40
+      },
+      "name": "note",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 40
+      },
+      "name": "join",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "show",
+        "hide"
+      ],
+      "name": "shown",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 40
+      },
+      "name": "code",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "1v1",
+        "2v2",
+        "2v2v2"
+      ],
+      "name": "format",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "false",
+        "true"
+      ],
+      "name": "reserved",
+      "type": "text",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+      ],
+      "name": "chair",
+      "type": "text",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 48
+      },
+      "name": "call",
+      "type": "text",
+      "required": false
+    }
+  ]
+}

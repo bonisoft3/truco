@@ -5,6 +5,13 @@ include:
   - ./compose.bayt.ports.yaml
   required: false
 services:
+  auth:
+    extends:
+      file: ./compose.auth.yaml
+      service: truco-auth
+    profiles:
+    - auth
+    scale: 1
   browser:
     extends:
       file: ./compose.browser.yaml
@@ -12,12 +19,46 @@ services:
     profiles:
     - browser
     scale: 1
-  release-docker:
+  build:
     extends:
-      file: ./compose.release-docker.yaml
-      service: truco-release-docker
+      file: ./compose.build.yaml
+      service: truco-build
     profiles:
-    - release-docker
+    - build
+  caddy:
+    extends:
+      file: ./compose.caddy.yaml
+      service: truco-caddy
+    profiles:
+    - caddy
+    scale: 1
+  check-acceptance:
+    extends:
+      file: ./compose.check-acceptance.yaml
+      service: truco-check-acceptance
+    profiles:
+    - check-acceptance
+    scale: 1
+  check-renderer:
+    extends:
+      file: ./compose.check-renderer.yaml
+      service: truco-check-renderer
+    profiles:
+    - check-renderer
+    scale: 1
+  ci-acceptance:
+    extends:
+      file: ./compose.ci-acceptance.yaml
+      service: truco-ci-acceptance
+    profiles:
+    - ci-acceptance
+    scale: 1
+  ci-renderer:
+    extends:
+      file: ./compose.ci-renderer.yaml
+      service: truco-ci-renderer
+    profiles:
+    - ci-renderer
     scale: 1
   ci-replay:
     extends:
@@ -25,51 +66,6 @@ services:
       service: truco-ci-replay
     profiles:
     - ci-replay
-  setup:
-    extends:
-      file: ./compose.setup.yaml
-      service: truco-setup
-    profiles:
-    - setup
-    scale: 1
-  lint:
-    extends:
-      file: ./compose.lint.yaml
-      service: truco-lint
-    profiles:
-    - lint
-  generate:
-    extends:
-      file: ./compose.generate.yaml
-      service: truco-generate
-    profiles:
-    - generate
-  build:
-    extends:
-      file: ./compose.build.yaml
-      service: truco-build
-    profiles:
-    - build
-  test:
-    extends:
-      file: ./compose.test.yaml
-      service: truco-test
-    profiles:
-    - test
-  launch:
-    extends:
-      file: ./compose.launch.yaml
-      service: truco-launch
-    profiles:
-    - launch
-    scale: 1
-  integrate:
-    extends:
-      file: ./compose.integrate.yaml
-      service: truco-integrate
-    profiles:
-    - integrate
-    scale: 1
   ci-visual:
     extends:
       file: ./compose.ci-visual.yaml
@@ -84,41 +80,6 @@ services:
     profiles:
     - ci
     scale: 1
-  database:
-    extends:
-      file: ./compose.database.yaml
-      service: truco-database
-    profiles:
-    - database
-    scale: 1
-  migrate:
-    extends:
-      file: ./compose.migrate.yaml
-      service: truco-migrate
-    profiles:
-    - migrate
-    scale: 1
-  timer-check:
-    extends:
-      file: ./compose.timer-check.yaml
-      service: truco-timer-check
-    profiles:
-    - timer-check
-    scale: 1
-  auth:
-    extends:
-      file: ./compose.auth.yaml
-      service: truco-auth
-    profiles:
-    - auth
-    scale: 1
-  ticker:
-    extends:
-      file: ./compose.ticker.yaml
-      service: truco-ticker
-    profiles:
-    - ticker
-    scale: 1
   clock:
     extends:
       file: ./compose.clock.yaml
@@ -126,40 +87,87 @@ services:
     profiles:
     - clock
     scale: 1
-  check-acceptance:
+  conversation:
     extends:
-      file: ./compose.check-acceptance.yaml
-      service: truco-check-acceptance
+      file: ./compose.conversation.yaml
+      service: truco-conversation
     profiles:
-    - check-acceptance
+    - conversation
     scale: 1
-  ci-acceptance:
+  crud:
     extends:
-      file: ./compose.ci-acceptance.yaml
-      service: truco-ci-acceptance
+      file: ./compose.crud.yaml
+      service: truco-crud
     profiles:
-    - ci-acceptance
+    - crud
     scale: 1
-  check-renderer:
+  database:
     extends:
-      file: ./compose.check-renderer.yaml
-      service: truco-check-renderer
+      file: ./compose.database.yaml
+      service: truco-database
     profiles:
-    - check-renderer
+    - database
     scale: 1
-  ci-renderer:
+  electric:
     extends:
-      file: ./compose.ci-renderer.yaml
-      service: truco-ci-renderer
+      file: ./compose.electric.yaml
+      service: truco-electric
     profiles:
-    - ci-renderer
+    - electric
     scale: 1
-  caddy:
+  generate:
     extends:
-      file: ./compose.caddy.yaml
-      service: truco-caddy
+      file: ./compose.generate.yaml
+      service: truco-generate
     profiles:
-    - caddy
+    - generate
+  integrate:
+    extends:
+      file: ./compose.integrate.yaml
+      service: truco-integrate
+    profiles:
+    - integrate
+    scale: 1
+  launch:
+    extends:
+      file: ./compose.launch.yaml
+      service: truco-launch
+    profiles:
+    - launch
+    scale: 1
+  lint:
+    extends:
+      file: ./compose.lint.yaml
+      service: truco-lint
+    profiles:
+    - lint
+  migrate:
+    extends:
+      file: ./compose.migrate.yaml
+      service: truco-migrate
+    profiles:
+    - migrate
+    scale: 1
+  raster:
+    extends:
+      file: ./compose.raster.yaml
+      service: truco-raster
+    profiles:
+    - raster
+    scale: 1
+  release-docker:
+    extends:
+      file: ./compose.release-docker.yaml
+      service: truco-release-docker
+    profiles:
+    - release-docker
+    scale: 1
+  served-release:
+    extends:
+      file: ./compose.served-release.yaml
+      service: truco-served-release
+    profiles:
+    - served-release
     scale: 1
   served-source:
     extends:
@@ -175,26 +183,32 @@ services:
     profiles:
     - served
     scale: 1
-  served-release:
+  setup:
     extends:
-      file: ./compose.served-release.yaml
-      service: truco-served-release
+      file: ./compose.setup.yaml
+      service: truco-setup
     profiles:
-    - served-release
+    - setup
     scale: 1
-  raster:
+  test:
     extends:
-      file: ./compose.raster.yaml
-      service: truco-raster
+      file: ./compose.test.yaml
+      service: truco-test
     profiles:
-    - raster
+    - test
+  ticker:
+    extends:
+      file: ./compose.ticker.yaml
+      service: truco-ticker
+    profiles:
+    - ticker
     scale: 1
-  conversation:
+  timer-check:
     extends:
-      file: ./compose.conversation.yaml
-      service: truco-conversation
+      file: ./compose.timer-check.yaml
+      service: truco-timer-check
     profiles:
-    - conversation
+    - timer-check
     scale: 1
   whatsapp:
     extends:
@@ -202,18 +216,4 @@ services:
       service: truco-whatsapp
     profiles:
     - whatsapp
-    scale: 1
-  crud:
-    extends:
-      file: ./compose.crud.yaml
-      service: truco-crud
-    profiles:
-    - crud
-    scale: 1
-  electric:
-    extends:
-      file: ./compose.electric.yaml
-      service: truco-electric
-    profiles:
-    - electric
     scale: 1
