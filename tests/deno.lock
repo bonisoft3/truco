@@ -14,6 +14,7 @@
     "npm:acorn-walk@8.3.5": "8.3.5",
     "npm:acorn@8.19.0": "8.19.0",
     "npm:fake-indexeddb@6.2.8": "6.2.8",
+    "npm:fast-check@4.11.0": "4.11.0",
     "npm:linkedom@0.18.15": "0.18.15",
     "npm:linkedom@0.18.4": "0.18.4",
     "npm:pg@8.16.3": "8.16.3",
@@ -180,6 +181,12 @@
     "fake-indexeddb@6.2.8": {
       "integrity": "sha512-mpVW/HLUqwKXJ6F/s0hMgdK1eQfM4ncTHDioNGHWL0WKV3VcZCoZq1NKgboBbAge07aRCO7L48yziKssL59XEQ=="
     },
+    "fast-check@4.11.0": {
+      "integrity": "sha512-V4Uc238rhQOdQlc+Gz7JG6SGBtrWnWL8d/6RyiBeCMcNKMhF6DZ0KkAVHJSyNV5r4lA0PmIpZ6iRpTVoz4qjoA==",
+      "dependencies": [
+        "pure-rand"
+      ]
+    },
     "html-escaper@3.0.3": {
       "integrity": "sha512-RuMffC89BOWQoY0WKGpIhn5gX3iI54O6nRA0yC124NYVtzjmFWBIiFd8M0x+ZdX0P9R4lADg1mgP8C7PxGOWuQ=="
     },
@@ -305,6 +312,9 @@
       "dependencies": [
         "xtend"
       ]
+    },
+    "pure-rand@8.4.2": {
+      "integrity": "sha512-vvuOGgcuPJAirlHvuQw1TrOiw7ptaIXXmIbNuiNOY6lNGJJH49PQ1Kj4nd783nPdQhQdicgOjVI2yI/9BD6/Ng=="
     },
     "split2@4.2.0": {
       "integrity": "sha512-UcjcJOWknrNkF6PLX83qcHM6KHgVKNkV62Y8a5uYDVv9ydGQVwAHMKqHdJje1VTWpljG0WYpCDhrCdAOYH4TWg=="

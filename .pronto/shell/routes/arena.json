@@ -2,6 +2,7 @@
   "keep": 0,
   "path": "/",
   "screen": "arena",
+  "offlineReads": "replicated",
   "nav": {
     "key": "nav_table",
     "label": "Mesa",

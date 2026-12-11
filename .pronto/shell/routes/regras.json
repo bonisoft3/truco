@@ -9,6 +9,7 @@
   },
   "prerender": true,
   "screen": "regras",
+  "offlineReads": "local",
   "nav": {
     "label": "Regras",
     "strip": false
