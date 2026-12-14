@@ -47,6 +47,7 @@ services:
         truco-ci-visual_bayt: service:truco-ci-visual_bayt
         truco-ci-replay_srcs: service:truco-ci-replay_srcs
         truco-ci-replay_bayt: service:truco-ci-replay_bayt
+        truco-ci-mecha-native_bayt: service:truco-ci-mecha-native_bayt
         truco-ci-acceptance_bayt: service:truco-ci-acceptance_bayt
         truco-ci-renderer_bayt: service:truco-ci-renderer_bayt
         truco-integrate_srcs: service:truco-integrate_srcs
@@ -58,6 +59,7 @@ services:
         truco-migrate_srcs: service:truco-migrate_srcs
         truco-auth_srcs: service:truco-auth_srcs
         truco-setup_srcs: service:truco-setup_srcs
+        truco-check-mecha-native_srcs: service:truco-check-mecha-native_srcs
         truco-check-acceptance_srcs: service:truco-check-acceptance_srcs
         truco-browser_srcs: service:truco-browser_srcs
         truco-check-renderer_srcs: service:truco-check-renderer_srcs
@@ -180,6 +182,7 @@ services:
       additional_contexts:
         truco-ci-visual_bayt: service:truco-ci-visual_bayt
         truco-ci-replay_bayt: service:truco-ci-replay_bayt
+        truco-ci-mecha-native_bayt: service:truco-ci-mecha-native_bayt
         truco-ci-acceptance_bayt: service:truco-ci-acceptance_bayt
         truco-ci-renderer_bayt: service:truco-ci-renderer_bayt
         truco-integrate_bayt: service:truco-integrate_bayt
@@ -191,6 +194,7 @@ services:
         truco-migrate_bayt: service:truco-migrate_bayt
         truco-auth_bayt: service:truco-auth_bayt
         truco-setup_bayt: service:truco-setup_bayt
+        truco-check-mecha-native_bayt: service:truco-check-mecha-native_bayt
         truco-check-acceptance_bayt: service:truco-check-acceptance_bayt
         truco-browser_bayt: service:truco-browser_bayt
         truco-check-renderer_bayt: service:truco-check-renderer_bayt

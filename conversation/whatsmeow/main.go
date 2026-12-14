@@ -303,7 +303,7 @@ func run() error {
 	flag.Parse()
 
 	// The session store holds the account's keys.
-	syscall.Umask(0o077)
+	privateFiles()
 	if *serve {
 		return runServe(*listen, *basePath, *session, *runtimeOrigin, *tokenFile)
 	}

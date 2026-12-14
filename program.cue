@@ -1179,17 +1179,7 @@ cluster: surface: targets: whatsapp: bayt.healthcheck.http200 & {
 			srcs: [
 				"conversation/whatsmeow/go.mod",
 				"conversation/whatsmeow/go.sum",
-				"conversation/whatsmeow/api.go",
-				"conversation/whatsmeow/channel.go",
-				"conversation/whatsmeow/deliver.go",
-				"conversation/whatsmeow/input.go",
-				"conversation/whatsmeow/logger.go",
-				"conversation/whatsmeow/main.go",
-				"conversation/whatsmeow/policy.go",
-				"conversation/whatsmeow/pool.go",
-				"conversation/whatsmeow/status.go",
-				"conversation/whatsmeow/view.go",
-				"conversation/whatsmeow/whatsapp.go",
+				"conversation/whatsmeow/*.go",
 			]
 			dst: "/src/"
 		}]
@@ -1276,7 +1266,8 @@ loop: surface: checks: "online_integration": {
 }
 
 build: checks: "acceptance": {
-	browser: true
+	priority: 1
+	browser:  true
 	cmds: [
 		"\(_batteryPlatforms); with-env {BATTERY_REPORT_DIR: '.pronto/development/batteries'} { deno run --import-map \(_batteryImports) --config tests/deno.json --lock tests/deno.lock --frozen --unstable-raw-imports --allow-read --allow-write --allow-net --allow-env --allow-run --allow-sys --unsafely-ignore-certificate-errors=caddy,localhost tests/acceptance.ts . }",
 	]

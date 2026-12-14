@@ -488,6 +488,7 @@
         "./.bayt/compose.ci.yaml",
         "./.bayt/compose.ci-visual.yaml",
         "./.bayt/compose.ci-replay.yaml",
+        "./.bayt/compose.ci-mecha-native.yaml",
         "./.bayt/compose.ci-acceptance.yaml",
         "./.bayt/compose.ci-renderer.yaml",
         "./.bayt/compose.auth.yaml",
@@ -495,6 +496,7 @@
         "./.bayt/compose.build.yaml",
         "./.bayt/compose.caddy.yaml",
         "./.bayt/compose.check-acceptance.yaml",
+        "./.bayt/compose.check-mecha-native.yaml",
         "./.bayt/compose.check-renderer.yaml",
         "./.bayt/compose.clock.yaml",
         "./.bayt/compose.conversation.yaml",
@@ -542,6 +544,7 @@
         "./.bayt/compose.ci.yaml",
         "./.bayt/compose.ci-visual.yaml",
         "./.bayt/compose.ci-replay.yaml",
+        "./.bayt/compose.ci-mecha-native.yaml",
         "./.bayt/compose.ci-acceptance.yaml",
         "./.bayt/compose.ci-renderer.yaml",
         "./.bayt/compose.auth.yaml",
@@ -549,6 +552,7 @@
         "./.bayt/compose.build.yaml",
         "./.bayt/compose.caddy.yaml",
         "./.bayt/compose.check-acceptance.yaml",
+        "./.bayt/compose.check-mecha-native.yaml",
         "./.bayt/compose.check-renderer.yaml",
         "./.bayt/compose.clock.yaml",
         "./.bayt/compose.conversation.yaml",
@@ -589,6 +593,7 @@
       "transitiveDeps": [
         "ci-visual_srcs",
         "ci-replay_srcs",
+        "ci-mecha-native_srcs",
         "ci-acceptance_srcs",
         "ci-renderer_srcs",
         "integrate_srcs",
@@ -600,6 +605,7 @@
         "migrate_srcs",
         "auth_srcs",
         "setup_srcs",
+        "check-mecha-native_srcs",
         "check-acceptance_srcs",
         "browser_srcs",
         "check-renderer_srcs"
@@ -898,6 +904,37 @@
         },
         {
           "project": "truco",
+          "name": "check-mecha-native_srcs",
+          "dir": ".",
+          "outs": {
+            "globs": [
+              "tests/**",
+              ".pronto/cluster.json",
+              ".pronto/*.json",
+              ".pronto/shell/index.json",
+              ".pronto/airlock/*.json",
+              ".pronto/database/**",
+              ".pronto/database/migrations/000_extensions.sql",
+              ".pronto/database/migrations/001_roles.sql",
+              ".pronto/database/migrations/002_grants.sql",
+              "services/database/baseline/003_rls.sql",
+              ".pronto/database/migrations/004_types.sql",
+              "services/database/baseline/005_create_tables.sql",
+              "services/database/baseline/006_policies.sql",
+              ".pronto/database/migrations/007_txid.sql",
+              "services/database/baseline/008_publication.sql",
+              "services/database/sql/012_lobby.sql",
+              "services/database/sql/013_networked_shouts.sql",
+              "services/database/sql/014_retire_online_writes.sql",
+              "services/database/baseline/016_mecha_actors.sql",
+              "services/database/sql/017_table_indexes.sql",
+              ".pronto/database/migrations/805_type_aggregates.sql"
+            ],
+            "exclude": []
+          }
+        },
+        {
+          "project": "truco",
           "name": "check-acceptance_srcs",
           "dir": ".",
           "outs": {
@@ -947,6 +984,7 @@
         "./.bayt/compose.ci.yaml",
         "./.bayt/compose.ci-visual.yaml",
         "./.bayt/compose.ci-replay.yaml",
+        "./.bayt/compose.ci-mecha-native.yaml",
         "./.bayt/compose.ci-acceptance.yaml",
         "./.bayt/compose.ci-renderer.yaml",
         "./.bayt/compose.auth.yaml",
@@ -954,6 +992,7 @@
         "./.bayt/compose.build.yaml",
         "./.bayt/compose.caddy.yaml",
         "./.bayt/compose.check-acceptance.yaml",
+        "./.bayt/compose.check-mecha-native.yaml",
         "./.bayt/compose.check-renderer.yaml",
         "./.bayt/compose.clock.yaml",
         "./.bayt/compose.conversation.yaml",
@@ -986,6 +1025,8 @@
     "ci-visual_bayt",
     "ci-replay_srcs",
     "ci-replay_bayt",
+    "ci-mecha-native_srcs",
+    "ci-mecha-native_bayt",
     "ci-acceptance_srcs",
     "ci-acceptance_bayt",
     "ci-renderer_srcs",
@@ -996,6 +1037,8 @@
     "ci-visual_bayt",
     "ci-replay_srcs",
     "ci-replay_bayt",
+    "ci-mecha-native_srcs",
+    "ci-mecha-native_bayt",
     "ci-acceptance_srcs",
     "ci-acceptance_bayt",
     "ci-renderer_srcs",
@@ -1006,6 +1049,8 @@
     "ci-visual_bayt",
     "ci-replay_srcs",
     "ci-replay_bayt",
+    "ci-mecha-native_srcs",
+    "ci-mecha-native_bayt",
     "ci-acceptance_srcs",
     "ci-acceptance_bayt",
     "ci-renderer_srcs",
@@ -1019,6 +1064,7 @@
     "migrate_srcs",
     "auth_srcs",
     "setup_srcs",
+    "check-mecha-native_srcs",
     "check-acceptance_srcs",
     "browser_srcs",
     "check-renderer_srcs"
@@ -1028,6 +1074,7 @@
     "./.bayt/compose.ci.yaml",
     "./.bayt/compose.ci-visual.yaml",
     "./.bayt/compose.ci-replay.yaml",
+    "./.bayt/compose.ci-mecha-native.yaml",
     "./.bayt/compose.ci-acceptance.yaml",
     "./.bayt/compose.ci-renderer.yaml",
     "./.bayt/compose.auth.yaml",
@@ -1035,6 +1082,7 @@
     "./.bayt/compose.build.yaml",
     "./.bayt/compose.caddy.yaml",
     "./.bayt/compose.check-acceptance.yaml",
+    "./.bayt/compose.check-mecha-native.yaml",
     "./.bayt/compose.check-renderer.yaml",
     "./.bayt/compose.clock.yaml",
     "./.bayt/compose.conversation.yaml",
@@ -1121,6 +1169,32 @@
           ".bayt/Taskfile.yml",
           ".bayt/Taskfile.bayt.yml",
           ".bayt/Taskfile.ci-replay.yaml",
+          ".bayt/process-compose.yaml"
+        ],
+        "exclude": []
+      }
+    },
+    {
+      "name": "ci-mecha-native_srcs",
+      "project": "truco",
+      "dir": ".",
+      "outs": {
+        "globs": [],
+        "exclude": []
+      }
+    },
+    {
+      "name": "ci-mecha-native_bayt",
+      "project": "truco",
+      "dir": ".",
+      "outs": {
+        "globs": [
+          ".bayt/compose.ci-mecha-native.yaml",
+          ".bayt/Dockerfile.ci-mecha-native",
+          ".bayt/bayt.ci-mecha-native.json",
+          ".bayt/Taskfile.yml",
+          ".bayt/Taskfile.bayt.yml",
+          ".bayt/Taskfile.ci-mecha-native.yaml",
           ".bayt/process-compose.yaml"
         ],
         "exclude": []
@@ -1441,6 +1515,37 @@
       }
     },
     {
+      "name": "check-mecha-native_srcs",
+      "project": "truco",
+      "dir": ".",
+      "outs": {
+        "globs": [
+          "tests/**",
+          ".pronto/cluster.json",
+          ".pronto/*.json",
+          ".pronto/shell/index.json",
+          ".pronto/airlock/*.json",
+          ".pronto/database/**",
+          ".pronto/database/migrations/000_extensions.sql",
+          ".pronto/database/migrations/001_roles.sql",
+          ".pronto/database/migrations/002_grants.sql",
+          "services/database/baseline/003_rls.sql",
+          ".pronto/database/migrations/004_types.sql",
+          "services/database/baseline/005_create_tables.sql",
+          "services/database/baseline/006_policies.sql",
+          ".pronto/database/migrations/007_txid.sql",
+          "services/database/baseline/008_publication.sql",
+          "services/database/sql/012_lobby.sql",
+          "services/database/sql/013_networked_shouts.sql",
+          "services/database/sql/014_retire_online_writes.sql",
+          "services/database/baseline/016_mecha_actors.sql",
+          "services/database/sql/017_table_indexes.sql",
+          ".pronto/database/migrations/805_type_aggregates.sql"
+        ],
+        "exclude": []
+      }
+    },
+    {
       "name": "check-acceptance_srcs",
       "project": "truco",
       "dir": ".",
@@ -1492,7 +1597,7 @@
         "defaultExclude": null
       },
       "name": "builtin",
-      "do": "set -eu\nexport DOCKER_HOST_TCP=\"$DOCKER_HOST\"\nexport DEPOT_DISABLE_OTEL=1\ndocker compose --profile '*' config -o /tmp/ci-compose.yaml\ndocker buildx bake --allow=fs.read=/ -f /tmp/ci-compose.yaml --print ci-visual ci-replay ci-acceptance ci-renderer > /tmp/ci-bake.json\nfor target in ci-visual ci-replay ci-acceptance ci-renderer; do\n docker buildx bake -f /tmp/ci-bake.json --progress plain --set '*.output=type=cacheonly' ${SAYT_NO_CACHE:+--no-cache --set \"*.cache-from=\" --set \"*.cache-to=\"} ${SAYT_NO_CACHE_FROM:+--set \"*.cache-from=\"} ${SAYT_NO_CACHE_TO:+--set \"*.cache-to=\"} \"$target\"\ndone",
+      "do": "set -eu\nexport DOCKER_HOST_TCP=\"$DOCKER_HOST\"\nexport DEPOT_DISABLE_OTEL=1\ndocker compose --profile '*' config -o /tmp/ci-compose.yaml\ndocker buildx bake --allow=fs.read=/ -f /tmp/ci-compose.yaml --print ci-visual ci-replay ci-mecha-native ci-acceptance ci-renderer > /tmp/ci-bake.json\nfor target in ci-visual ci-replay ci-mecha-native ci-acceptance ci-renderer; do\n docker buildx bake -f /tmp/ci-bake.json --progress plain --set '*.output=type=cacheonly' ${SAYT_NO_CACHE:+--no-cache --set \"*.cache-from=\" --set \"*.cache-to=\"} ${SAYT_NO_CACHE_FROM:+--set \"*.cache-from=\"} ${SAYT_NO_CACHE_TO:+--set \"*.cache-to=\"} \"$target\"\ndone",
       "shell": "sh",
       "dockerfile": {
         "inject": {

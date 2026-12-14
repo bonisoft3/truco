@@ -6,7 +6,7 @@ ENV GOTOOLCHAIN=local CGO_ENABLED=0
 COPY --from=bonitao/lazybox:0.8.7@sha256:8d791aa3c9b6ee912aac18af698703a899dc007d677fa193489959c55c592bf4 /lazybox/share/ca-certificates/ca-certificates.crt /usr/local/lib/bayt/http200/ca.pem
 COPY --chmod=755 --from=bonitao/lazybox:0.8.7@sha256:8d791aa3c9b6ee912aac18af698703a899dc007d677fa193489959c55c592bf4 /lazybox/libexec/static-curl /usr/local/lib/bayt/http200/curl
 COPY --chmod=755 --from=busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 /bin/busybox /usr/local/lib/bayt/http200/busybox
-COPY conversation/whatsmeow/go.mod conversation/whatsmeow/go.sum conversation/whatsmeow/api.go conversation/whatsmeow/channel.go conversation/whatsmeow/deliver.go conversation/whatsmeow/input.go conversation/whatsmeow/logger.go conversation/whatsmeow/main.go conversation/whatsmeow/policy.go conversation/whatsmeow/pool.go conversation/whatsmeow/status.go conversation/whatsmeow/view.go conversation/whatsmeow/whatsapp.go /src/
+COPY conversation/whatsmeow/go.mod conversation/whatsmeow/go.sum conversation/whatsmeow/*.go /src/
 COPY --parents conversation/whatsmeow/go.mod conversation/whatsmeow/go.sum conversation/whatsmeow/*.go ./
 COPY .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/bayt.whatsapp.json ./.bayt/
 EXPOSE 8772

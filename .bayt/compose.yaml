@@ -39,6 +39,13 @@ services:
     profiles:
     - check-acceptance
     scale: 1
+  check-mecha-native:
+    extends:
+      file: ./compose.check-mecha-native.yaml
+      service: truco-check-mecha-native
+    profiles:
+    - check-mecha-native
+    scale: 1
   check-renderer:
     extends:
       file: ./compose.check-renderer.yaml
@@ -52,6 +59,13 @@ services:
       service: truco-ci-acceptance
     profiles:
     - ci-acceptance
+    scale: 1
+  ci-mecha-native:
+    extends:
+      file: ./compose.ci-mecha-native.yaml
+      service: truco-ci-mecha-native
+    profiles:
+    - ci-mecha-native
     scale: 1
   ci-renderer:
     extends:

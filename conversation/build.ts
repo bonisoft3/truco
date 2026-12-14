@@ -9,7 +9,7 @@ const nodeModules = new URL("node_modules/", here);
 if (!Deno.args.includes("--cached-only")) {
   const install = await new Deno.Command("deno", {
     args: ["install", "--frozen", "--config", "deno.json", "--lock", "deno.lock"],
-    cwd: here.pathname,
+    cwd: here,
     stdout: "inherit",
     stderr: "inherit",
   }).output();
@@ -121,7 +121,7 @@ if (!Deno.args.includes("--assets-only")) {
   await Deno.mkdir(new URL("dist/", here), {recursive: true});
   const result = await new Deno.Command("deno", {
     args: ["bundle", "--frozen", "--config", "deno.json", "--lock", "deno.lock", "--platform=browser", "--format=esm", "--output", "dist/edge.js", "edge.ts"],
-    cwd: here.pathname,
+    cwd: here,
     stdout: "inherit",
     stderr: "inherit",
   }).output();

@@ -115,17 +115,7 @@
         "srcs": [
           "conversation/whatsmeow/go.mod",
           "conversation/whatsmeow/go.sum",
-          "conversation/whatsmeow/api.go",
-          "conversation/whatsmeow/channel.go",
-          "conversation/whatsmeow/deliver.go",
-          "conversation/whatsmeow/input.go",
-          "conversation/whatsmeow/logger.go",
-          "conversation/whatsmeow/main.go",
-          "conversation/whatsmeow/policy.go",
-          "conversation/whatsmeow/pool.go",
-          "conversation/whatsmeow/status.go",
-          "conversation/whatsmeow/view.go",
-          "conversation/whatsmeow/whatsapp.go"
+          "conversation/whatsmeow/*.go"
         ],
         "dst": "/src/",
         "link": true,

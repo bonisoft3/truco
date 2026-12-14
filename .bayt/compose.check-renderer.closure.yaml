@@ -40,6 +40,8 @@ include:
   required: false
 - path: .././.bayt/compose.whatsapp.yaml
   required: false
+- path: .././.bayt/compose.check-mecha-native.yaml
+  required: false
 - path: .././.bayt/compose.check-renderer.yaml
   required: false
 - path: .././.bayt/compose.ci-replay.yaml
