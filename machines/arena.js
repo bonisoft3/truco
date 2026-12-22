@@ -769,7 +769,12 @@
       }
       return {updates: []};
     }
-    const updates = [...retry(g), ...reshout(), ...voiced(g, row), ...coded(g), ...draw(g, true)];
+    const matchOut = retry(g);
+    const voiceOut = matchOut.length ? [] : (() => {
+      const r = reshout();
+      return r.length ? r : voiced(g, row);
+    })();
+    const updates = [...coded(g), ...draw(g, true), ...matchOut, ...voiceOut];
     const shouting = g.face.quick !== null && g.face.quick.live && g.face.quick.t !== game.face.quick?.t;
     const ran = g.view.phase === "hand_over" && g.view.log.at(-1)?.kind === "fold";
     const pace = shouting ? beat(g, "hush", 1800, {t: g.face.quick.t})

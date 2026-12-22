@@ -1214,32 +1214,37 @@ loop: (pronto.#DefaultLoop & {"code": code, "cluster": cluster, "terminal": term
 // about the sitting is not a claim about one region.
 loop: surface: checks: "arena": {
 	verb: "test"
+	unit: {files: ["tests/arena.test.ts"], seeded: false}
 	cmds: [
-		"\(pronto.#Platforms.rule); deno test \(_platformFlags) --unstable-raw-imports --no-check --allow-env --allow-read tests/arena.test.ts",
+		"\(_battery.rule); deno test \(_battery.flags) --unstable-raw-imports --no-check --allow-env --allow-read tests/arena.test.ts",
 	]
 	note: "the whole screen mounted against a stepped clock: one sitting, conserved score, a fresh epoch"
 }
 
 loop: surface: checks: "fuel_mutations": {
 	verb: "test"
+	unit: {files: ["tests/fuel_mutations_storybook.test.ts"], seeded: false}
 	cmds: [
-		"\(pronto.#Platforms.rule); deno test \(_platformFlags) --unstable-raw-imports --no-check --allow-env --allow-read tests/fuel_mutations_storybook.test.ts",
+		"\(_battery.rule); deno test \(_battery.flags) --unstable-raw-imports --no-check --allow-env --allow-read tests/fuel_mutations_storybook.test.ts",
 	]
 	note: "deterministic fuel budget, outbox mutation lifecycle, and read-only storybook state injection"
 }
 
 loop: surface: checks: "online_machine": {
 	verb: "test"
+	unit: {files: ["tests/online-machine.test.ts", "tests/lobby-machine.test.ts", "tests/retained-edge.test.ts", "tests/online-screens.test.ts"], seeded: false}
 	cmds: [
-		"\(pronto.#Platforms.rule); deno test \(_platformFlags) --unstable-raw-imports --allow-env --allow-read tests/online-machine.test.ts tests/lobby-machine.test.ts",
-		"\(pronto.#Platforms.rule); deno test \(_platformFlags) --allow-read --allow-env tests/retained-edge.test.ts",
-		"\(pronto.#Platforms.rule); deno test \(_platformFlags) --unstable-raw-imports --no-check --allow-env --allow-read tests/online-screens.test.ts",
+		"\(_battery.rule); deno test \(_battery.flags) --unstable-raw-imports --allow-env --allow-read tests/online-machine.test.ts tests/lobby-machine.test.ts",
+		"\(_battery.rule); deno test \(_battery.flags) --allow-read --allow-env tests/retained-edge.test.ts",
+		"\(_battery.rule); \(pronto.#DenoGate) test test --node-config \(_battery.flags) --unstable-raw-imports --allow-sys=homedir tests/online-sql.test.ts",
+		"\(_battery.rule); deno test \(_battery.flags) --unstable-raw-imports --no-check --allow-env --allow-read tests/online-screens.test.ts",
 	]
-	note: "complete mecha matches, wager authority, private hands, brink decisions and deadlines; the bar's and the table's folds mounted"
+	note: "complete mecha matches, wager authority, private hands, brink decisions, SQL surface policies/timers in PGlite, and mounted screens"
 }
 
 loop: surface: checks: "conversation": {
 	verb: "test"
+	unit: {files: [], seeded: false}
 	cmds: [
 		"deno run -A conversation/build.ts",
 		"deno test --frozen --config conversation/deno.json --lock conversation/deno.lock --allow-read --allow-env conversation/test.ts conversation/xmpp.test.ts conversation/edge.pglite.test.ts",
@@ -1260,16 +1265,17 @@ loop: surface: checks: "online_integration": {
 	verb:     "integrate"
 	priority: -1
 	cmds: [
-		"\(pronto.#Platforms.rule); with-env {BATTERY_REPORT_DIR: '.pronto/development/batteries'} { deno test \(_platformFlags) --unstable-raw-imports --allow-env --allow-read --allow-run=docker --allow-net=127.0.0.1 --allow-write=.pronto/development/batteries tests/online.integration.test.ts }",
+		"\(_battery.rule); with-env {BATTERY_REPORT_DIR: '.pronto/development/batteries'} { deno test \(_battery.flags) --unstable-raw-imports --allow-env --allow-read --allow-run=docker --allow-net=127.0.0.1 --allow-write=.pronto/development/batteries tests/online.integration.test.ts }",
 	]
-	note: "leases, challenges, admissions, seat races, team matches, the ticker's timeouts and two readers through PostgREST, in the cluster's PostgreSQL"
+	note: "retained pre/post-upgrade match preservation, multi-session concurrency races, and two readers completing a Truco match through PostgREST in PostgreSQL"
 }
 
 build: checks: "acceptance": {
+	srcs: ["tests/acceptance.ts", "tests/deno.json", "tests/deno.lock", "tests/localhost-door.ts", "tests/platform.ts"]
 	priority: 1
 	browser:  true
 	cmds: [
-		"\(_batteryPlatforms); with-env {BATTERY_REPORT_DIR: '.pronto/development/batteries'} { deno run --import-map \(_batteryImports) --config tests/deno.json --lock tests/deno.lock --frozen --unstable-raw-imports --allow-read --allow-write --allow-net --allow-env --allow-run --allow-sys --unsafely-ignore-certificate-errors=caddy,localhost tests/acceptance.ts . }",
+		"\(_battery.check); with-env {BATTERY_REPORT_DIR: '.pronto/development/batteries'} { deno run --import-map \(_battery.imports) --config tests/deno.json --lock tests/deno.lock --frozen --unstable-raw-imports --allow-read --allow-write --allow-net --allow-env --allow-run --allow-sys --unsafely-ignore-certificate-errors=caddy,localhost tests/acceptance.ts . }",
 	]
 	note: "walks the brief's acceptance checklist against the running table: deal, play, raise, score, pickers, both screens"
 }

@@ -2,8 +2,8 @@ import { suite } from "./battery.ts";
 const testCase = suite({ id: "retained-edge", host: "pglite", origin: "authored" });
 
 import assert from "node:assert/strict";
-import { PGlite } from "@electric-sql/pglite";
-import { browserTier } from "@bonisoft3/mecha/packages/mecha-browser/fence.ts";
+import { edgeDatabase } from "@bonisoft3/mecha/packages/machine-test/workerd.ts";
+import { pljsTier } from "@bonisoft3/mecha/packages/mecha-browser/fence.ts";
 import { applyScripts, ChangedScript, digest, recordScripts } from "@bonisoft3/mecha/packages/pglite-workerd/scripts.ts";
 
 async function migrationScripts(): Promise<{ name: string; url: URL }[]> {
@@ -29,9 +29,9 @@ testCase("a retained edge directory carries its baseline and actors through the 
   const strict = { name: "025_strict_engines", sql: await Deno.readTextFile(new URL("../services/database/sql/025_strict_engines.sql", import.meta.url)) };
   const sesEngines = { name: "026_ses_engines", sql: await Deno.readTextFile(new URL("../services/database/sql/026_ses_engines.sql", import.meta.url)) };
   const cachedEngines = { name: "027_cached_engines", sql: await Deno.readTextFile(new URL("../services/database/sql/027_cached_engines.sql", import.meta.url)) };
-  const db = await PGlite.create();
+  const db = await edgeDatabase();
   try {
-    for (const s of scripts) await db.exec(browserTier(await Deno.readTextFile(s.url)));
+    for (const s of scripts) await db.exec(pljsTier(await Deno.readTextFile(s.url)));
     const id = "00000000-0000-0000-0000-000000000960", actor = "00000000-0000-0000-0000-000000000096";
     await db.query("INSERT INTO hybrid_truco_match.instance (id, version, revision, state) VALUES ($1, 8, 4, $2::jsonb)", [id, JSON.stringify({phase: "playing", turn: "a"})]);
     await db.query("INSERT INTO hybrid_truco_match.member (instance_id, actor, seat) VALUES ($1, $2, 'a')", [id, actor]);
@@ -62,7 +62,7 @@ testCase("a retained edge directory carries its baseline and actors through the 
     assert.deepEqual((await snapshot()).rows, before);
     assert.deepEqual(await applyScripts(db, [...baseline, upgrade, mecha, rule, transition, afterTimers, dayClock, conversation, strict, sesEngines, cachedEngines], () => {}), []);
     assert.deepEqual((await db.query("SELECT to_regclass('conversation.binding') AS b, to_regclass('conversation.member') AS m, to_regclass('conversation.xmpp_account') AS x")).rows, [{ b: "conversation.binding", m: "conversation.member", x: "conversation.xmpp_account" }]);
-    assert.deepEqual((await db.query("SELECT to_regprocedure('hybrid_truco_match.engine(jsonb)') AS engine")).rows, [{ engine: null }]);
+    assert.deepEqual((await db.query("SELECT lanname AS engine FROM pg_proc JOIN pg_language ON prolang = pg_language.oid WHERE pg_proc.oid = 'hybrid_truco_match.engine(jsonb)'::regprocedure")).rows, [{ engine: "plv8" }]);
   } finally {
     await db.close();
   }
@@ -75,12 +75,12 @@ testCase("a retained edge directory carries its baseline and actors through the 
 // a one-shot that fired leaves its state none, as XState's does.
 testCase("the timers step re-arms each instance once, from its last lease, and the check holds only at adoption", async () => {
   const scripts = await migrationScripts();
-  const carry = browserTier(await Deno.readTextFile(new URL("../services/database/sql/022_after_timers.sql", import.meta.url)));
+  const carry = pljsTier(await Deno.readTextFile(new URL("../services/database/sql/022_after_timers.sql", import.meta.url)));
   const dbTarget = await Deno.readTextFile(new URL("../.pronto/bayt/targets/timer-check.json", import.meta.url));
   const check = JSON.parse(`"${/COPY <<'TIMERS' \/timer-check\.sql\\n([\s\S]*?)\\nTIMERS/.exec(dbTarget)![1]}"`);
-  const db = await PGlite.create();
+  const db = await edgeDatabase();
   try {
-    for (const s of scripts) await db.exec(browserTier(await Deno.readTextFile(s.url)));
+    for (const s of scripts) await db.exec(pljsTier(await Deno.readTextFile(s.url)));
     const offer = "00000000-0000-0000-0000-000000000970", player = "00000000-0000-0000-0000-000000000971";
     await db.query("INSERT INTO hybrid_truco_challenge.instance (id, version, revision, state) VALUES ($1, 2, 0, $2::jsonb)", [offer, JSON.stringify({
       phase: "offered", inviter: "a".repeat(36), target: "b".repeat(36), inviter_name: "A", target_name: "B", variant: "mineiro", seating: "1v1", room: "c".repeat(36), talk: "t", deadline: 1900000000000,

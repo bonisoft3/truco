@@ -64,6 +64,10 @@ const app = // lobby — the bar, the arena's modal: your presence among the pla
     const call = open("truco_call", {target, room, chair});
     return {updates: [call, {op: "patch", entity: "lobby_tab", id: "the", row: {chair: "", call: call.id}}]};
   }
+  if (event.type === "join-call") {
+    const {id, room, chair} = event.with;
+    return {updates: [{op: "put", entity: "truco_match_open", id, row: {id, instance_id: room, kind: "join", input: {requested_seat: chair}}}]};
+  }
 
   // Your table while it waits: the one of yours no hand has been dealt at.
   const waiting = (rows.truco_match_seat ?? []).find(r => r.phase === "waiting");
@@ -123,8 +127,10 @@ const app = // lobby — the bar, the arena's modal: your presence among the pla
       const answer = command("truco_call", call.instance_id, call.revision, call.seat, reply.slice("call-".length), {});
       if (reply !== "call-accept") return {updates: [answer]};
       const id = `call/${call.instance_id}`;
-      return {updates: [answer, {op: "put", entity: "truco_match_open", id, row: {id, instance_id: call.room, kind: "join", input: {requested_seat: call.chair}}},
-        {op: "patch", entity: "lobby_tab", id: "the", row: {call: id}}]};
+      return {
+        updates: [answer, {op: "patch", entity: "lobby_tab", id: "the", row: {call: id}}],
+        then: {type: "join-call", with: {id, room: call.room, chair: call.chair}},
+      };
     }
     if (from.startsWith("challenge-")) {
       return {updates: note(""), then: {type: "offer", seed: true, with: {target: event.id}}};
@@ -209,17 +215,17 @@ const app = // lobby — the bar, the arena's modal: your presence among the pla
     .filter(c => c.instance_id === waiting.instance_id && /\/(resign|stand)$/.test(txt(c.id))).sort((x, y) => revisionOf(y) - revisionOf(x));
   const reclose = closing !== undefined && closing.reason === "stale_revision" && Number(waiting.revision) > revisionOf(closing)
     ? [command("truco_match", waiting.instance_id, waiting.revision, waiting.seat, txt(closing.id).split("/")[3], {})] : [];
+  const presenceCmd = unmet ? [command("truco_presence", presence.instance_id, presence.revision, presence.seat, last.kind, last.kind === "show" ? {name: handle} : {})]
+    : renamed ? [command("truco_presence", presence.instance_id, presence.revision, presence.seat, "show", {name: handle})]
+    : nameless ? [command("truco_presence", presence.instance_id, presence.revision, presence.seat, "hide", {})] : [];
+  const serverOut = reclose.length ? reclose : relist.length ? relist : presenceCmd;
   return {updates: [
     ...synced("listed_table", listed),
     ...synced("chair", chairs),
     ...answered,
-    ...reclose,
-    ...relist,
     ...(txt(tab.me ?? "") === me ? [] : [{op: "patch", entity: "lobby_tab", id: "the", row: {me}}]),
     ...(txt(tab.shown ?? "") === shown ? [] : [{op: "patch", entity: "lobby_tab", id: "the", row: {shown}}]),
-    ...(unmet ? [command("truco_presence", presence.instance_id, presence.revision, presence.seat, last.kind, last.kind === "show" ? {name: handle} : {})]
-      : renamed ? [command("truco_presence", presence.instance_id, presence.revision, presence.seat, "show", {name: handle})]
-      : nameless ? [command("truco_presence", presence.instance_id, presence.revision, presence.seat, "hide", {})] : []),
+    ...serverOut,
   ]};
 };
 const spec = {"name":"truco_presence","version":2,"fuel":10000,"entropy":0,"initial":"hidden","initialize":{"reduce":"initial","input":{"type":"object","fields":{}}},"state":{"type":"object","fields":{"phase":{"type":"string","maxLength":7,"values":["hidden","visible"]},"name":{"type":"string","maxLength":32},"leases":{"type":"array","maxItems":16,"items":{"type":"object","fields":{"id":{"type":"string","maxLength":36},"until":{"type":"integer","min":0,"max":9007199254740991}}}}}},"view":{"type":"object","fields":{"name":{"type":"string","maxLength":32},"leases":{"type":"array","maxItems":16,"items":{"type":"object","fields":{"id":{"type":"string","maxLength":36},"until":{"type":"integer","min":0,"max":9007199254740991}}}},"phase":{"type":"string","maxLength":7,"values":["hidden","visible"]}}},"public":{"type":"object","fields":{"name":{"type":"string","maxLength":32}}},"contracts":{"show":{"reads":["name"],"writes":["name"]},"touch":{"reads":["_time","session"],"writes":["leases"]},"leave":{"reads":["_time","session"],"writes":["leases"]},"expire":{"reads":["_time"],"writes":["leases"]},"named":{"reads":["name"],"reason":"name_required"},"connected":{"reads":["_time"],"reason":"disconnected"},"hasCapacity":{"reads":["_time","session"],"reason":"too_many_tabs"}},"events":{"show":{"tier":"omnishell","payload":{"type":"object","fields":{"name":{"type":"string","maxLength":32}}}},"hide":{"tier":"omnishell","payload":{"type":"object","fields":{}}},"touch":{"tier":"mecha","payload":{"type":"object","fields":{"session":{"type":"string","maxLength":36}}}},"leave":{"tier":"mecha","payload":{"type":"object","fields":{"session":{"type":"string","maxLength":36}}}}},"states":{"hidden":{"final":false,"on":{"touch":{"guard":["hasCapacity"],"reduce":"touch"},"show":{"target":"visible","guard":["named","connected"],"reduce":"show"},"hide":{"target":"hidden"},"leave":{"reduce":"leave"}}},"visible":{"final":false,"after":{"30000":[{"reduce":"expire"}]},"on":{"touch":{"target":"visible","reenter":true,"guard":["hasCapacity"],"reduce":"touch"},"show":{"target":"visible","guard":["named","connected"],"reduce":"show"},"hide":{"target":"hidden"},"leave":{"reduce":"leave"}}}}};

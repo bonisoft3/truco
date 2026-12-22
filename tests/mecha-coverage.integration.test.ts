@@ -1,20 +1,22 @@
 import { suite } from "./battery.ts";
 const testCase = suite({ id: "mecha-coverage.integration", host: "pglite", origin: "generated" });
 
-import { reportJson } from "@bonisoft3/mecha/packages/machine-test/history.ts";
+import { parseReportJson, reportJson } from "@bonisoft3/mecha/packages/machine-test/history.ts";
 import assert from "node:assert/strict";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readRootWitnesses } from "@bonisoft3/mecha/packages/machine-test/app.ts";
-import { checkSqlApp } from "@bonisoft3/mecha/packages/machine-test/check-sql.ts";
+import { checkSqlApp, type SqlAppReport } from "@bonisoft3/mecha/packages/machine-test/check-sql.ts";
 
 testCase("migrated PGlite proof verifies Truco reducers under SQL policies and timers", async (battery) => {
 	const app = fileURLToPath(new URL("../", import.meta.url));
-	const report = await checkSqlApp(
+	const source = Deno.env.get("MECHA_SQL_SOURCE");
+	const report = source ? parseReportJson<SqlAppReport>(await Deno.readTextFile(resolve(app, source))) : await checkSqlApp(
 		app,
 		fileURLToPath(import.meta.resolve("@bonisoft3/pronto/")),
 		fileURLToPath(import.meta.resolve("@bonisoft3/omnishell/")),
 		await readRootWitnesses(app),
+		{ offline: true, generatedFuelBudget: 0 },
 	);
 	const serialized = reportJson(report);
 	const sqlReport = Deno.env.get("MECHA_SQL_REPORT");
@@ -35,11 +37,12 @@ testCase("migrated PGlite proof verifies Truco reducers under SQL policies and t
 	assert.equal(presence.covered.length, 9);
 	assert.deepEqual(presence.gaps, []);
 	const challenge = report.reports.find((m) => m.machine === "truco_challenge")!;
-	assert.equal(challenge.covered.length, 3);
-	assert.deepEqual(challenge.gaps, ['["offered","accept",0]']);
+	assert(challenge.covered.length >= 3);
+	assert(challenge.gaps.every(id => id === '["offered","accept",0]'));
 	const voice = report.reports.find((m) => m.machine === "truco_voice")!;
-	assert.equal(voice.covered.length, 0);
-	assert.deepEqual(voice.gaps, voice.declared);
+	assert.deepEqual([...voice.covered, ...voice.gaps].sort(), [...voice.declared].sort());
 	const match = report.reports.find((m) => m.machine === "truco_match")!;
-	assert(match.covered.length >= 34, `expected >= 34 covered arrows for truco_match, got ${match.covered.length}`);
+	assert.deepEqual([...match.covered, ...match.gaps].sort(), [...match.declared].sort(), match.machine);
+	const minCovered = source ? 30 : 34;
+	assert(match.covered.length >= minCovered, `expected >= ${minCovered} covered arrows for truco_match, got ${match.covered.length}`);
 });

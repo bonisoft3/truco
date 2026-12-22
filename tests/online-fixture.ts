@@ -1,36 +1,28 @@
+import { engineSql, verification } from "@bonisoft3/pronto/verification-files.ts";
 // Truco's Mecha machines as pronto emitted them, stepped in the executor PLV8
 // runs.
 import { executeMecha, type Machine } from "./platform.ts";
 
 const APP = new URL("../", import.meta.url);
-const emitted = async <T>(path: string) => JSON.parse(await Deno.readTextFile(new URL(path, APP))) as T;
 /** A machine's chart as the compilers read it: what the harness walks, its
  * protocol version, and the requirements its transitions state. */
 export type Spec = Machine & { version: number; states: Record<string, { on: Record<string, { requires?: { sql: string; reason: string }[] }> }> };
-// Each machine's chart, and its step compiled as PostgreSQL runs it.
-let reducers: Promise<Record<string, Spec>> | undefined;
-let compiled: Promise<Record<string, { source: string; engine: { sha256: string } }>> | undefined;
+const files = verification(APP);
 
 export const uuid = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
 
 export async function mechaFixture(name: string) {
-  reducers ??= emitted<{ reducers: Record<string, Spec> }>(".pronto/check-inputs.json").then((inputs) => inputs.reducers);
-  compiled ??= emitted<Record<string, { source: string; engine: { sha256: string } }>>(".pronto/mecha-reducers.json");
-  const spec = (await reducers)[`truco_${name}`];
-  const source = (await compiled)[`truco_${name}`]?.source;
-  if (!spec || !source) throw new Error(`unknown mecha machine truco_${name}`);
+  const { declaration: spec, compiled: { source } } = await (await files).reducer<Spec>(`truco_${name}`);
   return { spec, source };
 }
 
-/** The sha256 of `truco_<name>`'s engine statement as pronto compiles it today. */
-export async function engine(name: string): Promise<string> {
-  compiled ??= emitted<Record<string, { source: string; engine: { sha256: string } }>>(".pronto/mecha-reducers.json");
-  const found = (await compiled)[`truco_${name}`]?.engine.sha256;
-  if (!found) throw new Error(`no compiled engine for truco_${name}`);
-  return found;
+export async function engine(name: string) {
+  const key = `truco_${name}`;
+  const { compiled } = await (await files).reducer<Spec>(key);
+  const script = await Deno.readTextFile(new URL(".pronto/database/pgroll/engines.sql", APP));
+  return { sha256: compiled.engine.sha256, sql: engineSql(script, key, compiled.engine) };
 }
 
-/** The sha256 of `text` as lowercase hex, as .pronto/mecha-reducers.json spells an engine's. */
 export async function sha256(text: string): Promise<string> {
   return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 }

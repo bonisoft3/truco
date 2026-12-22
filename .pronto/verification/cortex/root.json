@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "kind": "cortex",
+  "name": "root",
+  "config": {
+    "id": "root",
+    "initial": "local",
+    "states": {
+      "local": {
+        "meta": {
+          "screen": "arena"
+        },
+        "invoke": [
+          {
+            "src": "arena"
+          },
+          {
+            "src": "lobby"
+          }
+        ]
+      }
+    }
+  },
+  "setup": {
+    "actors": {
+      "arena": {
+        "machine": "truco_match",
+        "handler": "machines/arena.js",
+        "via": "local"
+      },
+      "lobby": {
+        "machine": "truco_presence",
+        "handler": "machines/lobby.js",
+        "via": "session"
+      }
+    },
+    "guards": {},
+    "actions": {}
+  }
+}

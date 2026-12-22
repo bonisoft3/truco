@@ -1396,7 +1396,6 @@ body:has([data-screen="arena"]) > nav a {
   & .talk {
     position: relative;
     z-index: 10;
-    pointer-events: auto;
     min-block-size: clamp(22px, 3.4dvh, 28px);
     block-size: auto;
     box-sizing: border-box;

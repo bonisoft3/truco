@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "kind": "reducer",
+      "name": "truco_match",
+      "path": ".pronto/verification/reducer/truco_match.json"
+    },
+    {
+      "kind": "reducer",
+      "name": "truco_presence",
+      "path": ".pronto/verification/reducer/truco_presence.json"
+    },
+    {
+      "kind": "reducer",
+      "name": "truco_challenge",
+      "path": ".pronto/verification/reducer/truco_challenge.json"
+    },
+    {
+      "kind": "reducer",
+      "name": "truco_voice",
+      "path": ".pronto/verification/reducer/truco_voice.json"
+    },
+    {
+      "kind": "reducer",
+      "name": "truco_call",
+      "path": ".pronto/verification/reducer/truco_call.json"
+    },
+    {
+      "kind": "cortex",
+      "name": "root",
+      "path": ".pronto/verification/cortex/root.json"
+    },
+    {
+      "kind": "screen",
+      "name": "arena",
+      "path": ".pronto/shell/routes/arena.json"
+    },
+    {
+      "kind": "screen",
+      "name": "regras",
+      "path": ".pronto/shell/routes/regras.json"
+    }
+  ]
+}
